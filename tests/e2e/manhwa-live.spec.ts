@@ -15,11 +15,13 @@
  *   seed at the kept project (it holds the episodes drawn so far), and episode n's message is sent as a resume.
  * - BRIDGE_IMAGE_MODEL picks the bridge's image model (e.g. gemini-image); WEBTOON_LIVE_MANHWA_VISION=<model> turns the
  *   consistency check on with that bridge model (e.g. gemini); without it nothing is checked.
+ * - WEBTOON_LIVE_MANHWA_STORYBOARD=1 turns the project's Storyboard on (the top bar's button) before the first message, so
+ *   each panel is drawn as a pencil thumbnail first and the picture from it: two image calls a panel.
  *
  *   npm run build; $env:WEBTOON_LIVE_MANHWA=1; $env:WEBTOON_LIVE_MANHWA_LABEL='2026-11-29-manhwa'; npx playwright test tests/e2e/manhwa-live.spec.ts
  *
- * It writes live-runs/<label>/: every panel's image as e<episode>-<nn>-<id>.png, panels.json, the chat session and a
- * summary with each panel's shot, acting and dialogue. It fails when the agent drew nothing or ran out of its usage.
+ * It writes live-runs/<label>/: every panel's image as e<episode>-<nn>-<id>.png, its sketch (a storyboard thumbnail) as
+ * storyboards/e<episode>-<nn>-<id>.png, panels.json, the chat session and a summary with each panel's shot, acting and dialogue. It fails when the agent drew nothing or ran out of its usage.
  */
 import { execFileSync } from 'node:child_process'
 import { copyFile, cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
@@ -133,6 +135,7 @@ test('the agent makes a multi-episode manhwa on live models, and the run is kept
   const seed = process.env.WEBTOON_LIVE_MANHWA_SEED ? resolve(process.env.WEBTOON_LIVE_MANHWA_SEED) : null
   const setup = process.env.WEBTOON_LIVE_MANHWA_SETUP === '1'
   const saveSeed = process.env.WEBTOON_LIVE_MANHWA_SAVE_SEED ? resolve(process.env.WEBTOON_LIVE_MANHWA_SAVE_SEED) : null
+  const storyboard = process.env.WEBTOON_LIVE_MANHWA_STORYBOARD === '1'
   const episodeCount = Math.min(story.episodes.length, Number(process.env.WEBTOON_LIVE_MANHWA_EPISODES ?? story.episodes.length))
   const fromEpisode = Math.max(1, Number(process.env.WEBTOON_LIVE_MANHWA_FROM_EPISODE ?? 1))
   const outDir = resolve('live-runs', label)
@@ -179,6 +182,10 @@ test('the agent makes a multi-episode manhwa on live models, and the run is kept
       await page.keyboard.press('Escape')
     }
     await useClaudeCode(app, page)
+    if (storyboard) {
+      await page.getByTestId('storyboard-toggle').click()
+      await expect(page.getByTestId('storyboard-toggle')).toHaveAttribute('aria-pressed', 'true')
+    }
     if (setup) {
       took.push({ what: 'setup', ms: await runMessage(page, story.setup) })
       if (saveSeed !== null) {
@@ -207,13 +214,17 @@ test('the agent makes a multi-episode manhwa on live models, and the run is kept
       for (const [i, id] of (episode.panelIds ?? []).entries()) {
         const p = await readProjectJson(projectsRoot, `panels/${id}.json`)
         const v = p.versions.find((x: any) => x.id === p.currentVersionId) ?? null
-        kept.push({ episode: e + 1, episodeTitle: episode.title, n: i + 1, id: p.id, shot: p.shot, aspect: p.aspect, frame: p.frame, location: p.location ?? null, description: p.description, characters: p.characters, dialogue: p.dialogue.map((d: any) => ({ kind: d.kind, text: d.text })), versions: p.versions.length, version: v ? { status: v.status, error: v.error, check: v.check, imagePath: v.imagePath } : null })
+        kept.push({ episode: e + 1, episodeTitle: episode.title, n: i + 1, id: p.id, shot: p.shot, aspect: p.aspect, frame: p.frame, location: p.location ?? null, description: p.description, characters: p.characters, dialogue: p.dialogue.map((d: any) => ({ kind: d.kind, text: d.text })), sketchPath: p.sketchPath ?? null, sketchIsStoryboard: Boolean(p.sketchStoryboard), versions: p.versions.length, version: v ? { status: v.status, error: v.error, check: v.check, imagePath: v.imagePath, referenceImagePaths: v.referenceImagePaths } : null })
       }
     }
     await writeFile(join(outDir, 'panels.json'), JSON.stringify(kept, null, 2))
     for (const p of kept) {
       const rel = p.version?.status === 'ready' ? p.version.imagePath : null
       if (rel) await copyFile(join(projectDir, ...rel.split('/')), join(outDir, 'panels', `e${p.episode}-${String(p.n).padStart(2, '0')}-${p.id}${extname(rel) || '.png'}`))
+      if (p.sketchPath) {
+        await mkdir(join(outDir, 'storyboards'), { recursive: true })
+        await copyFile(join(projectDir, ...p.sketchPath.split('/')), join(outDir, 'storyboards', `e${p.episode}-${String(p.n).padStart(2, '0')}-${p.id}.png`)).catch(() => undefined)
+      }
     }
     // The cast and places as drawn, for reading the panels against.
     await cp(join(projectDir, 'characters'), join(outDir, 'characters'), { recursive: true }).catch(() => undefined)
@@ -237,7 +248,7 @@ test('the agent makes a multi-episode manhwa on live models, and the run is kept
       '',
       `- Story: ${story.title}. Build: checkout ${checkout} (out/ as built from it).`,
       `- Agent: Claude Code. Images: ${imageModel ?? 'chatgpt-image'} through the web bridge. Checks: ${visionModel ? `${visionModel} through the bridge` : 'none'}.`,
-      `- Start: ${seed === null ? 'a new project' : `seed ${seed}`}${setup ? ', then the setup message' : ''}; the build's own agent docs.`,
+      `- Start: ${seed === null ? 'a new project' : `seed ${seed}`}${setup ? ', then the setup message' : ''}; the build's own agent docs. Storyboard: ${storyboard ? 'on' : 'off'}.`,
       `- Ended: ${ended}`,
       ...took.map((t) => `- ${t.what}: ${minutes(t.ms)}`),
       `- Panels: ${kept.length}; with a ready image: ${ready}`,
@@ -249,7 +260,7 @@ test('the agent makes a multi-episode manhwa on live models, and the run is kept
         ...kept
           .filter((p) => p.episode === e + 1)
           .flatMap((p) => [
-            `${p.n}. **${p.shot}**, ${p.aspect}, ${p.versions} version(s), check ${checkOf(p)}. ${p.description}`,
+            `${p.n}. **${p.shot}**, ${p.aspect}, ${p.versions} version(s), check ${checkOf(p)}${p.sketchPath ? `, drawn from ${p.version?.referenceImagePaths?.includes(p.sketchPath) ? 'its' : 'no'} ${p.sketchIsStoryboard ? 'storyboard' : 'sketch'}` : ''}. ${p.description}`,
             ...p.characters.map((c: any) => `   - cast: action ${JSON.stringify(c.action)}, expression ${JSON.stringify(c.expression)}`),
             ...p.dialogue.map((d: any) => `   - ${d.kind}: ${d.text}`)
           ]),

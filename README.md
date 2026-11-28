@@ -254,6 +254,12 @@ The link only acts on the project that is open in the app window; with no projec
 
 The agent decides what happens next, inside your story bible, and a direct instruction from you always wins. The **Continue story** button in the top bar asks the agent to plan the next beats and draw the project's `autopilotPanels` panels (default `4`, set in `project.json`).
 
+## Storyboard
+
+The **Storyboard** button in the top bar turns on storyboarding for the project (`storyboard` in `project.json`, off by default). With it on, every draw of a panel that has no sketch, whether the agent's, Generate's or a Redraw, first draws a rough grey pencil thumbnail of the panel from its fields alone: the camera, the description, and each cast member's action, face and position. The thumbnail becomes the panel's sketch, shown faintly on the card until the picture lands, and the picture is drawn from it as from a sketch of your own. Image models keep a camera they can see far better than one they read, so a low, high or top-down angle survives into the picture more often. A panel keeps its thumbnail while its fields stay the same, and gets a new one when they change. A sketch you drew or edited is never replaced, and a thumbnail that fails costs only the sketch: the picture is still drawn. Each panel then takes two image calls instead of one.
+
+The agent sees each thumbnail before the picture, and can storyboard a single panel with Storyboard off (`draw_storyboard`), look at it, and redraw the picture from it.
+
 ## Art styles
 
 Every generated image starts with the project's art style. Pick one when you create a project, or use the **Style** button in the top bar. The app ships ten styles, and you can add your own or edit any of them; **Reset to default** restores a built-in. Your styles and edits are saved in `styles.json` in the app's user data folder and are shared by all projects.
@@ -306,6 +312,7 @@ When you press **Export**, a save dialog asks where to put the result. It starts
 | `WEBTOON_LIVE_MANHWA_EPISODES` | How many episodes the manhwa run sends (default all; `0` for setup only). |
 | `WEBTOON_LIVE_MANHWA_VISION` | A bridge model for the consistency check in the manhwa run (e.g. `gemini`); without it nothing is checked. |
 | `WEBTOON_LIVE_MANHWA_FROM_EPISODE` | The episode the manhwa run starts at (default 1), to resume a run that stopped: point `WEBTOON_LIVE_MANHWA_SEED` at the kept project. |
+| `WEBTOON_LIVE_MANHWA_STORYBOARD` | Set to `1` to turn the project's Storyboard on for the manhwa run. |
 | `WEBTOON_MCP_TOKEN` | Read by the [Claude Code plugin](integrations/claude-code-plugin/README.md), not the app: the link's token, from the copied command. |
 | `WEBTOON_MCP_PORT` | Read by the [Claude Code plugin](integrations/claude-code-plugin/README.md), not the app: the link's port, if you changed it from `7880`. |
 

@@ -498,6 +498,18 @@ kbd {
   white-space: nowrap;
 }
 
+.storyboard-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.storyboard-toggle[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 /* --- Sessions, at the top of the chat --------------------------------------------------------------------------------------- */
 
 .chat-sessions {
