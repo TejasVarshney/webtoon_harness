@@ -9,7 +9,7 @@ Placeholders are in braces. Every other character, including punctuation, is exa
 Used for every generated panel image (`create_panel`, `regenerate_panel`, `update_panel` with `"regenerate": true`, and `regenerate_image` in the panel chat):
 
 ```
-[STYLE] {stylePreset}. Vertical-scroll webtoon panel, {aspect} aspect ratio, {shot} shot. No text, no speech bubbles, no captions, no watermark. Give every figure natural weight and gesture, never a stiff, symmetrical pose facing the camera. Avoid the over-polished AI look: waxy or plastic skin, the same gloss on every surface, glowing bokeh blobs.
+[STYLE] {stylePreset}. Vertical-scroll webtoon panel, {aspect} aspect ratio, {shot} shot. No text, no speech bubbles, no captions, no watermark. Give every figure natural weight and gesture, turned and asymmetric like a real person caught mid-moment, not posed for the camera. Keep a hand-made finish: matte natural skin, each surface with its own texture, backgrounds drawn in focus rather than blurred.
 [SETTING] {setting}
 [ACTION] {description}
 [CHARACTERS] The character reference images show only what each person looks like (face, hair, outfit, colours): never copy their standing pose, their front view, their framing or their neutral expression.
@@ -38,7 +38,7 @@ Where each part comes from:
 | {usage.name}, {usage.delta} | The name and delta of the usage the panel picks for the item. |
 | {item.action} | The `action` of the panel's `items` entry: what the item itself does in this frame. |
 
-Every panel's `[STYLE]` line goes on after "no watermark." with the same two sentences, against stiff poses and the over-polished look image models fall into. They name no medium or technique, so they fit every style.
+Every panel's `[STYLE]` line goes on after "no watermark." with the same two sentences, against the stiff poses and over-polished finish image models fall into. They name no medium or technique, so they fit every style.
 
 Two optional sentences end the `[STYLE]` line, each after a space. A panel gets at most one:
 
@@ -81,7 +81,7 @@ The image model accepts a limited number of reference images (set per model in S
 Worked example. The project style is the default, Jin wears his base variation (no delta) and Mina wears "Outfit: School uniform"; the previous panel has a ready image:
 
 ```
-[STYLE] Clean full-color Korean webtoon style, crisp line art, soft cel shading, expressive faces. Vertical-scroll webtoon panel, 3:4 aspect ratio, medium shot. No text, no speech bubbles, no captions, no watermark. Give every figure natural weight and gesture, never a stiff, symmetrical pose facing the camera. Avoid the over-polished AI look: waxy or plastic skin, the same gloss on every surface, glowing bokeh blobs.
+[STYLE] Clean full-color Korean webtoon style, crisp line art, soft cel shading, expressive faces. Vertical-scroll webtoon panel, 3:4 aspect ratio, medium shot. No text, no speech bubbles, no captions, no watermark. Give every figure natural weight and gesture, turned and asymmetric like a real person caught mid-moment, not posed for the camera. Keep a hand-made finish: matte natural skin, each surface with its own texture, backgrounds drawn in focus rather than blurred.
 [SETTING] Inside the night bus, back section, midnight
 [ACTION] Jin sits up in the back row, half awake, looking at Mina, who stands in the aisle a few steps away. Empty seats between them, city lights streaking past the windows.
 [CHARACTERS] The character reference images show only what each person looks like (face, hair, outfit, colours): never copy their standing pose, their front view, their framing or their neutral expression.
@@ -97,7 +97,7 @@ Reference images sent: 1 = Jin's base image, 2 = Mina's school-uniform image, 3 
 When the panel has `items`, an [ITEMS] block follows the [CHARACTERS] lines and before [CONTINUITY]:
 
 ```
-[STYLE] {stylePreset}. Vertical-scroll webtoon panel, {aspect} aspect ratio, {shot} shot. No text, no speech bubbles, no captions, no watermark. Give every figure natural weight and gesture, never a stiff, symmetrical pose facing the camera. Avoid the over-polished AI look: waxy or plastic skin, the same gloss on every surface, glowing bokeh blobs.
+[STYLE] {stylePreset}. Vertical-scroll webtoon panel, {aspect} aspect ratio, {shot} shot. No text, no speech bubbles, no captions, no watermark. Give every figure natural weight and gesture, turned and asymmetric like a real person caught mid-moment, not posed for the camera. Keep a hand-made finish: matte natural skin, each surface with its own texture, backgrounds drawn in focus rather than blurred.
 [SETTING] {setting}
 [ACTION] {description}
 [CHARACTERS] The character reference images show only what each person looks like (face, hair, outfit, colours): never copy their standing pose, their front view, their framing or their neutral expression.
@@ -120,7 +120,7 @@ How the item lines bend:
 Worked example. Jin fires the Kestrel blaster (usage "Firing") while Mina ducks; with both locks, the item, and the previous panel, that is 4 reference images:
 
 ```
-[STYLE] Clean full-color Korean webtoon style, crisp line art, soft cel shading, expressive faces. Vertical-scroll webtoon panel, 3:4 aspect ratio, medium shot. No text, no speech bubbles, no captions, no watermark. Give every figure natural weight and gesture, never a stiff, symmetrical pose facing the camera. Avoid the over-polished AI look: waxy or plastic skin, the same gloss on every surface, glowing bokeh blobs.
+[STYLE] Clean full-color Korean webtoon style, crisp line art, soft cel shading, expressive faces. Vertical-scroll webtoon panel, 3:4 aspect ratio, medium shot. No text, no speech bubbles, no captions, no watermark. Give every figure natural weight and gesture, turned and asymmetric like a real person caught mid-moment, not posed for the camera. Keep a hand-made finish: matte natural skin, each surface with its own texture, backgrounds drawn in focus rather than blurred.
 [SETTING] Inside the night bus, aisle, midnight
 [ACTION] Jin fires the Kestrel blaster down the dark bus aisle while Mina ducks behind a seat. A cyan beam cuts through the dim cabin.
 [CHARACTERS] The character reference images show only what each person looks like (face, hair, outfit, colours): never copy their standing pose, their front view, their framing or their neutral expression.
@@ -138,7 +138,7 @@ Reference images sent: 1 = Jin's base image, 2 = Mina's school-uniform image, 3 
 When the references are over the image model's limit and at least 2 cast members have a ready image, the sheets of the last cast members are packed onto one image. The pack takes the place of its first member, a sentence follows [CHARACTERS], and each packed member's line names its sheet:
 
 ```
-[STYLE] {stylePreset}. Vertical-scroll webtoon panel, {aspect} aspect ratio, {shot} shot. No text, no speech bubbles, no captions, no watermark. Give every figure natural weight and gesture, never a stiff, symmetrical pose facing the camera. Avoid the over-polished AI look: waxy or plastic skin, the same gloss on every surface, glowing bokeh blobs.
+[STYLE] {stylePreset}. Vertical-scroll webtoon panel, {aspect} aspect ratio, {shot} shot. No text, no speech bubbles, no captions, no watermark. Give every figure natural weight and gesture, turned and asymmetric like a real person caught mid-moment, not posed for the camera. Keep a hand-made finish: matte natural skin, each surface with its own texture, backgrounds drawn in focus rather than blurred.
 [SETTING] {setting}
 [ACTION] {description}
 [CHARACTERS] Reference image {p} holds {count} character sheets, each labeled with the person's name, only to show what each person looks like: never copy its layout, background, poses or labels. The character reference images show only what each person looks like (face, hair, outfit, colours): never copy their standing pose, their front view, their framing or their neutral expression.

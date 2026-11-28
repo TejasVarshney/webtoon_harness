@@ -116,11 +116,12 @@ export const CAST_IDENTITY_NOTE =
   'The character reference images show only what each person looks like (face, hair, outfit, colours): never copy their standing pose, their front view, their framing or their neutral expression.'
 
 /**
- * Ends the [STYLE] sentence of every panel prompt, before the shape note: what makes a panel read as AI-made. It names
- * no medium or technique, so it fits every style (watercolor, ink noir, soft romance's airbrushed glow).
+ * Ends the [STYLE] sentence of every panel prompt, before the shape note: what AI-made panels lack (stiff posed figures,
+ * waxy skin, one gloss everywhere, blurred bokeh backgrounds), said as positives because image models draw what a prompt
+ * names. It names no medium or technique, so it fits every style (watercolor, ink noir, soft romance's airbrushed glow).
  */
 export const RENDER_NOTE =
-  'Give every figure natural weight and gesture, never a stiff, symmetrical pose facing the camera. Avoid the over-polished AI look: waxy or plastic skin, the same gloss on every surface, glowing bokeh blobs.'
+  'Give every figure natural weight and gesture, turned and asymmetric like a real person caught mid-moment, not posed for the camera. Keep a hand-made finish: matte natural skin, each surface with its own texture, backgrounds drawn in focus rather than blurred.'
 
 /** Follows [REFERENCE PANELS]: `numbers` are the reference images the chosen panels went out as. */
 function referencePanelsLine(numbers: number[]): string {

@@ -162,6 +162,7 @@ Rules:
 
 - **One idea per bubble, under 15 words.** Split a long sentence at its natural pause; the next panel finishes it ("The moon only talks..." / "...to people who are about to lose something.").
 - **Show, then say less.** When the drawn panel shows it, the line can drop it.
+- **Draw the thing, never a diagram.** The picture of what is explained is the thing itself (the place, the object, the event), never a chart, a labeled map or arrows with words: images hold no text (R6).
 - **Keep the camera moving.** Speaker, thing, listener, thing: never two panels of the same face from the same angle.
 - **Let the listener interrupt** once. A question or a disbelieving word keeps it a conversation.
 - Plan an explanation as several beats, not one (see `workflows/story-direction`, Beats and Outline).
