@@ -9,10 +9,10 @@ Placeholders are in braces. Every other character, including punctuation, is exa
 Used for every generated panel image (`create_panel`, `regenerate_panel`, `update_panel` with `"regenerate": true`, and `regenerate_image` in the panel chat):
 
 ```
-[STYLE] {stylePreset}. Vertical-scroll webtoon panel, {aspect} aspect ratio, {shot} shot. No text, no speech bubbles, no captions, no watermark.
+[STYLE] {stylePreset}. Vertical-scroll webtoon panel, {aspect} aspect ratio, {shot} shot. No text, no speech bubbles, no captions, no watermark. Give every figure natural weight and gesture, never a stiff, symmetrical pose facing the camera. Avoid the over-polished AI look: waxy or plastic skin, the same gloss on every surface, glowing bokeh blobs.
 [SETTING] {setting}
 [ACTION] {description}
-[CHARACTERS]
+[CHARACTERS] The character reference images show only what each person looks like (face, hair, outfit, colours): never copy their standing pose, their front view, their framing or their neutral expression.
 - {name} (reference image {n}): {appearanceLock} Look: {variation.name} — {variation.delta}. Action: {action}. Expression: {expression}. Position: {position}.
 [CONTINUITY] Continues directly from the previous panel (reference image {m}). Keep setting layout, lighting, time of day and outfits consistent. {continuityNotes}
 ```
@@ -38,6 +38,8 @@ Where each part comes from:
 | {usage.name}, {usage.delta} | The name and delta of the usage the panel picks for the item. |
 | {item.action} | The `action` of the panel's `items` entry: what the item itself does in this frame. |
 
+Every panel's `[STYLE]` line goes on after "no watermark." with the same two sentences, against stiff poses and the over-polished look image models fall into. They name no medium or technique, so they fit every style.
+
 Two optional sentences end the `[STYLE]` line, each after a space. A panel gets at most one:
 
 - Tall panel (`aspect` 1:2 or 1:3, always faded, even when borderless): `Tall panel: keep the top fifth and bottom fifth plain background (sky, floor, darkness), so they can fade out.`
@@ -45,7 +47,7 @@ Two optional sentences end the `[STYLE]` line, each after a space. A panel gets 
 
 How the template bends:
 
-- **[CHARACTERS]** has one line per cast entry, in cast order. With an empty cast, nothing follows the [CHARACTERS] line. When character sheets are packed onto one image, a sentence follows it on the same line (see Panel Prompt with packed character sheets).
+- **[CHARACTERS]** has one line per cast entry, in cast order. When at least one character's reference image is sent, a sentence follows [CHARACTERS] on the same line: the sheets are drawn standing, front on and with a neutral face, and the image model must take only the looks from them, never the pose, the framing or the expression. So `action` and `expression` decide the acting. With an empty cast, or no character image sent, nothing follows the [CHARACTERS] line. When character sheets are packed onto one image, a sentence follows it on the same line (see Panel Prompt with packed character sheets).
 - **Empty parts are left out** of a cast line. A variation with no delta reads "Look: Base." (no dash). An empty `action` leaves out "Action: ...", An empty `expression` leaves out "Expression: ...", an empty `position` leaves out "Position: ..." (the default is center).
 - **No reference image:** when the variation has no ready image, or its image was dropped for the reference limit, "(reference image {n})" reads "(no reference image)".
 - **[CONTINUITY]** depends on the image the panel continues from (`workflows/panel-generation`, Using the Previous Panel, says how the app picks it):
@@ -79,10 +81,10 @@ The image model accepts a limited number of reference images (set per model in S
 Worked example. The project style is the default, Jin wears his base variation (no delta) and Mina wears "Outfit: School uniform"; the previous panel has a ready image:
 
 ```
-[STYLE] Clean full-color Korean webtoon style, crisp line art, soft cel shading, expressive faces. Vertical-scroll webtoon panel, 3:4 aspect ratio, medium shot. No text, no speech bubbles, no captions, no watermark.
+[STYLE] Clean full-color Korean webtoon style, crisp line art, soft cel shading, expressive faces. Vertical-scroll webtoon panel, 3:4 aspect ratio, medium shot. No text, no speech bubbles, no captions, no watermark. Give every figure natural weight and gesture, never a stiff, symmetrical pose facing the camera. Avoid the over-polished AI look: waxy or plastic skin, the same gloss on every surface, glowing bokeh blobs.
 [SETTING] Inside the night bus, back section, midnight
 [ACTION] Jin sits up in the back row, half awake, looking at Mina, who stands in the aisle a few steps away. Empty seats between them, city lights streaking past the windows.
-[CHARACTERS]
+[CHARACTERS] The character reference images show only what each person looks like (face, hair, outfit, colours): never copy their standing pose, their front view, their framing or their neutral expression.
 - Jin (reference image 1): Eighteen-year-old boy, tall and lanky. Narrow face, sharp chin, straight thin nose. Short messy black hair. Narrow dark-brown eyes, thick straight eyebrows. Pale cool skin. Silver ring in the right ear. Default outfit: black hooded windbreaker over a gray T-shirt, dark jeans, worn black high-top sneakers. Palette: black, gray, silver, dark brown. Look: Base. Action: sits up in the back seat, one hand rubbing his eyes. Expression: suspicious, sleepy. Position: left.
 - Mina (reference image 2): Seventeen-year-old girl, slim build, average height. Oval face with soft jaw, small straight nose, faint freckles across the cheeks. Shoulder-length straight black bob with blunt bangs. Large amber eyes, thin dark eyebrows. Light warm skin. Small crescent-shaped scar above the left eyebrow. Default outfit: oversized mustard-yellow hoodie, dark gray pleated skirt, black tights, white sneakers. Palette: black, amber, mustard yellow, charcoal gray. Look: Outfit: School uniform — Instead of the default outfit: navy blazer with white piping, white shirt, red ribbon tie, navy pleated skirt, navy knee socks, brown loafers. Action: stands in the aisle holding a pole. Expression: startled. Position: right.
 [CONTINUITY] Continues directly from the previous panel (reference image 3). Keep setting layout, lighting, time of day and outfits consistent. Same bus interior and cold blue night light as the previous panel.
@@ -95,10 +97,10 @@ Reference images sent: 1 = Jin's base image, 2 = Mina's school-uniform image, 3 
 When the panel has `items`, an [ITEMS] block follows the [CHARACTERS] lines and before [CONTINUITY]:
 
 ```
-[STYLE] {stylePreset}. Vertical-scroll webtoon panel, {aspect} aspect ratio, {shot} shot. No text, no speech bubbles, no captions, no watermark.
+[STYLE] {stylePreset}. Vertical-scroll webtoon panel, {aspect} aspect ratio, {shot} shot. No text, no speech bubbles, no captions, no watermark. Give every figure natural weight and gesture, never a stiff, symmetrical pose facing the camera. Avoid the over-polished AI look: waxy or plastic skin, the same gloss on every surface, glowing bokeh blobs.
 [SETTING] {setting}
 [ACTION] {description}
-[CHARACTERS]
+[CHARACTERS] The character reference images show only what each person looks like (face, hair, outfit, colours): never copy their standing pose, their front view, their framing or their neutral expression.
 - {name} (reference image {n}): {appearanceLock} Look: {variation.name} — {variation.delta}. Action: {action}. Expression: {expression}. Position: {position}.
 [ITEMS] Draw each item exactly as its reference image shows it, and use it exactly as its reference shows. Gray hands in an item reference only show the grip: draw the holder's own hands, never gray hands.
 - {item.name} (reference image {k}): {item.appearanceLock} Use: {usage.name} — {usage.delta}. Held by: {name}. Action: {item.action}.
@@ -118,10 +120,10 @@ How the item lines bend:
 Worked example. Jin fires the Kestrel blaster (usage "Firing") while Mina ducks; with both locks, the item, and the previous panel, that is 4 reference images:
 
 ```
-[STYLE] Clean full-color Korean webtoon style, crisp line art, soft cel shading, expressive faces. Vertical-scroll webtoon panel, 3:4 aspect ratio, medium shot. No text, no speech bubbles, no captions, no watermark.
+[STYLE] Clean full-color Korean webtoon style, crisp line art, soft cel shading, expressive faces. Vertical-scroll webtoon panel, 3:4 aspect ratio, medium shot. No text, no speech bubbles, no captions, no watermark. Give every figure natural weight and gesture, never a stiff, symmetrical pose facing the camera. Avoid the over-polished AI look: waxy or plastic skin, the same gloss on every surface, glowing bokeh blobs.
 [SETTING] Inside the night bus, aisle, midnight
 [ACTION] Jin fires the Kestrel blaster down the dark bus aisle while Mina ducks behind a seat. A cyan beam cuts through the dim cabin.
-[CHARACTERS]
+[CHARACTERS] The character reference images show only what each person looks like (face, hair, outfit, colours): never copy their standing pose, their front view, their framing or their neutral expression.
 - Jin (reference image 1): Eighteen-year-old boy, tall and lanky. Narrow face, sharp chin, straight thin nose. Short messy black hair. Narrow dark-brown eyes, thick straight eyebrows. Pale cool skin. Silver ring in the right ear. Default outfit: black hooded windbreaker over a gray T-shirt, dark jeans, worn black high-top sneakers. Palette: black, gray, silver, dark brown. Look: Base. Action: braces his feet in the aisle and fires. Expression: grim. Position: left.
 - Mina (reference image 2): Seventeen-year-old girl, slim build, average height. Oval face with soft jaw, small straight nose, faint freckles across the cheeks. Shoulder-length straight black bob with blunt bangs. Large amber eyes, thin dark eyebrows. Light warm skin. Small crescent-shaped scar above the left eyebrow. Default outfit: oversized mustard-yellow hoodie, dark gray pleated skirt, black tights, white sneakers. Palette: black, amber, mustard yellow, charcoal gray. Look: Outfit: School uniform — Instead of the default outfit: navy blazer with white piping, white shirt, red ribbon tie, navy pleated skirt, navy knee socks, brown loafers. Action: ducks behind a seat, hands over her head. Expression: frightened. Position: right.
 [ITEMS] Draw each item exactly as its reference image shows it, and use it exactly as its reference shows. Gray hands in an item reference only show the grip: draw the holder's own hands, never gray hands.
@@ -136,10 +138,10 @@ Reference images sent: 1 = Jin's base image, 2 = Mina's school-uniform image, 3 
 When the references are over the image model's limit and at least 2 cast members have a ready image, the sheets of the last cast members are packed onto one image. The pack takes the place of its first member, a sentence follows [CHARACTERS], and each packed member's line names its sheet:
 
 ```
-[STYLE] {stylePreset}. Vertical-scroll webtoon panel, {aspect} aspect ratio, {shot} shot. No text, no speech bubbles, no captions, no watermark.
+[STYLE] {stylePreset}. Vertical-scroll webtoon panel, {aspect} aspect ratio, {shot} shot. No text, no speech bubbles, no captions, no watermark. Give every figure natural weight and gesture, never a stiff, symmetrical pose facing the camera. Avoid the over-polished AI look: waxy or plastic skin, the same gloss on every surface, glowing bokeh blobs.
 [SETTING] {setting}
 [ACTION] {description}
-[CHARACTERS] Reference image {p} holds {count} character sheets, each labeled with the person's name, only to show what each person looks like: never copy its layout, background, poses or labels.
+[CHARACTERS] Reference image {p} holds {count} character sheets, each labeled with the person's name, only to show what each person looks like: never copy its layout, background, poses or labels. The character reference images show only what each person looks like (face, hair, outfit, colours): never copy their standing pose, their front view, their framing or their neutral expression.
 - {name} (reference image {n}): {appearanceLock} Look: {variation.name} — {variation.delta}. Action: {action}. Expression: {expression}. Position: {position}.
 - {name} (reference image {p}, the sheet labeled {name}): {appearanceLock} Look: {variation.name} — {variation.delta}. Action: {action}. Expression: {expression}. Position: {position}.
 - {name} (reference image {p}, the sheet labeled {name}): {appearanceLock} Look: {variation.name} — {variation.delta}. Action: {action}. Expression: {expression}. Position: {position}.

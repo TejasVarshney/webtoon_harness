@@ -108,6 +108,20 @@ function packNote(n: number, sheets: number): string {
   return `Reference image ${n} holds ${sheets} character sheets, each labeled with the person's name, only to show what each person looks like: never copy its layout, background, poses or labels.`
 }
 
+/**
+ * Follows [CHARACTERS] (after the pack note) whenever a cast sheet is sent. Sheets are drawn standing, front on and
+ * neutral, and a model that copies that draws every panel stiff, at eye level and with a blank face.
+ */
+export const CAST_IDENTITY_NOTE =
+  'The character reference images show only what each person looks like (face, hair, outfit, colours): never copy their standing pose, their front view, their framing or their neutral expression.'
+
+/**
+ * Ends the [STYLE] sentence of every panel prompt, before the shape note: what makes a panel read as AI-made. It names
+ * no medium or technique, so it fits every style (watercolor, ink noir, soft romance's airbrushed glow).
+ */
+export const RENDER_NOTE =
+  'Give every figure natural weight and gesture, never a stiff, symmetrical pose facing the camera. Avoid the over-polished AI look: waxy or plastic skin, the same gloss on every surface, glowing bokeh blobs.'
+
 /** Follows [REFERENCE PANELS]: `numbers` are the reference images the chosen panels went out as. */
 function referencePanelsLine(numbers: number[]): string {
   const [first, ...rest] = numbers
@@ -223,6 +237,9 @@ export function composePanelPrompt(input: PanelPromptInput): PanelPromptResult {
     return `- ${character.name} ${marker}: ${details.filter(Boolean).join(' ')}`
   })
 
+  // Read before anything else claims a slot: only cast sheets and the pack are numbered so far.
+  const castSent = references.length > 0
+
   // The location's picture is claimed right after the cast, so over the cap it outlasts items, the sketch and the previous panel.
   let locationLine: string | null = null
   if (place) {
@@ -247,11 +264,11 @@ export function composePanelPrompt(input: PanelPromptInput): PanelPromptResult {
   })
 
   const lines = [
-    `[STYLE] ${stylePreset}. Vertical-scroll webtoon panel, ${drawAspect(panel.aspect)} aspect ratio, ${panel.shot} shot. No text, no speech bubbles, no captions, no watermark.${shapeNote(panel)}`,
+    `[STYLE] ${stylePreset}. Vertical-scroll webtoon panel, ${drawAspect(panel.aspect)} aspect ratio, ${panel.shot} shot. No text, no speech bubbles, no captions, no watermark. ${RENDER_NOTE}${shapeNote(panel)}`,
     `[SETTING] ${panel.setting}`,
     ...(locationLine === null ? [] : [locationLine]),
     `[ACTION] ${panel.description}`,
-    pack?.n ? `[CHARACTERS] ${packNote(pack.n, members.length)}` : '[CHARACTERS]',
+    ['[CHARACTERS]', pack?.n ? packNote(pack.n, members.length) : '', castSent ? CAST_IDENTITY_NOTE : ''].filter(Boolean).join(' '),
     ...castLines
   ]
 
