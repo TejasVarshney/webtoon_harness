@@ -253,8 +253,8 @@ create_panel {
   "shot": "medium",
   "aspect": "3:4",
   "characters": [
-    {"characterId": "chr_9f61b2d47a", "variationId": "var_0a5e3f8c26", "action": "braces his feet in the aisle and fires", "expression": "grim", "position": "left"},
-    {"characterId": "chr_3e8a51c0d2", "variationId": "var_4c19d2e8a0", "action": "ducks behind a seat, hands over her head", "expression": "frightened", "position": "right"}
+    {"characterId": "chr_9f61b2d47a", "variationId": "var_0a5e3f8c26", "action": "braces his feet in the aisle and fires", "expression": "teeth gritted, one eye squeezed against the glare", "position": "left"},
+    {"characterId": "chr_3e8a51c0d2", "variationId": "var_4c19d2e8a0", "action": "ducks behind a seat, hands over her head", "expression": "eyes squeezed shut, mouth open in a gasp", "position": "right"}
   ],
   "items": [{"itemId": "itm_3f9a1c0b7e", "usageId": "use_8d2e4a6c1f", "heldBy": "chr_9f61b2d47a", "action": "aimed down the aisle, muzzle glowing"}],
   "dialogue": [{"speakerId": null, "kind": "sfx", "text": "ZZAAP"}],

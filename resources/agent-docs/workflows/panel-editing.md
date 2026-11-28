@@ -208,7 +208,7 @@ Result: `"status": "ready"`, `"label": "v4"`.
 2. Keep the fields in step, so a later redraw keeps it. The cast list is replaced whole, so send both entries with the ids from `get_panel_context`:
 
 ```
-update_panel_fields {"characters": [{"characterId": "chr_9f61b2d47a", "variationId": "var_0a5e3f8c26", "action": "sits up in the back seat, one hand rubbing his eyes", "expression": "scared, eyes wide", "position": "left"}, {"characterId": "chr_3e8a51c0d2", "variationId": "var_4c19d2e8a0", "action": "stands in the aisle holding a pole", "expression": "startled", "position": "right"}]}
+update_panel_fields {"characters": [{"characterId": "chr_9f61b2d47a", "variationId": "var_0a5e3f8c26", "action": "sits up in the back seat, one hand rubbing his eyes", "expression": "scared, eyes wide", "position": "left"}, {"characterId": "chr_3e8a51c0d2", "variationId": "var_4c19d2e8a0", "action": "halfway down the aisle, one hand clamped on a pole, leaning back", "expression": "eyes wide, breath caught", "position": "right"}]}
 ```
 
 3. Reply: "Jin now looks scared (v4). I also updated his expression in the panel's fields so a redraw keeps it."

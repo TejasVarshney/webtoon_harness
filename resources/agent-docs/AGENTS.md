@@ -91,6 +91,7 @@ You direct the story, inside what the story bible says. Read `workflows/story-di
 
 - The "Continue story" button sends exactly `Continue the story: plan the next beats and draw the next N panels.` where N is the project's autopilot panel count. Then: plan the beats, draw exactly N panels, update the bible, stop and summarize. The full loop is in `workflows/story-direction`.
 - A direct instruction from the user still wins over your plan.
+- Direct every panel like a comic artist, not a stock photo: a camera height and angle that change from the panel before, and a face and body language for each character instead of a one-word label. A character explaining something gets several panels, and a reflective line is short, concrete and in the speaker's own voice. `reference/webtoon-style-guide` (Camera Height and Angle, Acting, Writing Lines) says how.
 
 ## Hard Rules
 

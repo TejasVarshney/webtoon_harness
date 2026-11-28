@@ -68,6 +68,42 @@ Good sequences:
 
 Avoid the same shot three panels in a row; vary the distance to keep the strip alive.
 
+### Camera Height and Angle
+
+`shot` gives only the distance. A strip where every panel is a frontal, eye-level view of people facing the reader looks like stock art. Open every description with the camera's distance, height and angle:
+
+- **Height:** eye level (neutral), low (looking up: power, defiance, a towering threat), high (looking down: smallness, defeat, being watched).
+- **Angle:** front, three-quarter, profile, from behind (the reader shares what the character faces), over a shoulder.
+- **Tilt:** a tilted horizon for unease, panic or a fight. At most one panel in four.
+- **Foreground frame:** something close to the camera that frames the subject: a door frame, a shoulder, a hand, rain on a window, a seat back. It gives depth and makes the reader feel placed.
+
+Rules:
+
+- **Change at least one of distance, height and angle from one panel to the next.** Two panels in a row from the same distance, height and angle read as a copy.
+- **Each character in profile or three-quarter more often than front on.** People in a conversation face each other, not the reader.
+- **Let the camera mean something.** Low on the one with power in the scene, high on the one losing it; swap them when the power swaps.
+- **Hands, feet and objects are shots too.** A hand tightening on a strap, a cup left untouched: an `extreme-close-up` insert says a feeling without a face.
+
+"Low angle, three-quarter view from behind Jin's shoulder: Mina above him on the stairs, arms crossed." is a camera; "Mina and Jin on the stairs." is not.
+
+## Acting
+
+Faces and bodies carry the story; the words only add to them. A label ("sad", "angry", "surprised") gets the image model's stock face, the same in every panel. Write what the face and the body do:
+
+- **`expression` is a face, not a label.** Name what the eyes, brows and mouth do, and what the character is trying to hide: "jaw clenched, eyes wet, refusing to blink", "a smile that stops before the eyes", "brows up, mouth half open, frozen mid-word". Two to eight words.
+- **`action` is body language with weight.** Where the weight sits and what the hands do: "leans back against the railing, arms folded tight", "half-turned toward the door, one hand still on the table", "slumped forward, elbows on knees, hands hanging". Never "stands" alone: standing how?
+- **One clear feeling per character per panel.** Mixed feelings belong to the next panel.
+- **Contrast.** Two characters in one frame rarely feel the same: one leans in while the other leans away; one is loud, the other still.
+- **Vary the intensity.** Small, held-back faces most of the time, so the big one lands. A scene at full intensity in every panel reads as melodrama.
+- **Bodies away from the camera.** Characters look at each other, at something off-panel, at the ground. A character looking straight at the reader is a choice for a big moment, not the default.
+
+| Label | Acting |
+|---|---|
+| `"expression": "sad"` | `"expression": "eyes down, lips pressed thin, holding it in"` |
+| `"action": "stands"`, `"expression": "angry"` | `"action": "steps in close, finger jabbing at his chest"`, `"expression": "teeth bared, eyes narrowed"` |
+| `"expression": "surprised"` | `"expression": "eyes wide, breath caught, a step back"` |
+| `"action": "listens"` | `"action": "stops stirring her tea, spoon still in the cup"` |
+
 ## Pacing and Gutters
 
 The space between panels (the gutter) is set per panel with `gapAfter` (see Panel Layout). Control pacing with that and with what each panel shows:
