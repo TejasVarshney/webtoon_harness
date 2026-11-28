@@ -126,7 +126,7 @@ const git = (...args: string[]): string => execFileSync('git', args, { encoding:
 const minutes = (ms: number): string => `${(ms / 60_000).toFixed(1)} min`
 
 test('the agent makes a multi-episode manhwa on live models, and the run is kept', async () => {
-  test.setTimeout(6 * 60 * 60_000)
+  test.setTimeout((process.env.WEBTOON_LIVE_MANHWA_STORYBOARD === '1' ? 10 : 6) * 60 * 60_000)
   const label = process.env.WEBTOON_LIVE_MANHWA_LABEL
   if (!label || !/^[\w.-]+$/.test(label)) throw new Error('Set WEBTOON_LIVE_MANHWA_LABEL to a folder name for this run, e.g. 2026-11-29-manhwa')
   await assertBridgeUsable()
