@@ -67,6 +67,8 @@ export const ProjectMetaSchema = z.object({
   defaultAspect: PanelAspectSchema.default('2:3'),
   autopilotPanels: z.number().int().min(1).default(4),
   consistencyRetries: z.number().int().min(0).default(1),
+  /** Every draw of a panel with no sketch first draws a pencil storyboard thumbnail as its sketch, then the picture from it. */
+  storyboard: z.boolean().default(false),
   createdAt: IsoTimestamp,
   updatedAt: IsoTimestamp
 })
@@ -330,6 +332,8 @@ export const PanelSchema = z.object({
   currentVersionId: Id.nullable().default(null),
   /** The user's rough layout sketch (`panels/<pnlId>/sketch-<n>.png`), a reference for generation only. Absent or null: none. */
   sketchPath: z.string().nullable().optional(),
+  /** Set when the sketch is a storyboard thumbnail the app drew: the visual fields it was drawn from. Absent or null: the user's own sketch. */
+  sketchStoryboard: VisualFieldsSchema.nullable().optional(),
   ...PanelDrawChoices,
   createdBy: CreatedBySchema,
   createdAt: IsoTimestamp,

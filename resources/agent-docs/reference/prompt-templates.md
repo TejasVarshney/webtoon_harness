@@ -185,7 +185,7 @@ When the panel has a `location`, a [LOCATION] line follows the [SETTING] line:
 The user can scribble a rough layout of the panel in focus mode (Sketch). When the panel has a sketch, a [LAYOUT] line follows the [CHARACTERS] lines (and [ITEMS], when there are items) and comes before [CONTINUITY]:
 
 ```
-[LAYOUT] Follow the rough composition of the sketch (reference image {s}): where the figures and objects sit, their poses, the camera angle and the framing. It is a rough guide only: never copy its scribbled lines, flat colours or blank background, and draw everything in the style above.
+[LAYOUT] Follow the rough composition of the sketch (reference image {s}): where the figures and objects sit, their poses, the camera height and angle (keep them however steep) and the framing. It is a rough guide only: never copy its pencil or scribbled lines, flat colours or blank background, and draw everything finished, in the style above.
 ```
 
 - **Only a generation sends it.** `edit_panel_image` keeps the image's own composition, so an edit gets no sketch and no [LAYOUT] line.

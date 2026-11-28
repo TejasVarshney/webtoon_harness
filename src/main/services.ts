@@ -107,7 +107,7 @@ export async function createServices(opts: ServicesOptions): Promise<Services> {
   }
   const locations = new LocationService({ bus, images, projects, usage: locationUsage, trash: opts.trash, sheetChecker: checker })
   const episodes = new EpisodeService({ bus })
-  const panels = new PanelService({ bus, projects, episodes, characters, items, locations, images, checker, trash: opts.trash, packComposer: opts.packComposer })
+  const panels = new PanelService({ bus, projects, episodes, characters, items, locations, images, checker, trash: opts.trash, packComposer: opts.packComposer, imageOps: opts.imageOps })
   const story = new StoryService({ bus })
   const styleLibrary = new StyleLibrary(join(opts.userDataDir, 'styles.json'))
   await styleLibrary.load()

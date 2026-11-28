@@ -22,6 +22,7 @@ import { PanelPlacer } from './panel-placing'
 import { continuityOf, panelFromDraft, previewPrompt, withId } from './panel-preview'
 import { PanelUsageScanner } from './panel-usage'
 import { composeWithPacks, readSketchFile, storeCroppedImage, storeSketch, storeUploadedImage } from './panel-images'
+import { drawStoryboard, needsStoryboard, type StoryboardResult } from './panel-storyboard'
 import { recordAttempt, recordCheck, type Attempt, type EmitPanelChanged } from './panel-recording'
 import { grandfatherUnchangedCast, grandfatherUnchangedItems, validatePanelDraft, validatePanelLocation } from './panel-validation'
 import { composePanelPrompt, editPanelPrompt, type PanelPromptReference } from './prompts'
@@ -54,6 +55,8 @@ export interface PanelServiceOptions {
   checker?: Pick<ConsistencyChecker, 'check'>
   /** Draws packed reference images. Without one, a generation drops the references over the image model's cap. */
   packComposer?: PackComposer
+  /** Shapes a storyboard thumbnail into a PNG of the panel's aspect. Without it the model's bytes are kept. */
+  imageOps?: Pick<ImageOps, 'crop' | 'size'>
 }
 
 /** What the consistency check needs to know about a draw, captured while its prompt was composed. */
@@ -222,8 +225,16 @@ export class PanelService extends PanelUsageScanner {
    * lands, a failed one never moves `currentVersionId`. The vision call runs outside the
    * lock too; its verdict is recorded on the version with the same re-read pattern. An abort of
    * `opts.signal` stops further checks and redraws and keeps what is recorded. Only an unknown panel throws.
+   * With the project's Storyboard on, a panel with no sketch (or a thumbnail drawn from fields that changed) first gets
+   * a storyboard thumbnail as its sketch, once before any attempt; `onStoryboard` hears how it went, and a failed one
+   * leaves the picture to be drawn without it.
    */
-  async generate(ctx: ProjectContext, id: string, opts: { signal?: AbortSignal; extraInstruction?: string } = {}): Promise<PanelVersion> {
+  async generate(ctx: ProjectContext, id: string, opts: { signal?: AbortSignal; extraInstruction?: string; onStoryboard?: (result: StoryboardResult) => void } = {}): Promise<PanelVersion> {
+    if ((await this.opts.projects.getMeta(ctx)).storyboard && needsStoryboard(await this.get(ctx, id))) {
+      // Drawn first, then reported: `onStoryboard?.(await ...)` would skip the draw when nobody listens.
+      const storyboard = await this.drawStoryboard(ctx, id, { signal: opts.signal })
+      opts.onStoryboard?.(storyboard)
+    }
     let draw = await this.draw(ctx, id, opts)
     const { checker } = this.opts
     if (!checker) return draw.version
@@ -343,6 +354,12 @@ export class PanelService extends PanelUsageScanner {
    */
   saveSketch(ctx: ProjectContext, id: string, png: Buffer | null): Promise<Panel> {
     return this.announced(ctx, id, storeSketch(ctx, id, png))
+  }
+
+  /** Draws the panel's storyboard thumbnail and keeps it as its sketch, replacing the one it had (see `drawStoryboard`). */
+  drawStoryboard(ctx: ProjectContext, id: string, opts: { signal?: AbortSignal; note?: string } = {}): Promise<StoryboardResult> {
+    const deps = { get: (c: ProjectContext, i: string) => this.get(c, i), roster: (c: ProjectContext) => this.roster(c), itemRoster: (c: ProjectContext) => this.itemRoster(c), locations: (c: ProjectContext) => this.locationRoster(c), images: this.opts.images, imageOps: this.opts.imageOps, emit: this.emit }
+    return drawStoryboard(deps, ctx, id, opts)
   }
 
   /** The bytes of the panel's layout sketch, or `null` when it has none (or its file is gone). */

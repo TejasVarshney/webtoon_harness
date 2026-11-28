@@ -133,7 +133,7 @@ function referencePanelsLine(numbers: number[]): string {
 
 const LAYOUT_PREFIX = '[LAYOUT] Follow the rough composition of the sketch'
 const LAYOUT_NOTE =
-  ': where the figures and objects sit, their poses, the camera angle and the framing. It is a rough guide only: never copy its scribbled lines, flat colours or blank background, and draw everything in the style above.'
+  ': where the figures and objects sit, their poses, the camera height and angle (keep them however steep) and the framing. It is a rough guide only: never copy its pencil or scribbled lines, flat colours or blank background, and draw everything finished, in the style above.'
 
 /** Tall panels always fade out, so they never get the borderless line. */
 function shapeNote(panel: Pick<Panel, 'aspect' | 'frame'>): string {
@@ -298,6 +298,103 @@ export function composePanelPrompt(input: PanelPromptInput): PanelPromptResult {
   }
 
   return { prompt: lines.join('\n'), references }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Storyboard thumbnails: a rough pencil sketch of the panel, drawn with no references and no style before the picture,
+// and kept as the panel's layout sketch so the picture is drawn from it (the [LAYOUT] line). Image models follow a
+// camera they can see far better than one they read, so the thumbnail's prompt spells the camera out as geometry.
+// ---------------------------------------------------------------------------------------------
+
+export const STORYBOARD_LEAD =
+  'Rough storyboard thumbnail for one comic panel: a loose grey pencil sketch on white paper that fixes only the camera, the composition and the poses. Simple gesture figures, a few lines for the place, no shading, no colour, no text, no labels, no panel border.'
+
+/** What each camera the agent can name looks like on paper, in the order a thumbnail's camera line gives them. */
+export const CAMERA_CUES = {
+  top: 'The camera is straight above, looking down: a top-down view where the floor or ground is the whole background and people are the tops of heads and shoulders, with their shadows on the floor.',
+  high: 'The camera is high above the figures and tilted down: the horizon high in the frame or above it, the tops of heads and shoulders toward the camera, bodies foreshortened toward their feet, the floor or ground filling the background around them, vertical lines converging downward.',
+  low: 'The camera is low, close to the ground and tilted up: the horizon low in the frame, the figures towering over the viewer, legs, the undersides of chins and arms foreshortened, ceiling or sky behind their heads, vertical lines converging upward.',
+  eye: "The camera is at eye level: the horizon at the figures' eye height.",
+  tilt: 'The camera is tilted: the horizon and every vertical line on a clear diagonal.',
+  shoulder: "The camera looks over a shoulder: the back of the near person's head and shoulder large and cropped at one edge of the frame, the other person beyond it.",
+  behind: 'The camera is behind the figure: we see their back and what they face.',
+  profile: 'The camera is side on: the figures in profile.'
+} as const
+
+/** Follows the camera cues when one of them is a height or a tilt, the ones image models flatten back to eye level. */
+export const STORYBOARD_PUSH = 'Push this camera further than feels natural and never level it back to eye height: this sketch exists to fix it.'
+
+const CUE_PATTERNS: [keyof typeof CAMERA_CUES, RegExp][] = [
+  ['top', /\b(top[- ]down|straight down|directly (above|overhead)|plan view)\b/],
+  ['high', /\b(high[- ]angle|high camera|bird'?s[- ]eye|overhead|from above|camera (is )?high)\b/],
+  ['low', /\b(low[- ]angle|low camera|worm'?s[- ]eye|from below|camera (is )?low)\b/],
+  ['eye', /\beye[- ]level\b/],
+  ['tilt', /\b(dutch|tilted|canted)\b/],
+  ['shoulder', /\bover (the |a |an |his |her |their |[\w-]+'s )?shoulder\b/],
+  ['behind', /\bfrom behind\b/],
+  ['profile', /\b(profile|side[- ]on)\b/]
+]
+
+/**
+ * The camera cues the panel's camera words name: the opening sentence of the description (the agent's docs open every
+ * description with the camera, and a later "looks up" is an action) and the location's camera unless it is main or reverse.
+ * Straight down wins over high.
+ */
+export function cameraCues(description: string, locationCamera: string): string[] {
+  const camera = locationCamera.trim().toLowerCase()
+  const words = [description.trim().split(/\.(\s|$)/)[0], camera === 'main' || camera === 'reverse' ? '' : camera].join(' ').toLowerCase().replace(/[’`]/g, "'")
+  const kinds = CUE_PATTERNS.filter(([, pattern]) => pattern.test(words)).map(([kind]) => kind)
+  return kinds.filter((kind) => !(kind === 'high' && kinds.includes('top'))).map((kind) => CAMERA_CUES[kind])
+}
+
+/** `text` with no final period, for a sentence the builder ends itself. */
+const unstop = (text: string): string => text.trim().replace(/\.$/, '')
+
+/**
+ * The prompt for a panel's storyboard thumbnail. The image model has never seen the cast, so each person is drawn from
+ * their age, gender, build and height, with their action, face and position; a saved location gives its layout, so the
+ * landmarks land where the picture keeps them. `note` is extra direction for this thumbnail only. Empty parts are left out.
+ * Throws for a cast member or item that is not in the rosters: callers validate first.
+ */
+export function storyboardPrompt(
+  panel: Pick<Panel, 'description' | 'shot' | 'aspect' | 'characters' | 'items'> & { location?: Panel['location'] },
+  roster: Map<string, Character>,
+  itemRoster: Map<string, Item>,
+  locations: Map<string, Location>,
+  note?: string
+): string {
+  const lines = [STORYBOARD_LEAD, `${drawAspect(panel.aspect)} aspect ratio, ${panel.shot} shot.`]
+  const cues = cameraCues(panel.description, panel.location?.camera ?? '')
+  const pushed = cues.some((cue) => cue === CAMERA_CUES.top || cue === CAMERA_CUES.high || cue === CAMERA_CUES.low || cue === CAMERA_CUES.tilt)
+  if (cues.length > 0) lines.push(`Camera: ${[...cues, ...(pushed ? [STORYBOARD_PUSH] : [])].join(' ')}`)
+  const place = panel.location ? locations.get(panel.location.locationId) : undefined
+  if (place && panel.location) {
+    const swapped = panel.location.camera.trim().toLowerCase() === 'reverse' ? ' Seen the other way: what the layout puts on the left is on the right, and the other way round.' : ''
+    lines.push(`Place: ${place.layout.trim()}${swapped}`)
+  }
+  lines.push(`Scene: ${panel.description.trim()}`)
+  if (panel.characters.length > 0) {
+    lines.push('People:')
+    for (const entry of panel.characters) {
+      const character = roster.get(entry.characterId)
+      if (!character) throw new Error(`Unknown character: ${entry.characterId}`)
+      const { age, gender, build, height } = character.appearance
+      const silhouette = [age, gender, build, height].map((s) => s.trim()).filter(Boolean).join(', ')
+      const acting = [entry.action.trim() && `${unstop(entry.action)}.`, entry.expression.trim() && `Face: ${unstop(entry.expression)}.`, entry.position.trim() && `Position: ${unstop(entry.position)}.`].filter(Boolean).join(' ')
+      lines.push(`- ${character.name}${silhouette ? ` (${silhouette})` : ''}:${acting ? ` ${acting}` : ''}`)
+    }
+  }
+  if (panel.items.length > 0) {
+    lines.push('Objects:')
+    for (const entry of panel.items) {
+      const item = itemRoster.get(entry.itemId)
+      if (!item) throw new Error(`Unknown item: ${entry.itemId}`)
+      const holder = entry.heldBy === null ? '' : `, held by ${roster.get(entry.heldBy)?.name ?? entry.heldBy}`
+      lines.push(`- ${item.name}${holder}${entry.action.trim() ? `: ${unstop(entry.action)}.` : ''}`)
+    }
+  }
+  if (note?.trim()) lines.push(`Also: ${unstop(note)}.`)
+  return lines.join('\n')
 }
 
 /** The instruction for editing an existing panel image in place (the first reference image). */
