@@ -304,13 +304,13 @@ describe('PanelChatRunner', () => {
       const names = () => provider.requests.at(-1)!.tools.map((t) => t.name)
       await start(p2.id)
       await vi.waitFor(() => expect(provider.requests).toHaveLength(1))
-      expect(names()).toEqual(['get_panel_context', 'view_current_image', 'update_panel_fields', 'regenerate_image', 'edit_image', 'revert_to_version'])
+      expect(names()).toEqual(['get_panel_context', 'view_current_image', 'update_panel_fields', 'regenerate_image', 'draw_storyboard', 'edit_image', 'revert_to_version'])
       await vi.waitFor(() => expect(runner.isRunning(`panel:${p2.id}`)).toBe(false))
 
       await s.registry.updateModel('mdl_000000000a', { capabilities: ['text'] })
       await start(p2.id)
       await vi.waitFor(() => expect(provider.requests).toHaveLength(2))
-      expect(names()).toEqual(['get_panel_context', 'update_panel_fields', 'regenerate_image', 'edit_image', 'revert_to_version'])
+      expect(names()).toEqual(['get_panel_context', 'update_panel_fields', 'regenerate_image', 'draw_storyboard', 'edit_image', 'revert_to_version'])
     })
   })
 

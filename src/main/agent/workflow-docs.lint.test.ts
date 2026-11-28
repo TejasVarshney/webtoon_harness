@@ -3,7 +3,7 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { buildCheckMessage } from '../domain/consistency-checker'
 import { listSections } from '../domain/markdown-sections'
-import { baseReferencePrompt, composePanelPrompt, editPanelPrompt, itemReferencePrompt, itemUsagePrompt, locationReferencePrompt, locationStatePrompt, variationPrompt } from '../domain/prompts'
+import { CAMERA_CUES, STORYBOARD_PUSH, baseReferencePrompt, composePanelPrompt, editPanelPrompt, itemReferencePrompt, itemUsagePrompt, locationReferencePrompt, locationStatePrompt, storyboardPrompt, variationPrompt } from '../domain/prompts'
 import { makeCharacter, makeItem, makeItemUsage, makeLocation, makeLocationState, makePanel, makeVariation } from '../test/factories'
 import { extractSection } from './system-prompt'
 import { ALL_TOOL_NAMES, buildAgentTools } from './tools'
@@ -22,11 +22,11 @@ const REQUIRED: Record<string, string[]> = {
   'workflows/character-creation': ['Purpose', 'Character Sheet', 'Writing the Appearance Lock', 'Base Reference Image', 'Variations', 'Variation Naming', 'When Not to Create a Variation', 'Automating Creation from Chat', 'Updating Characters', 'Examples'],
   'workflows/item-creation': ['Purpose', 'Item Sheet', 'Writing the Item Lock', 'Base Reference Image', 'Usages', 'Reusing Usages', 'When to Create an Item', 'Using Items in Panels', 'Examples'],
   'workflows/location-creation': ['Purpose', 'Location Sheet', 'Writing the Layout', 'Base Picture', 'States', 'Cameras', 'When to Create a Location', 'Using Locations in Panels', 'Examples'],
-  'workflows/panel-generation': ['Purpose', 'Pipeline', 'Selecting the Cast', 'Choosing Variations', 'Using the Previous Panel', 'Shot and Aspect Selection', 'Attaching Items', 'Writing the Description', 'Dialogue and SFX', 'Off-Panel Mentions', 'Reading the Consistency Check', 'Examples'],
+  'workflows/panel-generation': ['Purpose', 'Pipeline', 'Selecting the Cast', 'Choosing Variations', 'Using the Previous Panel', 'Shot and Aspect Selection', 'Attaching Items', 'Writing the Description', 'Dialogue and SFX', 'Off-Panel Mentions', 'Reading the Consistency Check', 'Storyboards', 'Examples'],
   'workflows/style-setup': ['Purpose', 'Choosing a Style', 'Writing a Style', 'When the Style Is Locked', 'Examples'],
   'workflows/panel-editing': ['Purpose', 'Scope', 'Edit vs Regenerate', 'Preserving Identity', 'Versions and Revert', 'Dialogue-Only Changes', 'Reporting Changes', 'Examples'],
   'reference/webtoon-style-guide': ['Format', 'Panel Aspects', 'Panel Layout', 'Shot Vocabulary', 'Pacing and Gutters', 'Dialogue Conventions', 'Color and Lighting Continuity', 'Genre Notes'],
-  'reference/prompt-templates': ['Panel Prompt', 'Base Reference Prompt', 'Variation Prompt', 'Item Reference Prompt', 'Item Usage Prompt', 'Location Reference Prompt', 'Location State Prompt', 'Panel Edit Prompt', 'Consistency Check Prompt'],
+  'reference/prompt-templates': ['Panel Prompt', 'Base Reference Prompt', 'Variation Prompt', 'Item Reference Prompt', 'Item Usage Prompt', 'Location Reference Prompt', 'Location State Prompt', 'Storyboard Thumbnail Prompt', 'Panel Edit Prompt', 'Consistency Check Prompt'],
   'reference/consistency-checklist': ['Checklist', 'Output Format', 'Severity', 'Retry Guidance'],
   'reference/sheet-checklist': ['Checklist', 'Output Format', 'Severity', 'Retry Guidance']
 }
@@ -174,6 +174,40 @@ describe('workflow docs lint', () => {
     })
     return { character, item, entry: { itemId: item.id, usageId: item.usages[0].id, heldBy: character.id, action: '{item.action}' } }
   }
+
+  it('prompt templates reproduce the storyboard thumbnail prompt, its camera cues and the [LAYOUT] line verbatim', () => {
+    const doc = read('reference/prompt-templates')
+    const section = extractSection(doc, 'Storyboard Thumbnail Prompt')
+    const character = makeCharacter({ name: '{name}', appearance: { age: '{age}', gender: '{gender}', build: '{build}', height: '{height}' } as never, variations: [makeVariation({ name: 'Base' })] })
+    const holder = makeCharacter({ id: 'chr_0000000009', name: '{holder}' })
+    const item = makeItem({ name: '{item.name}', usages: [makeItemUsage({ name: 'Base', kind: 'base' })] })
+    const state = makeLocationState({ kind: 'base' })
+    const location = makeLocation({ layout: '{location.layout}', states: [state] })
+    const lines = storyboardPrompt(
+      {
+        description: '{description}',
+        shot: '{shot}' as never,
+        aspect: '{aspect}' as never,
+        location: { locationId: location.id, stateId: state.id, camera: 'main' },
+        characters: [{ characterId: character.id, variationId: character.variations[0].id, action: '{action}', expression: '{expression}', position: '{position}' as never }],
+        items: [{ itemId: item.id, usageId: item.usages[0].id, heldBy: holder.id, action: '{item.action}' }]
+      },
+      new Map([character, holder].map((c) => [c.id, c])),
+      new Map([[item.id, item]]),
+      new Map([[location.id, location]]),
+      '{note}'
+    ).split('\n')
+    // A placeholder description names no camera, so the Camera line is put in by hand, where the builder writes it.
+    lines.splice(2, 0, `Camera: {camera cues} ${STORYBOARD_PUSH}`)
+    expect(section).toContain(lines.join('\n'))
+    for (const cue of Object.values(CAMERA_CUES)) expect(section).toContain(`| ${cue} |`)
+    expect(extractSection(doc, 'Panel Prompt')).toContain(
+      composePanelPrompt({ stylePreset: 'S', panel: makePanel({ characters: [] }), roster: new Map(), itemRoster: new Map(), previous: null, sketch: 'panels/s.png', maxReferences: 4 })
+        .prompt.split('\n')
+        .find((line) => line.startsWith('[LAYOUT]'))!
+        .replace('(reference image 1)', '(reference image {s})')
+    )
+  })
 
   it('prompt templates reproduce the item prompt builders verbatim', () => {
     const doc = read('reference/prompt-templates')

@@ -59,17 +59,18 @@ async function setup(opts: { signal?: AbortSignal; vision?: boolean; realTrash?:
 }
 
 describe('panel chat tools: the tool set', () => {
-  it('offers exactly the six panel-scoped tools, view_current_image only with vision', () => {
+  it('offers exactly the seven panel-scoped tools, view_current_image only with vision', () => {
     // A dummy id is fine: building the registry does no I/O.
     expect(buildPanelChatTools('pnl_0000000000', { vision: true }).names()).toEqual([
       'get_panel_context',
       'view_current_image',
       'update_panel_fields',
       'regenerate_image',
+      'draw_storyboard',
       'edit_image',
       'revert_to_version'
     ])
-    expect(buildPanelChatTools('pnl_0000000000', { vision: false }).names()).toEqual(['get_panel_context', 'update_panel_fields', 'regenerate_image', 'edit_image', 'revert_to_version'])
+    expect(buildPanelChatTools('pnl_0000000000', { vision: false }).names()).toEqual(['get_panel_context', 'update_panel_fields', 'regenerate_image', 'draw_storyboard', 'edit_image', 'revert_to_version'])
   })
 
   it('takes no panel id in any input, and describes the inputs the model has to fill in', () => {

@@ -93,6 +93,13 @@ describe('cameraCues', () => {
   it('reads only the opening sentence, so an action that looks up later is no camera', () =>
     expect(cameraCues('Medium shot of Mina at the window. She looks up at the high shelf from below.', '')).toEqual([]))
 
+  it('reads the shot', () => {
+    expect(cameraCues('Mina waits.', '', 'worms-eye')).toEqual([CAMERA_CUES.low])
+    expect(cameraCues('Mina waits.', '', 'birds-eye')).toEqual([CAMERA_CUES.high])
+    expect(cameraCues('Mina waits.', '', 'over-the-shoulder')).toEqual([CAMERA_CUES.shoulder])
+    expect(cameraCues('Mina waits.', '', 'medium')).toEqual([])
+  })
+
   it('reads the location camera words, but not main or reverse', () => {
     expect(cameraCues('Mina waits.', 'low angle from the doorway')).toEqual([CAMERA_CUES.low])
     expect(cameraCues('Mina waits.', 'main')).toEqual([])

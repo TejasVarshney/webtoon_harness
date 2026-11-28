@@ -25,6 +25,14 @@ describe('system prompt', () => {
     expect(s.trim().endsWith('</project_state>')).toBe(true)
   })
 
+  it('says when Storyboard is on, and nothing of it when off', () => {
+    const on = buildStateSnapshot({ meta: makeMeta({ storyboard: true }), characters: [], items: [], episode: null, recentPanels: [] })
+    expect(on.split('\n')[3]).toBe(
+      'storyboard: on (a panel with no sketch is first drawn as a pencil storyboard thumbnail, kept as its layout sketch, and the picture is drawn from it)'
+    )
+    expect(buildStateSnapshot({ meta: makeMeta(), characters: [], items: [], episode: null, recentPanels: [] })).not.toContain('storyboard')
+  })
+
   it('marks only a failed sheet check in the snapshot', () => {
     const failed = { passed: false, issues: ['x'], skipped: false }
     const mina = makeCharacter({

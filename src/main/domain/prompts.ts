@@ -336,13 +336,17 @@ const CUE_PATTERNS: [keyof typeof CAMERA_CUES, RegExp][] = [
 ]
 
 /**
- * The camera cues the panel's camera words name: the opening sentence of the description (the agent's docs open every
- * description with the camera, and a later "looks up" is an action) and the location's camera unless it is main or reverse.
- * Straight down wins over high.
+ * The camera cues the panel's camera words name: its shot (birds-eye, worms-eye, over-the-shoulder), the opening
+ * sentence of the description (the agent's docs open every description with the camera, and a later "looks up" is an
+ * action) and the location's camera unless it is main or reverse. Straight down wins over high.
  */
-export function cameraCues(description: string, locationCamera: string): string[] {
+export function cameraCues(description: string, locationCamera: string, shot = ''): string[] {
   const camera = locationCamera.trim().toLowerCase()
-  const words = [description.trim().split(/\.(\s|$)/)[0], camera === 'main' || camera === 'reverse' ? '' : camera].join(' ').toLowerCase().replace(/[’`]/g, "'")
+  const words = [shot, description.trim().split(/\.(\s|$)/)[0], camera === 'main' || camera === 'reverse' ? '' : camera]
+    .join(' ')
+    .toLowerCase()
+    .replace(/[’`]/g, "'")
+    .replace(/-/g, ' ')
   const kinds = CUE_PATTERNS.filter(([, pattern]) => pattern.test(words)).map(([kind]) => kind)
   return kinds.filter((kind) => !(kind === 'high' && kinds.includes('top'))).map((kind) => CAMERA_CUES[kind])
 }
@@ -364,7 +368,7 @@ export function storyboardPrompt(
   note?: string
 ): string {
   const lines = [STORYBOARD_LEAD, `${drawAspect(panel.aspect)} aspect ratio, ${panel.shot} shot.`]
-  const cues = cameraCues(panel.description, panel.location?.camera ?? '')
+  const cues = cameraCues(panel.description, panel.location?.camera ?? '', panel.shot)
   const pushed = cues.some((cue) => cue === CAMERA_CUES.top || cue === CAMERA_CUES.high || cue === CAMERA_CUES.low || cue === CAMERA_CUES.tilt)
   if (cues.length > 0) lines.push(`Camera: ${[...cues, ...(pushed ? [STORYBOARD_PUSH] : [])].join(' ')}`)
   const place = panel.location ? locations.get(panel.location.locationId) : undefined

@@ -103,6 +103,7 @@ describe('panel tools: the tool set', () => {
       'create_panel',
       'update_panel',
       'regenerate_panel',
+      'draw_storyboard',
       'edit_panel_image'
     ])
     expect(buildAgentTools({ vision: false }).names().slice(18, -9)).toEqual([
@@ -113,6 +114,7 @@ describe('panel tools: the tool set', () => {
       'create_panel',
       'update_panel',
       'regenerate_panel',
+      'draw_storyboard',
       'edit_panel_image'
     ])
   })
