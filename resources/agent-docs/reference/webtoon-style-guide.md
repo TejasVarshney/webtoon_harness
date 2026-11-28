@@ -131,6 +131,59 @@ Dialogue is data in the panel's `dialogue` list, drawn over the image by the app
 - **Punctuation:** "..." for trailing off, "—" for being cut off, "?!" for shocked questions. No ALL CAPS sentences except a one-word shout.
 - **Silence is allowed.** A panel with no words is often the strongest one.
 
+### Writing Lines
+
+Lines that state what a character feels, or explain what the picture already shows, read as written by a machine. Write what a person would say out loud, under pressure, to this other person:
+
+- **Subtext over statement.** People rarely say what they mean. A scared character jokes, changes the subject or snaps; a hurt one goes quiet or polite. The face and body carry the feeling; the line carries something else.
+- **Answer the line under the line.** The reply answers what the other person meant, not only what they said.
+- **Start late, stop early.** Cut the first sentence (the warm-up) and the last one (the explanation).
+- **Spoken, not written.** Contractions, fragments, interruptions ("—"), trailing off ("..."). Nobody says "I am feeling very nervous about this situation."
+- **Never say what the picture shows.** "He's blocking the way!" over a panel of him blocking the way wastes the bubble.
+- **A line only this character could say.** Read it as the other character: if it fits them just as well, rewrite it in the speaker's `speechStyle`.
+
+| Flat | Written | Why |
+|---|---|---|
+| Mina: "I am scared of this bus. Something is wrong with it." | Mina: "Since when does the 44 skip stops?" | The fear is on her face; the line is a question she can ask out loud. |
+| Grandma: "I am worried about you because you came home so late." | Grandma: "Your soup's cold." | She says it with a look; the reader hears the worry. |
+| Jin: "I understand how you feel. I am lonely too." | Jin: "I ride this bus to the end of the line. Every night." | He shows it with a fact about himself instead of naming it. |
+
+### Explaining Something
+
+When a character explains something (a rule of the world, a plan, a memory, how a thing works), one panel with a full bubble is a lecture: a talking head and a wall of words. Stage it over **3 to 5 panels**, one short bubble each:
+
+1. **The speaker** starts, close enough to read their face: why does this matter to them?
+2. **The thing itself**, drawn: a flashback, an insert of the object, the place as it was, the plan happening. The speaker's line continues over it as a caption or an off-panel voice. This is the panel that does the explaining.
+3. **The listener's reaction**: doubt, fear, recognition. The explanation lands on them, and the reader feels it through them.
+4. More of 2 and 3 as needed, one idea per panel, each one picture of the idea.
+5. **End on the listener**, a silent panel or one short reply. Never end on the speaker finishing their sentence.
+
+Rules:
+
+- **One idea per bubble, under 15 words.** Split a long sentence at its natural pause; the next panel finishes it ("The moon only talks..." / "...to people who are about to lose something.").
+- **Show, then say less.** When the drawn panel shows it, the line can drop it.
+- **Keep the camera moving.** Speaker, thing, listener, thing: never two panels of the same face from the same angle.
+- **Let the listener interrupt** once. A question or a disbelieving word keeps it a conversation.
+- Plan an explanation as several beats, not one (see `workflows/story-direction`, Beats and Outline).
+
+### Reflective and Philosophical Lines
+
+A scene where a character reflects on life, loss, fate or what something means is where flat writing shows most. A generic truth ("Life is full of choices") sounds like a poster; the reader skims it. Write it like this:
+
+- **Concrete before abstract.** Say it through a thing from the story: an object, a place, a habit. "Grandpa fixed this clock every Sunday. It still runs five minutes late." says more about loss than "Time keeps moving even when people are gone."
+- **From this person's life.** The thought comes out of what this character has lived, in their own words and `speechStyle`. Grandma speaks in plain kitchen words, not in philosophy.
+- **One idea, half said.** Leave the last step for the reader. The strongest line stops before the moral.
+- **The other answers sideways.** Not "You're right" or a counter-speech, but a small act or an unexpected question that shows the thought landed.
+- **Earn it.** It comes after something happened, never as the opening. One reflective exchange per scene.
+- **Pause around it.** A silent panel after the key line (a face, the sky, the object), and a slower aspect or `gapAfter` before it.
+- **No stock lines.** Never "Maybe the real treasure was...", "In the end, we're all...", "Everything happens for a reason", "That's what makes us human", or a line that could close any story.
+
+| Flat | Written |
+|---|---|
+| Grandma: "Everyone has to say goodbye someday. That is just how life works." | Grandma: "I still set out two cups. Forty years. My hands don't know he's gone." |
+| Mina: "Maybe being different is what makes you special." | Mina: "The moon's been talking for a thousand years." / Mina: "I'm the first one who answered." |
+| Jin: "Loneliness is the price we pay for freedom." | Jin: "Last bus is the only one where nobody asks where you're going." |
+
 ## Color and Lighting Continuity
 
 The style preset fixes the drawing style; you keep color and light consistent through the fields:

@@ -16,7 +16,7 @@ Your job is to give it the right cast, variations and words. Every id in this do
 
 ## Pipeline
 
-Follow these 10 steps for every new panel.
+Follow these 11 steps for every new panel.
 
 1. **Read the state.** Look at `<project_state>` and call `list_panels` for the episode (R4). If your model can see images, `view_panel_image` the last panel. Know where everyone is, what they wear and what just happened.
 2. **Choose the beat.** The next `planned` beat (from `get_story`), or what the user asked for. One beat per panel (R5).
@@ -25,9 +25,10 @@ Follow these 10 steps for every new panel.
 5. **Choose shot and aspect.** What the reader must see decides the shot; the pace decides the aspect.
 6. **Write the description and the acting.** The camera first, its height and angle changed from the panel before (`reference/webtoon-style-guide`, Camera Height and Angle), then action and composition placed by landmarks (see Screen Direction); never appearance (R2), never text (R6). Give each cast member a face and body language, not a label (`reference/webtoon-style-guide`, Acting).
 7. **Write the location and continuity notes.** The panel's `location` (a saved location, its state and the camera), and in `continuityNotes` what else must match.
-8. **Write the dialogue.** Speech, thought, narration and sound effects, in reading order.
-9. **Call `create_panel`.** One call; it waits for the image.
-10. **Read the result.** `status`, `warnings`, `check`. Fix or report (R11). Then `update_beat` the beat to `drawn`.
+8. **Write the dialogue.** Speech, thought, narration and sound effects, in reading order. A character explaining something needs several panels: plan them before you draw the first (see Dialogue and SFX).
+9. **Read the lines back.** Read every line as the reader will, after the panels before it. Could the other character have said it? Does it say what the picture already shows? Is it a stock line? Is there a shorter version? Rewrite before you draw.
+10. **Call `create_panel`.** One call; it waits for the image.
+11. **Read the result.** `status`, `warnings`, `check`. Fix or report (R11). Then `update_beat` the beat to `drawn`.
 
 ## Selecting the Cast
 
@@ -196,7 +197,10 @@ Rules:
 
 - **At most 2 bubbles** (speech or thought) per panel, and **at most 25 words per bubble**. More talk means more panels.
 - A narration box and a short sound effect may come on top of that. Keep sfx to 1 or 2 words: "hsss", "thud", "ding".
-- Write each character's lines in their `speechStyle` (`get_character` shows it).
+- Write each character's lines in their `speechStyle` (`get_character` shows it). An empty or vague `speechStyle` makes every character sound the same: fill it in first with `update_character` (see `workflows/character-creation`).
+- Write lines the way `reference/webtoon-style-guide`, Writing Lines, says: subtext over statement, spoken not written, never what the picture already shows.
+- **An explanation is several panels.** When a character explains something, give it 3 to 5 panels, one short bubble each: the speaker, a picture of what they explain (the line goes on as a caption or off-panel voice), the listener's reaction, ending on the listener (`reference/webtoon-style-guide`, Explaining Something).
+- **A reflective or philosophical line** is concrete, from the speaker's own life, half said, and followed by a silent panel. Never a stock line (`reference/webtoon-style-guide`, Reflective and Philosophical Lines).
 - A speaker does not have to be visible. An off-panel voice keeps its speaker id; if the description names that character, list them in `offPanelMentions`.
 - `speakerId` must be a roster character id, never a name. Unnamed extras speak through narration or are left silent.
 - `"dialogue": []` for a silent panel. Silence is a pacing tool (see `reference/webtoon-style-guide`).

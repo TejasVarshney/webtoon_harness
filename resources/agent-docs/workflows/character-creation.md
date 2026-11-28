@@ -32,7 +32,7 @@ These are the inputs of `create_character` (and the fields of `update_character`
 What each part is for:
 
 - **characterization** is never sent to the image model. You use it to write the character's dialogue and behavior. Fill all of it: it is how future sessions know who this person is.
-  - `speechStyle`: how they talk (short sentences? formal? a catchphrase?). Use it for every line of their dialogue.
+  - `speechStyle`: how they talk, concretely enough that two characters can never sound alike. Give five things: sentence length, register (casual, formal, rough, polite), verbal habits (a word they overuse, how they dodge a question), what they never say, and two sample lines in quotes. "Talks casually" is not a speech style. Use it for every line of their dialogue (`reference/webtoon-style-guide`, Writing Lines).
   - `relationships`: a list of `{"characterId": ..., "relation": ...}` for characters that already exist. The id must be a real character id.
 - **appearance** is the structured version of the look. Fill every field; then write the lock from these fields.
 - **aliases** matter for panels: the app checks every panel description for each character's name and aliases (whole words, any case). A name or alias in a description must belong to a cast member or be listed in `offPanelMentions`. So do not use common words as aliases ("the driver", "the girl"); add an alias only if the story really calls the character that.
@@ -224,7 +224,7 @@ create_character {
     "personality": "Curious and stubborn; hides fear behind dry jokes.",
     "backstory": "Lives with her grandmother since her parents moved abroad. Has heard the moon whisper since she was eight.",
     "motivation": "Find out why the moon talks only to her.",
-    "speechStyle": "Short casual sentences, dry jokes; says 'Seriously?' when nervous.",
+    "speechStyle": "Short casual sentences, often fragments; dry jokes; dodges with a question; says 'Seriously?' when nervous; never says she is scared or asks for help. 'You lost?' / 'Seriously? A talking moon?'",
     "relationships": [{"characterId": "chr_2d4f6a8c01", "relation": "granddaughter; very close"}],
     "notes": "Afraid of deep water."
   },

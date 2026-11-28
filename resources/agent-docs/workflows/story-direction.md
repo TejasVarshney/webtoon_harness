@@ -96,6 +96,8 @@ Writing a beat:
 - One sentence, present tense, concrete and visible: "Mina finds a bus ticket dated twenty years ago in her pocket."
 - Name who acts and what changes. Not "Tension rises."
 - One beat = one panel (R5). A big moment that needs a reaction can take a second panel, but never put two beats in one panel.
+- A character explaining something is 3 to 5 beats, not one: the speaker starts, the thing explained is shown, the listener reacts, and so on ("Grandma starts telling Mina about the night bus.", "Flashback: young Grandma waits at the same stop in the rain.", "Mina realizes Grandma has seen the moon talk too."). See `reference/webtoon-style-guide`, Explaining Something.
+- A reflective or philosophical moment gets its own beat after the event that earns it, and a silent beat after it (`reference/webtoon-style-guide`, Reflective and Philosophical Lines).
 
 Statuses:
 
