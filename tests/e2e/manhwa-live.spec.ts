@@ -34,8 +34,8 @@ import { createProjectAndSession, launchApp, openFirstProject, openSessions, ope
 test.skip(process.env.WEBTOON_LIVE_MANHWA !== '1', 'set WEBTOON_LIVE_MANHWA=1 with the web bridge running and Claude Code signed in (uses both accounts)')
 
 const BRIDGE_URL = (process.env.BRIDGE_URL ?? 'http://127.0.0.1:7870/v1').replace(/\/$/, '')
-/** One message: an episode of up to 7 panels, one image at a time through the bridge, with the agent's own redraws. */
-const MESSAGE_TIMEOUT = 60 * 60_000
+/** One message: an episode of up to 7 panels, one image at a time through the bridge, with the agent's own redraws; twice the images with Storyboard on. */
+const MESSAGE_TIMEOUT = (process.env.WEBTOON_LIVE_MANHWA_STORYBOARD === '1' ? 120 : 60) * 60_000
 
 /** How Claude Code answers once the account's usage limit is reached: a reply, not an error, so the run "ends". */
 const OUT_OF_USAGE = /hit your .*limit/i
