@@ -42,6 +42,15 @@ async function openStockroom(locations: Location[], handlers: Parameters<typeof 
 const detailHeader = (): ReturnType<typeof within> => within(document.querySelector<HTMLElement>('.detail-header')!)
 
 describe('LocationStudio', () => {
+  it('the + on a location card tags the whole location without opening it', async () => {
+    useChatStore.setState({ draftRefs: [] })
+    mount({})
+    const card = (await screen.findAllByTestId('location-card'))[0]!
+    await userEvent.click(within(card.parentElement!).getByRole('button', { name: 'Add to Chat' }))
+    expect(useChatStore.getState().draftRefs).toEqual([{ kind: 'location', id: stockroom.id, lookId: null, label: 'Back stockroom' }])
+    expect(screen.queryByText('Back to locations')).toBeNull()
+  })
+
   it('Add to Chat on a state tags that look', async () => {
     useChatStore.setState({ draftRefs: [] })
     const night = locationState({ id: 'lst_0000000002', name: 'Night', kind: 'state' })

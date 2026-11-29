@@ -3165,6 +3165,36 @@ kbd {
   opacity: 0.6;
 }
 
+/* A roster card with Add to Chat: a round + in the picture's top-right corner, shown while the card is hovered or has focus. */
+.card-with-chat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.card-with-chat > .icon-button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  color: #fff;
+  background: rgb(0 0 0 / 0.55);
+  border-radius: 999px;
+  opacity: 0;
+  transition: opacity 0.12s var(--ease);
+}
+
+.card-with-chat:hover > .icon-button,
+.card-with-chat:focus-within > .icon-button {
+  opacity: 1;
+}
+
+.card-with-chat > .icon-button:hover:not(:disabled) {
+  color: #fff;
+  background: rgb(0 0 0 / 0.8);
+}
+
 .character-thumb,
 .variation-media {
   position: relative;

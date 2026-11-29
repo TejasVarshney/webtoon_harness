@@ -43,6 +43,15 @@ async function openPistol(items: Item[], handlers: Parameters<typeof installFake
 const detailHeader = (): ReturnType<typeof within> => within(document.querySelector<HTMLElement>('.detail-header')!)
 
 describe('ItemStudio', () => {
+  it('the + on an item card tags the whole item without opening it', async () => {
+    useChatStore.setState({ draftRefs: [] })
+    mount({})
+    const card = (await screen.findAllByTestId('item-card'))[0]!
+    await userEvent.click(within(card.parentElement!).getByRole('button', { name: 'Add to Chat' }))
+    expect(useChatStore.getState().draftRefs).toEqual([{ kind: 'item', id: pistol.id, lookId: null, label: 'Ray Pistol' }])
+    expect(screen.queryByText('Back to items')).toBeNull()
+  })
+
   it('Add to Chat on a usage tags that look', async () => {
     useChatStore.setState({ draftRefs: [] })
     const holstered = withUsage(pistol, 'Holstered')

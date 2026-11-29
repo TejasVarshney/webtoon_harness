@@ -34,6 +34,15 @@ const characterForm = (): ReturnType<typeof within> => within(screen.getByTestId
 const detailHeader = (): ReturnType<typeof within> => within(document.querySelector<HTMLElement>('.detail-header')!)
 
 describe('CharacterStudio', () => {
+  it('the + on a character card tags the whole character without opening it', async () => {
+    useChatStore.setState({ draftRefs: [] })
+    mount({})
+    const card = (await screen.findAllByTestId('character-card'))[0]!
+    await userEvent.click(within(card.parentElement!).getByRole('button', { name: 'Add to Chat' }))
+    expect(useChatStore.getState().draftRefs).toEqual([{ kind: 'character', id: mina.id, lookId: null, label: 'Mina' }])
+    expect(screen.queryByText('Back to characters')).toBeNull()
+  })
+
   it('Add to Chat on a variation tags that look', async () => {
     useChatStore.setState({ draftRefs: [] })
     mount({ 'characters:list': () => [withVariation(mina, 'School uniform')] })
