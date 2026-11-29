@@ -6,6 +6,7 @@ import type { Item, ItemUsage } from '@shared/types'
 import { startEventSync } from '../../events'
 import { initialAppState, useAppStore } from '../../stores/app-store'
 import { initialCharactersState, useCharactersStore } from '../../stores/characters-store'
+import { useChatStore } from '../../stores/chat-store'
 import { initialItemsState, useItemsStore } from '../../stores/items-store'
 import { character } from '../../test/character-fixtures'
 import { installFakeApi } from '../../test/fake-api'
@@ -39,7 +40,36 @@ async function openPistol(items: Item[], handlers: Parameters<typeof installFake
   return api
 }
 
+const detailHeader = (): ReturnType<typeof within> => within(document.querySelector<HTMLElement>('.detail-header')!)
+
 describe('ItemStudio', () => {
+  it('the + on an item card tags the whole item without opening it', async () => {
+    useChatStore.setState({ draftRefs: [] })
+    mount({})
+    const card = (await screen.findAllByTestId('item-card'))[0]!
+    await userEvent.click(within(card.parentElement!).getByRole('button', { name: 'Add to Chat' }))
+    expect(useChatStore.getState().draftRefs).toEqual([{ kind: 'item', id: pistol.id, lookId: null, label: 'Ray Pistol' }])
+    expect(screen.queryByText('Back to items')).toBeNull()
+  })
+
+  it('Add to Chat on a usage tags that look', async () => {
+    useChatStore.setState({ draftRefs: [] })
+    const holstered = withUsage(pistol, 'Holstered')
+    mount({ 'items:list': () => [holstered] })
+    await userEvent.click(await screen.findByText('Ray Pistol'))
+    const [, second] = await screen.findAllByTestId('usage-card')
+    await userEvent.click(within(second!).getByTestId('add-to-chat'))
+    expect(useChatStore.getState().draftRefs).toEqual([{ kind: 'item', id: pistol.id, lookId: holstered.usages[1]!.id, label: 'Ray Pistol · Holstered' }])
+  })
+
+  it('Add to Chat in the detail view tags the whole item', async () => {
+    useChatStore.setState({ draftRefs: [] })
+    mount({})
+    await userEvent.click(await screen.findByText('Ray Pistol'))
+    await userEvent.click(detailHeader().getByTestId('add-to-chat'))
+    expect(useChatStore.getState().draftRefs).toEqual([{ kind: 'item', id: pistol.id, lookId: null, label: 'Ray Pistol' }])
+  })
+
   it('lists active items as cards and hides archived ones until "Show archived"', async () => {
     const pending = item({ id: 'itm_0000000002', name: 'Scroll', ownerId: mina.id, usages: [usage({ id: 'use_0000000002', itemId: 'itm_0000000002', status: 'pending', imagePath: null })] })
     const archived = item({ id: 'itm_0000000003', name: 'Old Pistol', archived: true })

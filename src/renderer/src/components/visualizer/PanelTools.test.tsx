@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import type { DialogueLine, Panel, PanelPatch } from '@shared/types'
 import { initialAppState, useAppStore } from '../../stores/app-store'
 import { initialCharactersState, useCharactersStore } from '../../stores/characters-store'
+import { useChatStore } from '../../stores/chat-store'
 import { initialItemsState, useItemsStore } from '../../stores/items-store'
 import { initialLocationsState, useLocationsStore } from '../../stores/locations-store'
 import { initialPanelsState, usePanelsStore } from '../../stores/panels-store'
@@ -52,10 +53,20 @@ function mount(handlers: Parameters<typeof installFakeApi>[0] = {}) {
 const tool = (name: string): HTMLElement => screen.getByRole('button', { name })
 
 describe('PanelTools', () => {
+  it('Add to Chat tags the panel by its number', async () => {
+    const first = panel({ id: 'pnl_0000000000' })
+    usePanelsStore.setState({ panelsByEpisode: { [EPISODE_ID]: [first, stored] } })
+    useAppStore.setState({ sessionId: 'ses_0000000001', sessions: [{ id: 'ses_0000000001', title: 'Chat', createdAt: '', updatedAt: '', messageCount: 0, driver: null, claudeSessionId: null, bookmarked: false }] })
+    useChatStore.setState({ draftRefs: [] })
+    mount()
+    await userEvent.click(tool('Add to Chat'))
+    expect(useChatStore.getState().draftRefs).toEqual([{ kind: 'panel', id: A, lookId: null, label: 'Panel 2' }])
+  })
+
   it('has the tools in order, each with its name', () => {
     mount()
     const bar = screen.getByRole('toolbar', { name: 'Panel tools' })
-    expect(within(bar).getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim())).toEqual(['Lines', 'Crop', 'Versions', 'Layout', 'Add bubble', 'Upload image', 'Redraw', 'Sketch', 'Focus', 'Delete'])
+    expect(within(bar).getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim())).toEqual(['Lines', 'Crop', 'Versions', 'Layout', 'Add bubble', 'Add to Chat', 'Upload image', 'Redraw', 'Sketch', 'Focus', 'Delete'])
   })
 
   it('Redraw starts a generation', async () => {

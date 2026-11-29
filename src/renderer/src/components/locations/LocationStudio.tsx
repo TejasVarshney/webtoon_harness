@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Location } from '@shared/types'
 import { useAppStore } from '../../stores/app-store'
 import { useLocationsStore } from '../../stores/locations-store'
+import { AddToChatButton } from '../chat/AddToChatButton'
 import { ConfirmButton, errorText } from '../characters/controls'
 import { LocationCard } from './LocationCard'
 import { LocationForm } from './LocationForm'
@@ -33,6 +34,7 @@ function LocationDetail({ location, projectId, onBack }: DetailProps) {
         <h3>{location.name}</h3>
         {location.archived && <span className="badge">Archived</span>}
         <span className="detail-actions">
+          <AddToChatButton chatRef={{ kind: 'location', id: location.id, lookId: null, label: location.name }} />
           {location.archived ? (
             <button type="button" onClick={() => run(unarchive(location.id))}>
               Unarchive

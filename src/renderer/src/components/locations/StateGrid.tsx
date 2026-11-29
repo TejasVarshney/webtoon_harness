@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { assetUrl } from '@shared/asset-url'
 import type { Location, LocationState } from '@shared/types'
 import { useLocationsStore } from '../../stores/locations-store'
+import { AddToChatButton } from '../chat/AddToChatButton'
 import { ConfirmButton, errorText } from '../characters/controls'
 import { SheetCheckBadge } from '../SheetCheckBadge'
 import { StateForm } from './StateForm'
@@ -71,6 +72,7 @@ export function StateGrid({ location, projectId }: StateGridProps) {
               <SheetCheckBadge check={s.check} />
             </div>
             <div className="variation-actions">
+              <AddToChatButton chatRef={{ kind: 'location', id: location.id, lookId: s.id, label: `${location.name} · ${s.name}` }} />
               {s.status !== 'pending' && (
                 <button type="button" disabled={busyId !== null} onClick={() => void act(s.id, () => generateState(location.id, s.id))}>
                   {s.imagePath === null && s.kind === 'state' ? 'Draw picture' : 'Regenerate'}

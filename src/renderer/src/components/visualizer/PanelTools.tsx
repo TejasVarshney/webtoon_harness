@@ -5,6 +5,7 @@ import type { BubbleShape, Panel } from '@shared/types'
 import { useAppStore } from '../../stores/app-store'
 import { usePanelsStore } from '../../stores/panels-store'
 import { errorText } from '../characters/controls'
+import { AddToChatButton } from '../chat/AddToChatButton'
 import { AddBubbleMenu } from '../panel-editor/AddBubbleMenu'
 import { PanelInspector, type InspectorTab } from '../panel-editor/PanelInspector'
 import { whenSaved } from '../panel-editor/panel-save-queue'
@@ -52,6 +53,8 @@ export function PanelTools({ panel, selectedLine, onSelectLine, linesRequest, on
   const current = panel.versions.find((v) => v.id === panel.currentVersionId)
   const picture = current?.status === 'ready' && current.imagePath !== null ? { versionId: current.id, imagePath: current.imagePath } : null
   const canCrop = picture !== null && croppable(picture.imagePath)
+  // The panel's number on the strip, which its chip is named by.
+  const number = usePanelsStore((s) => (s.panelsByEpisode[panel.episodeId] ?? []).findIndex((p) => p.id === panel.id) + 1)
 
   useLayoutEffect(() => {
     const bar = root.current
@@ -140,6 +143,7 @@ export function PanelTools({ panel, selectedLine, onSelectLine, linesRequest, on
           <LayoutTemplate size={15} aria-hidden="true" />
         </button>
         <AddBubbleMenu disabled={addingBubble} onAdd={onAddBubble} />
+        <AddToChatButton chatRef={{ kind: 'panel', id: panel.id, lookId: null, label: number > 0 ? `Panel ${number}` : 'Panel' }} iconOnly />
         <span className="panel-tools-divider" aria-hidden="true" />
         <button type="button" className="icon-button" aria-label="Upload image" title="Upload image" disabled={busy} onClick={() => run(() => usePanelsStore.getState().uploadPanelImage(panel.id))}>
           <Upload size={15} aria-hidden="true" />

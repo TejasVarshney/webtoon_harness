@@ -6,8 +6,8 @@ import { StringDecoder } from 'node:string_decoder'
 import { newId } from '@shared/ids'
 import type { AgentEvent, AssistantMessage, LoopOutcome, UserMessage } from '@shared/types'
 import type { StartRunInput } from '../../agent/agent-runner'
-import { projectStateText } from '../../agent/project-state'
 import { SessionBusyError } from '../../agent/run-host'
+import { stateWithTags, taggedRefs } from '../../agent/tagged-context'
 import type { Services } from '../../services'
 import type { ProjectContext } from '../../storage/project-store'
 import type { AgentBackend, PluginStatus } from '../types'
@@ -191,13 +191,14 @@ export class ClaudeCodeBackend implements AgentBackend {
     try {
       const { projects, sessions } = this.services
       ctx = await projects.open(input.projectId)
-      snapshot = await projectStateText(this.services, ctx, input.activeEpisodeId)
+      snapshot = await stateWithTags(this.services, ctx, input.activeEpisodeId, input.refs ?? [])
       const userMessage: UserMessage = {
         id: newId('msg'),
         role: 'user',
         text: input.text,
         imagePaths: input.imagePaths,
         stateSnapshot: snapshot,
+        ...taggedRefs(input.refs),
         createdAt: new Date().toISOString()
       }
       await sessions.append(ctx, sessionId, [userMessage])

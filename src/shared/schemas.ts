@@ -48,7 +48,6 @@ const PanelPositionSchema = z.string()
 export const DialogueKindSchema = z.enum(['speech', 'thought', 'narration', 'sfx'])
 const VersionSourceSchema = z.enum(['generate', 'edit', 'upload', 'crop'])
 const BeatStatusSchema = z.enum(['planned', 'drawn', 'dropped'])
-const StopReasonSchema = z.enum(['end', 'tool_use', 'max_tokens', 'refusal'])
 export const EndpointKindSchema = z.enum(['anthropic', 'openai', 'gemini', 'mock'])
 export const CapabilitySchema = z.enum(['text', 'vision', 'image-gen', 'image-edit'])
 export const RoleSchema = z.enum(['agent', 'panelChat', 'vision', 'image', 'imageEdit'])
@@ -409,52 +408,10 @@ export const ExportRequestSchema = z.object({
 export const ExportInspectRequestSchema = z.object({ projectId: Id, episodeIds: z.array(Id) })
 
 // ---------------------------------------------------------------------------------------------
-// Chat transcripts (discriminated on `role`)
+// Chat transcripts: in chat-schemas.ts
 // ---------------------------------------------------------------------------------------------
 
-export const ToolCallSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  input: z.unknown()
-})
-
-export const ToolResultSchema = z.object({
-  toolCallId: z.string(),
-  name: z.string(),
-  ok: z.boolean(),
-  content: z.string(),
-  images: z.array(z.string())
-})
-
-export const UserMessageSchema = z.object({
-  id: Id,
-  role: z.literal('user'),
-  text: z.string(),
-  imagePaths: z.array(z.string()).default([]),
-  stateSnapshot: z.string().nullable(),
-  createdAt: IsoTimestamp
-})
-
-export const AssistantMessageSchema = z.object({
-  id: Id,
-  role: z.literal('assistant'),
-  text: z.string(),
-  toolCalls: z.array(ToolCallSchema),
-  stopReason: StopReasonSchema,
-  model: z.object({ endpointId: Id, modelId: z.string() }),
-  // Provider content is replayed unchanged (thinking blocks included), so its blocks stay `unknown`.
-  raw: z.object({ provider: z.literal('anthropic'), content: z.array(z.unknown()) }).nullable(),
-  createdAt: IsoTimestamp
-})
-
-export const ToolMessageSchema = z.object({
-  id: Id,
-  role: z.literal('tool'),
-  results: z.array(ToolResultSchema),
-  createdAt: IsoTimestamp
-})
-
-export const ChatMessageSchema = z.discriminatedUnion('role', [UserMessageSchema, AssistantMessageSchema, ToolMessageSchema])
+export { AssistantMessageSchema, ChatMessageSchema, ToolCallSchema, ToolMessageSchema, ToolResultSchema, UserMessageSchema } from './chat-schemas'
 
 // ---------------------------------------------------------------------------------------------
 // Models file (models.json: endpoints, models, roles; never keys)

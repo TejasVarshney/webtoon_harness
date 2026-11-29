@@ -3,6 +3,7 @@ import { isTallAspect } from '@shared/draw-aspect'
 import { cutStyle, type PanelSlant } from '@shared/panel-cuts'
 import type { Panel } from '@shared/types'
 import { useAppStore } from '../../stores/app-store'
+import { AddToChatButton } from '../chat/AddToChatButton'
 import { PanelArt } from './PanelArt'
 import { PanelCheckBadge } from './PanelCheckBadge'
 import { aspectRatio } from '@shared/strip-layout'
@@ -120,6 +121,10 @@ export function PanelCard({ panel, selected, slant, share = 1, place, mode = 'ed
           {position}
         </span>
       )}
+      {/* Shown on hover, under the number. Its clicks stop here, so they neither select the panel nor open it; the strip's drag leaves buttons alone. */}
+      <span className="panel-chat-add" onClick={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
+        <AddToChatButton chatRef={{ kind: 'panel', id: panel.id, lookId: null, label: position === undefined ? 'Panel' : `Panel ${position}` }} iconOnly />
+      </span>
       {bindResize !== undefined && <div className="panel-resize" data-testid="panel-resize" aria-hidden="true" {...bindResize} />}
     </article>
   )

@@ -141,6 +141,26 @@ describe('MessageList', () => {
     expect(document.body.textContent).not.toContain('secret')
   })
 
+  it('shows the chips a user message was sent with', () => {
+    const refs = [
+      { kind: 'panel' as const, id: 'pnl_0000000003', lookId: null, label: 'Panel 3' },
+      { kind: 'character' as const, id: 'chr_aaaaaaaaaa', lookId: 'var_aaaaaaaaaa', label: 'Mira · School uniform' }
+    ]
+    useChatStore.setState({
+      messages: {
+        [T]: [
+          { id: 'msg_0000000001', role: 'user', text: 'fix her collar', imagePaths: [], stateSnapshot: null, refs, createdAt: NOW },
+          { id: 'msg_0000000002', role: 'user', text: 'and this', imagePaths: [], stateSnapshot: null, createdAt: NOW }
+        ]
+      }
+    })
+    render(<MessageList threadKey={T} />)
+    expect(screen.getAllByTestId('message-ref').map((li) => li.textContent)).toEqual(['Panel 3', 'Mira · School uniform'])
+    const [first, second] = screen.getAllByTestId('message-user')
+    expect(first).toHaveTextContent('fix her collar')
+    expect(second!.querySelector('[data-testid="message-ref"]')).toBeNull()
+  })
+
   it('renders assistant markdown without raw html', () => {
     useChatStore.setState({ messages: { [T]: [assistant('msg_0000000001', '**bold** <script>alert(1)</script> <b>raw</b>')] } })
     render(<MessageList threadKey={T} />)

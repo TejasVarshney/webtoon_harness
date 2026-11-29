@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type { ProjectMeta, ProjectProblem, SessionSummary } from '@shared/types'
 import { api } from '../api'
+import { useChatStore } from './chat-store'
 
 export type StudioTab = 'webtoon' | 'characters' | 'items' | 'locations' | 'story'
 
@@ -92,6 +93,8 @@ export const useAppStore = create<AppData & AppActions>()((set, get) => ({
 
   async openProject(id) {
     const { meta, problems } = await api.invoke('projects:open', { projectId: id })
+    // Tagged chips name things by id in the project they came from.
+    useChatStore.getState().clearDraftRefs()
     set((s) => ({
       projects: s.projects.some((p) => p.id === meta.id) ? s.projects.map((p) => (p.id === meta.id ? meta : p)) : [meta, ...s.projects],
       projectId: meta.id,
@@ -105,6 +108,7 @@ export const useAppStore = create<AppData & AppActions>()((set, get) => ({
   },
 
   closeProject() {
+    useChatStore.getState().clearDraftRefs()
     set({ projectId: null, problems: [], sessions: [], sessionId: null, ...NO_PANEL_SELECTION, activeEpisodeId: null })
   },
 

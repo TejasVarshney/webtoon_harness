@@ -1,4 +1,6 @@
 import { useEffect } from 'react'
+import { X } from 'lucide-react'
+import { chatRefKey } from '@shared/chat-ref'
 import { api } from '../../api'
 import { useAppStore } from '../../stores/app-store'
 import { useChatStore } from '../../stores/chat-store'
@@ -29,6 +31,7 @@ export function ChatPane() {
   const driven = useAppStore((s) => s.sessions.find((x) => x.id === s.sessionId)?.driver === 'claude-code')
   const draft = useChatStore((s) => s.draft)
   const setDraft = useChatStore((s) => s.setDraft)
+  const draftRefs = useChatStore((s) => s.draftRefs)
   const claudeCodeAgent = usePluginsStore(claudeCodeIsAgent)
   const onMock = useModelsStore((s) => {
     const model = s.view?.models.find((m) => m.id === s.view?.effectiveRoles.agent)
@@ -52,6 +55,25 @@ export function ChatPane() {
       stale = true
     }
   }, [projectId, sessionId])
+
+  function send(text: string, imagePaths: string[]): void {
+    sendUserMessage(text, imagePaths, useChatStore.getState().draftRefs)
+    useChatStore.getState().clearDraftRefs()
+  }
+
+  const chips =
+    draftRefs.length === 0 ? undefined : (
+      <ul className="composer-attachments chat-refs" aria-label="Tagged">
+        {draftRefs.map((ref) => (
+          <li key={chatRefKey(ref)} data-testid="chat-ref-chip">
+            <span>{ref.label}</span>
+            <button type="button" className="icon-button" aria-label={`Remove ${ref.label}`} onClick={() => useChatStore.getState().removeDraftRef(chatRefKey(ref))}>
+              <X size={13} aria-hidden="true" />
+            </button>
+          </li>
+        ))}
+      </ul>
+    )
 
   function stop(): void {
     if (sessionId === null || runId === undefined) return
@@ -80,11 +102,12 @@ export function ChatPane() {
             )}
             <MessageList threadKey={sessionId} />
             <Composer
-              onSend={sendUserMessage}
+              onSend={send}
               running={runId !== undefined}
               onStop={stop}
               value={draft}
               onValueChange={setDraft}
+              attachments={chips}
               {...(claudeCodeAgent ? { attachOffReason: NO_IMAGES_TEXT } : {})}
               tools={driven ? undefined : <ModelPicker />}
               disabled={driven}

@@ -119,6 +119,28 @@ describe('ChatPane', () => {
     expect(input).toHaveValue('')
   })
 
+  it('shows tagged chips and sends them with the message', async () => {
+    const { calls } = installFakeApi({ 'sessions:load': () => [], 'agent:send': () => ({ runId: 'run_0000000001' }) })
+    const ref = { kind: 'panel' as const, id: 'pnl_0000000003', lookId: null, label: 'Panel 3' }
+    useChatStore.setState({ draft: '', draftRefs: [ref] })
+    render(<ChatPane />)
+    expect(await screen.findByTestId('chat-ref-chip')).toHaveTextContent('Panel 3')
+    await userEvent.type(screen.getByTestId('composer-input'), 'fix her collar{Enter}')
+    expect(calls.find((c) => c.channel === 'agent:send')?.req).toMatchObject({ text: 'fix her collar', refs: [ref] })
+    expect(screen.queryAllByTestId('chat-ref-chip')).toHaveLength(0)
+    expect(useChatStore.getState().draftRefs).toEqual([])
+    expect(screen.getByTestId('message-ref')).toHaveTextContent('Panel 3')
+  })
+
+  it('removes a chip with its ✕', async () => {
+    installFakeApi({ 'sessions:load': () => [] })
+    useChatStore.setState({ draftRefs: [{ kind: 'panel', id: 'pnl_0000000003', lookId: null, label: 'Panel 3' }] })
+    render(<ChatPane />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Remove Panel 3' }))
+    expect(screen.queryAllByTestId('chat-ref-chip')).toHaveLength(0)
+    expect(useChatStore.getState().draftRefs).toEqual([])
+  })
+
   it('keeps a draft made before a session was selected until the composer appears', async () => {
     installFakeApi({ 'sessions:load': () => [] })
     useChatStore.setState({ draft: '' })

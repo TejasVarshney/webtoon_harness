@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { assetUrl } from '@shared/asset-url'
 import type { Item, ItemUsage } from '@shared/types'
 import { useItemsStore } from '../../stores/items-store'
+import { AddToChatButton } from '../chat/AddToChatButton'
 import { ConfirmButton, errorText } from '../characters/controls'
 import { SheetCheckBadge } from '../SheetCheckBadge'
 import { UsageForm } from './UsageForm'
@@ -66,6 +67,7 @@ export function UsageGrid({ item, projectId }: UsageGridProps) {
               <SheetCheckBadge check={u.check} />
             </div>
             <div className="variation-actions">
+              <AddToChatButton chatRef={{ kind: 'item', id: item.id, lookId: u.id, label: `${item.name} · ${u.name}` }} />
               {u.status !== 'pending' && (
                 <button type="button" disabled={busyId !== null} onClick={() => void act(u.id, () => generateUsage(item.id, u.id))}>
                   Regenerate

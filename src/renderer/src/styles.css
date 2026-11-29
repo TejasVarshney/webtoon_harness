@@ -1398,6 +1398,33 @@ kbd {
   height: 22px;
 }
 
+/* Add to Chat on a look tile or a detail view: the + before the words. */
+.add-to-chat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* What a message was sent with Add to Chat: the same pills, in the composer with an ✕, in the thread without. */
+.chat-refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-small);
+}
+
+.message-user .chat-refs li {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  background: var(--raised);
+  border-radius: 999px;
+}
+
 /* Focus mode: the open panel and its controls on the left, under a header that stays put while they scroll, and
    the panel's own chat on the right. */
 .panel-workspace,
@@ -3136,6 +3163,64 @@ kbd {
 
 .character-card[data-archived='true'] {
   opacity: 0.6;
+}
+
+/* A roster card with Add to Chat: a round + in the picture's top-right corner, shown while the card is hovered or has focus. */
+.card-with-chat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.card-with-chat > .icon-button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  color: #fff;
+  background: rgb(0 0 0 / 0.55);
+  border-radius: 999px;
+  opacity: 0;
+  transition: opacity 0.12s var(--ease);
+}
+
+.card-with-chat:hover > .icon-button,
+.card-with-chat:focus-within > .icon-button {
+  opacity: 1;
+}
+
+.card-with-chat > .icon-button:hover:not(:disabled) {
+  color: #fff;
+  background: rgb(0 0 0 / 0.8);
+}
+
+/* A panel on the strip: the same round +, in the top-right corner under the panel's number. */
+.panel-card > .panel-chat-add {
+  position: absolute;
+  top: 36px;
+  right: 8px;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.12s var(--ease);
+}
+
+.panel-card:hover > .panel-chat-add,
+.panel-card:focus-within > .panel-chat-add {
+  opacity: 1;
+}
+
+.panel-chat-add > .icon-button {
+  width: 28px;
+  height: 28px;
+  color: #fff;
+  background: rgb(0 0 0 / 0.55);
+  border-radius: 999px;
+}
+
+.panel-chat-add > .icon-button:hover:not(:disabled) {
+  color: #fff;
+  background: rgb(0 0 0 / 0.8);
 }
 
 .character-thumb,

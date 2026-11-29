@@ -79,6 +79,29 @@ describe('AgentRunner', () => {
     expect(runner.isRunning(sessionId)).toBe(false)
   })
 
+  it('puts tagged refs in the snapshot and on the stored message', async () => {
+    const { s, runner, projectId, sessionId, events } = await setup([{ text: 'ok' }])
+    const ctx = await s.projects.open(projectId)
+    const mira = await s.characters.create(ctx, { name: 'Mira', role: 'protagonist', appearanceLock: 'LOCK' }, 'user', { generate: false })
+    const refs = [{ kind: 'character' as const, id: mira.id, lookId: null, label: 'Mira' }]
+    await runner.start({ ...input(projectId, sessionId, 'fix her collar'), refs })
+    await finished(events)
+    const [user] = await s.sessions.load(ctx, sessionId)
+    expect(user).toMatchObject({ role: 'user', refs })
+    const snapshot = (user as { stateSnapshot: string }).stateSnapshot
+    expect(snapshot).toContain('<tagged_by_user>')
+    expect(snapshot).toContain(`- Mira (character ${mira.id}): {`)
+  })
+
+  it('stores no refs when none were tagged', async () => {
+    const { s, runner, projectId, sessionId, events } = await setup([{ text: 'ok' }])
+    await runner.start({ ...input(projectId, sessionId), refs: [] })
+    await finished(events)
+    const [user] = await s.sessions.load(await s.projects.open(projectId), sessionId)
+    expect(user).not.toHaveProperty('refs')
+    expect((user as { stateSnapshot: string }).stateSnapshot).not.toContain('<tagged_by_user>')
+  })
+
   it('puts the active roster, not archived characters, in the state snapshot', async () => {
     const { s, runner, projectId, sessionId, events } = await setup([{ text: 'ok' }])
     const ctx = await s.projects.open(projectId)
