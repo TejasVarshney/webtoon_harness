@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { ChatRefSchema, MAX_CHAT_REFS } from '@shared/chat-ref'
 import { PathEscapeError } from '../../domain/errors'
 import type { Services } from '../../services'
 import { IdSchema, parseInput } from '../validate'
@@ -9,7 +10,8 @@ const SendSchema = z.object({
   sessionId: z.string(),
   text: z.string(),
   imagePaths: z.array(z.string()),
-  activeEpisodeId: IdSchema.nullable()
+  activeEpisodeId: IdSchema.nullable(),
+  refs: z.array(ChatRefSchema).max(MAX_CHAT_REFS).optional()
 })
 
 export function agentHandlers(s: Services): HandlerMap {

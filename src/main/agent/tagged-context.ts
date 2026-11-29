@@ -65,3 +65,8 @@ export async function stateWithTags(services: Services, ctx: ProjectContext, act
   const tagged = await taggedContextText(services, ctx, refs)
   return tagged === null ? state : `${state}\n\n${tagged}`
 }
+
+/** The `refs` field of a stored user message: left out when nothing was tagged. */
+export function taggedRefs(refs: ChatRef[] | undefined): { refs?: ChatRef[] } {
+  return refs !== undefined && refs.length > 0 ? { refs } : {}
+}

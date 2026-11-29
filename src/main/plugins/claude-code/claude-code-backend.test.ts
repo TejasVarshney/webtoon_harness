@@ -210,6 +210,19 @@ describe('ClaudeCodeBackend', () => {
     expect(rec.stdin).toContain('Mina')
   })
 
+  it('leads the prompt with the tagged block', async () => {
+    const { s, backend, ctx, projectId, sessionId, events, record } = await setup({ env: { FAKE_CLAUDE_FIXTURE: fixture('hello.jsonl') } })
+    const mira = await s.characters.create(ctx, { name: 'Mira', role: 'protagonist', appearanceLock: 'LOCK' }, 'user', { generate: false })
+    const refs = [{ kind: 'character' as const, id: mira.id, lookId: null, label: 'Mira' }]
+    await backend.start({ ...input(projectId, sessionId, 'fix her collar'), refs })
+    await finished(events)
+    const stdin = record().stdin
+    expect(stdin).toContain(`</project_state>\n\n<tagged_by_user>\n`)
+    expect(stdin.endsWith(`</tagged_by_user>\n\nfix her collar`)).toBe(true)
+    const [user] = await s.sessions.load(ctx, sessionId)
+    expect(user).toMatchObject({ role: 'user', refs })
+  })
+
   it('passes a prompt that looks like an option or a subcommand on stdin, untouched', async () => {
     const { backend, projectId, sessionId, events, record } = await setup({ env: { FAKE_CLAUDE_FIXTURE: fixture('hello.jsonl') } })
     const text = '- make it darker\n- and "moodier" → ok'

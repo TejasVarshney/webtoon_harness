@@ -1,12 +1,12 @@
 import { newId } from '@shared/ids'
-import type { UserMessage } from '@shared/types'
+import type { ChatRef, UserMessage } from '@shared/types'
 import type { ResolvedModel } from '../models/registry'
 import type { TextProvider } from '../models/providers/types'
 import type { AgentBackend } from '../plugins/types'
 import type { Services } from '../services'
-import { projectStateText } from './project-state'
 import { RunHost, SessionBusyError } from './run-host'
 import { buildAgentSystemPrompt } from './system-prompt'
+import { stateWithTags, taggedRefs } from './tagged-context'
 import { buildAgentTools } from './tools'
 
 export { SessionBusyError } from './run-host'
@@ -24,6 +24,8 @@ export interface StartRunInput {
   text: string
   imagePaths: string[]
   activeEpisodeId: string | null
+  /** What the user tagged with Add to Chat. */
+  refs?: ChatRef[]
 }
 
 /**
@@ -99,13 +101,14 @@ export class AgentRunner {
         const { sessions, projects } = this.services
         const ctx = await projects.open(input.projectId)
         const history = await sessions.load(ctx, input.sessionId)
-        const snapshot = await projectStateText(this.services, ctx, input.activeEpisodeId)
+        const snapshot = await stateWithTags(this.services, ctx, input.activeEpisodeId, input.refs ?? [])
         const userMessage: UserMessage = {
           id: newId('msg'),
           role: 'user',
           text: input.text,
           imagePaths: input.imagePaths,
           stateSnapshot: snapshot,
+          ...taggedRefs(input.refs),
           createdAt: new Date().toISOString()
         }
         await sessions.append(ctx, input.sessionId, [userMessage])
