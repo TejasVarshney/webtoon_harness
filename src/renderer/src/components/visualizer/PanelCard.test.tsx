@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { assetUrl } from '@shared/asset-url'
 import { initialAppState, useAppStore } from '../../stores/app-store'
 import { initialCharactersState, useCharactersStore } from '../../stores/characters-store'
+import { useChatStore } from '../../stores/chat-store'
 import { initialPanelsState, usePanelsStore } from '../../stores/panels-store'
 import { PROJECT_ID as projectId, character } from '../../test/character-fixtures'
 import { installFakeApi } from '../../test/fake-api'
@@ -21,6 +22,26 @@ beforeEach(() => {
 const status = (): HTMLElement => screen.getByTestId('panel-status')
 
 describe('PanelCard', () => {
+  it('the + on a card tags the panel by its number, without selecting it', async () => {
+    installFakeApi({})
+    useAppStore.setState({ sessionId: 'ses_0000000001' })
+    useChatStore.setState({ draftRefs: [] })
+    const p = panel()
+    render(<PanelCard panel={p} selected={false} position={3} />)
+    const add = within(screen.getByTestId('panel-card')).getByRole('button', { name: 'Add to Chat' })
+    await userEvent.click(add)
+    await userEvent.dblClick(add)
+    expect(useChatStore.getState().draftRefs).toEqual([{ kind: 'panel', id: p.id, lookId: null, label: 'Panel 3' }])
+    expect(useAppStore.getState().selectedPanelId).toBeNull()
+    expect(useAppStore.getState().focusedPanelId).toBeNull()
+  })
+
+  it('draws no + in the export', () => {
+    installFakeApi({})
+    render(<PanelCard panel={panel()} selected={false} position={3} mode="export" />)
+    expect(screen.queryByRole('button', { name: 'Add to Chat' })).toBeNull()
+  })
+
   it('renders the current version through the asset protocol', () => {
     installFakeApi({})
     const p = panel()

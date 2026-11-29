@@ -3195,6 +3195,34 @@ kbd {
   background: rgb(0 0 0 / 0.8);
 }
 
+/* A panel on the strip: the same round +, in the top-right corner under the panel's number. */
+.panel-card > .panel-chat-add {
+  position: absolute;
+  top: 36px;
+  right: 8px;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.12s var(--ease);
+}
+
+.panel-card:hover > .panel-chat-add,
+.panel-card:focus-within > .panel-chat-add {
+  opacity: 1;
+}
+
+.panel-chat-add > .icon-button {
+  width: 28px;
+  height: 28px;
+  color: #fff;
+  background: rgb(0 0 0 / 0.55);
+  border-radius: 999px;
+}
+
+.panel-chat-add > .icon-button:hover:not(:disabled) {
+  color: #fff;
+  background: rgb(0 0 0 / 0.8);
+}
+
 .character-thumb,
 .variation-media {
   position: relative;
