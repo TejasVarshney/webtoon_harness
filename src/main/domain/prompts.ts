@@ -133,7 +133,7 @@ function referencePanelsLine(numbers: number[]): string {
 
 const LAYOUT_PREFIX = '[LAYOUT] Follow the rough composition of the sketch'
 const LAYOUT_NOTE =
-  ': where the figures and objects sit, their poses, the camera height and angle (keep them however steep) and the framing. It is a rough guide only: never copy its pencil or scribbled lines, flat colours or blank background, and draw everything finished, in the style above.'
+  ': where the figures and objects sit, their poses, the camera height and angle (keep them however steep) and the framing. It is a faint line diagram, not artwork: take only that from it, and draw every figure, surface and background fully inked, coloured and shaded in the style above.'
 
 /** Tall panels always fade out, so they never get the borderless line. */
 function shapeNote(panel: Pick<Panel, 'aspect' | 'frame'>): string {

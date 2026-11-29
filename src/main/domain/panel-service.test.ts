@@ -132,7 +132,8 @@ async function setup(opts: { vision?: boolean; visionTimeoutMs?: number; packCom
       return behavior.edit(req)
     }
   }
-  const images = new ImageService({ registry, imageOps: createIdentityImageOps(), createImageProvider: () => provider })
+  const imageOps = createIdentityImageOps()
+  const images = new ImageService({ registry, imageOps, createImageProvider: () => provider })
   const trashed: string[] = []
   const trash = async (p: string): Promise<void> => {
     trashed.push(p)
@@ -165,7 +166,7 @@ async function setup(opts: { vision?: boolean; visionTimeoutMs?: number; packCom
   svc = new PanelService({ bus: t.bus, projects: t.store, episodes, characters, items, locations, images, trash, checker: opts.vision ? vision.checker : undefined, packComposer: opts.packComposer })
   const [epi] = await episodes.list(t.ctx)
   t.events.length = 0
-  return { svc, characters, items, locations, episodes, epi, ctx: t.ctx, events: t.events, store: t.store, trashed, calls, roles, noModel, maxRefs, behavior, vision }
+  return { svc, characters, items, locations, episodes, epi, ctx: t.ctx, events: t.events, store: t.store, trashed, calls, roles, noModel, maxRefs, behavior, vision, imageOps }
 }
 
 interface Cast {
@@ -1888,7 +1889,7 @@ describe('PanelService layout sketch', () => {
   })
 
   it('draws from the sketch, keeps a sketch a version was drawn from, and never shows it to the checker or to edits', async () => {
-    const { svc, epi, ctx, calls, vision, behavior } = await setup({ vision: true })
+    const { svc, epi, ctx, calls, vision, behavior, imageOps } = await setup({ vision: true })
     const m = await mina(ctx)
     const p = (await svc.create(ctx, draft(epi.id, { characters: [castOf(m)] }), USER)).panel
     const { sketchPath } = await svc.saveSketch(ctx, p.id, PNG)
@@ -1897,6 +1898,8 @@ describe('PanelService layout sketch', () => {
     expect(v.referenceImagePaths).toEqual([m.imagePath, sketchPath])
     expect(v.prompt).toContain('[LAYOUT] Follow the rough composition of the sketch (reference image 2)')
     expect(calls[0].req.references.map((r) => r.label)).toEqual(['Mina', 'layout sketch'])
+    // Only the sketch goes as a faint guide, so its pencil is not copied into the picture.
+    expect(imageOps.guided).toEqual([PNG.length])
     expect((vision.requests[0].messages[0] as { imagePaths: string[] }).imagePaths).toEqual([m.imagePath, v.imagePath])
     // The version names the sketch, so a new sketch leaves that file in place.
     await new Promise((r) => setTimeout(r, 2))

@@ -185,9 +185,10 @@ When the panel has a `location`, a [LOCATION] line follows the [SETTING] line:
 The user can scribble a rough layout of the panel in focus mode (Sketch). When the panel has a sketch, a [LAYOUT] line follows the [CHARACTERS] lines (and [ITEMS], when there are items) and comes before [CONTINUITY]:
 
 ```
-[LAYOUT] Follow the rough composition of the sketch (reference image {s}): where the figures and objects sit, their poses, the camera height and angle (keep them however steep) and the framing. It is a rough guide only: never copy its pencil or scribbled lines, flat colours or blank background, and draw everything finished, in the style above.
+[LAYOUT] Follow the rough composition of the sketch (reference image {s}): where the figures and objects sit, their poses, the camera height and angle (keep them however steep) and the framing. It is a faint line diagram, not artwork: take only that from it, and draw every figure, surface and background fully inked, coloured and shaded in the style above.
 ```
 
+- **It is sent as a faint line guide.** The app sends only the sketch's strokes, in faint grey on white: its fills, washes, colour and any frame line or paper border are left out, so the picture takes its placement and not its pencil. The sketch you see is unchanged.
 - **Only a generation sends it.** `edit_panel_image` keeps the image's own composition, so an edit gets no sketch and no [LAYOUT] line.
 - **The consistency check never sees it.** The checker compares the picture with the cast, the items and the previous panel; the sketch is a guide, not something to match.
 - **Write the description to agree with it.** The sketch says where things are; the description says what happens. When they disagree, the image model has to guess.

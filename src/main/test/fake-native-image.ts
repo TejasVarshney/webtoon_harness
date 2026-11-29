@@ -7,11 +7,19 @@ export const JPEG_BYTES = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), 
 
 /**
  * Stands in for Electron's `nativeImage`, which decodes PNG and JPEG but returns an empty image for WebP
- * (verified on Electron 45). `decodable` decides which buffers it can read; a decoded image is 3000x1500, and
- * its encoders return readable markers (`PNG 1500x750`, `JPEG q85 1500x750`).
+ * (verified on Electron 45). `decodable` decides which buffers it can read; a decoded image is `size` (3000x1500), and
+ * its encoders return readable markers (`PNG 1500x750`, `JPEG q85 1500x750`). A bitmap is mid grey.
  */
-export function fakeNativeImage(decodable: (data: Buffer) => boolean = decodesPngAndJpeg): NativeImageFactory & { resized: Array<{ width: number; height: number }>; cropped: Array<{ x: number; y: number; width: number; height: number }> } {
+export function fakeNativeImage(
+  decodable: (data: Buffer) => boolean = decodesPngAndJpeg,
+  size: { width: number; height: number } = { width: 3000, height: 1500 }
+): NativeImageFactory & {
+  resized: Array<{ width: number; height: number }>
+  cropped: Array<{ x: number; y: number; width: number; height: number }>
+  bitmaps: Array<{ width: number; height: number }>
+} {
   const resized: Array<{ width: number; height: number }> = []
+  const bitmaps: Array<{ width: number; height: number }> = []
   const cropped: Array<{ x: number; y: number; width: number; height: number }> = []
   const image = (ok: boolean, width: number, height: number): NativeImageLike => ({
     isEmpty: () => !ok,
@@ -25,9 +33,19 @@ export function fakeNativeImage(decodable: (data: Buffer) => boolean = decodesPn
     crop: (r) => {
       cropped.push(r)
       return image(ok, r.width, r.height)
-    }
+    },
+    toBitmap: () => (ok ? Buffer.alloc(width * height * 4, 128) : Buffer.alloc(0))
   })
-  return { resized, cropped, createFromBuffer: (data: Buffer) => image(decodable(data), 3000, 1500) }
+  return {
+    resized,
+    cropped,
+    bitmaps,
+    createFromBuffer: (data: Buffer) => image(decodable(data), size.width, size.height),
+    createFromBitmap: (_data, size) => {
+      bitmaps.push(size)
+      return image(true, size.width, size.height)
+    }
+  }
 }
 
 function decodesPngAndJpeg(data: Buffer): boolean {

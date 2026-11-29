@@ -290,7 +290,9 @@ export class PanelService extends PanelUsageScanner {
       })
       attempt.prompt = drawPrompt(composed.prompt, panel, opts.extraInstruction)
       attempt.referenceImagePaths = composed.references.map((r) => r.relPath)
-      request = { prompt: attempt.prompt, references: composed.references, aspect: drawAspect(panel.aspect), signal: opts.signal }
+      // The sketch goes as a faint line guide: sent as drawn, its pencil and washes were copied into the picture.
+      const references = composed.references.map((r) => (r.subject.kind === 'sketch' ? { ...r, guide: true } : r))
+      request = { prompt: attempt.prompt, references, aspect: drawAspect(panel.aspect), signal: opts.signal }
       // The checker compares the picture with the cast, items and previous panel; the sketch and the chosen panels are only guides.
       context = { panel, roster: [...roster.values()], itemRoster, locations, references: composed.references.filter((r) => r.subject.kind !== 'sketch' && r.subject.kind !== 'panel'), retries: meta.consistencyRetries }
     } catch (error) {

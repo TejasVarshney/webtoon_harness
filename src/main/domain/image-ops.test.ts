@@ -126,3 +126,24 @@ describe('loadImageForTextModel', () => {
     expect(createIdentityImageOps().size(Buffer.from('nope'))).toEqual({ width: 0, height: 0 })
   })
 })
+
+describe('layout guide', () => {
+  it('sends the guide of the whole image, the same size, as a PNG', () => {
+    const native = fakeNativeImage(undefined, { width: 8, height: 4 })
+    const out = createNativeImageOps(native).layoutGuide(encodeSolidPng(1, 1, [0, 0, 0]))
+    expect(native.cropped).toEqual([])
+    expect(native.bitmaps).toEqual([{ width: 8, height: 4 }])
+    expect(out.toString()).toBe('PNG 8x4')
+  })
+
+  it('throws for what the decoder cannot read', () => {
+    expect(() => createNativeImageOps(fakeNativeImage()).layoutGuide(WEBP)).toThrow(UnreadableImageError)
+  })
+
+  it('identity ops pass the guide through and record it', () => {
+    const ops = createIdentityImageOps()
+    const png = encodeSolidPng(1, 1, [0, 0, 0])
+    expect(ops.layoutGuide(png)).toBe(png)
+    expect(ops.guided).toEqual([png.length])
+  })
+})

@@ -264,6 +264,7 @@ A storyboard thumbnail is a rough grey pencil sketch of the panel: the camera, w
 - **With it off,** storyboard one panel yourself: `draw_storyboard` with its `panelId` draws the thumbnail as its sketch and no picture; then `regenerate_panel`.
 - **Write the fields as for the picture.** The thumbnail reads the camera from the first sentence of `description` (and from the location's camera, when it is your own words): "Low angle", "high angle", "bird's-eye", "top-down", "worm's-eye", "eye level", "over Jin's shoulder", "from behind", "profile" and "dutch" (tilted) are drawn as geometry, with the horizon and the perspective placed for them. Put each person's pose in `action`, their face in `expression` and their place in `position`.
 - **Look before you redraw.** When the thumbnail is wrong, the picture will be too: change the fields, or call `draw_storyboard` again with a `note` ("camera on the floor, looking up at Jin's face"), until the thumbnail is right; then `regenerate_panel`.
+- **Check the picture is finished.** The sketch goes to the image model as a faint line guide, but a picture can still come back with grey, pencil-like patches (a background left unfinished, a figure left uncoloured). Redraw it with `regenerate_panel`; one fix is enough before telling the user.
 - **The user's own sketch wins.** A sketch the user drew in focus mode is never replaced: `draw_storyboard` refuses, and a draw with Storyboard on sends their sketch instead.
 
 ## Examples

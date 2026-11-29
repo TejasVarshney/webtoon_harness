@@ -4,6 +4,7 @@ import { ImageUnavailableError } from '../models/providers/types'
 import type { ProjectContext } from '../storage/project-store'
 import { isNotFound } from '../storage/fs-errors'
 import { PathEscapeError } from './errors'
+import { layoutGuideBitmap } from './layout-guide'
 
 /** Long-edge limit for images sent to a text/vision model. */
 export const MAX_TEXT_MODEL_IMAGE_EDGE = 1568
@@ -31,6 +32,12 @@ export interface ImageOps {
    * for what the decoder cannot read (WebP on Electron's `nativeImage`): a crop never passes the image through whole.
    */
   crop(data: Buffer, area: CropArea): Buffer
+  /**
+   * A layout sketch as a faint line guide for an image model (`layoutGuideBitmap`): its strokes only, faint grey on
+   * white, without fills, washes, colour or a frame line, as a PNG of the same size. A sketch sent as drawn gets copied
+   * into the picture as grey pencil. Throws `UnreadableImageError` for what the decoder cannot read.
+   */
+  layoutGuide(data: Buffer): Buffer
 }
 
 /** The bytes are not a png, jpeg, webp or gif image. */
@@ -63,10 +70,12 @@ export interface NativeImageLike {
   toPNG(): Buffer
   toJPEG(quality: number): Buffer
   crop(rect: { x: number; y: number; width: number; height: number }): NativeImageLike
+  toBitmap(): Buffer
 }
 
 export interface NativeImageFactory {
   createFromBuffer(data: Buffer): NativeImageLike
+  createFromBitmap(data: Buffer, options: { width: number; height: number }): NativeImageLike
 }
 
 /**
@@ -93,16 +102,29 @@ export function createNativeImageOps(native: NativeImageFactory): ImageOps {
       return native.createFromBuffer(data).getSize()
     },
     crop(data, area) {
-      const img = native.createFromBuffer(data)
-      if (img.isEmpty()) {
-        const mime = data.length > 0 ? sniffImageMime(data) : null
-        throw new UnreadableImageError(mime === 'image/webp' || mime === 'image/gif' ? `A ${mime.slice(6).toUpperCase()} image can't be cropped: use png or jpg` : 'The image is corrupt or truncated')
-      }
+      const img = decoded(native, data)
       const out = img.crop(cropPixels(area, img.getSize())).toPNG()
       if (out.length === 0) throw new UnreadableImageError('The cropped image came out empty')
       return out
+    },
+    layoutGuide(data) {
+      const img = decoded(native, data)
+      const size = img.getSize()
+      const out = native.createFromBitmap(layoutGuideBitmap(img.toBitmap(), size.width, size.height), size).toPNG()
+      if (out.length === 0) throw new UnreadableImageError('The layout guide came out empty')
+      return out
     }
   }
+}
+
+/** The decoded image, or `UnreadableImageError` naming why it could not be read. */
+function decoded(native: NativeImageFactory, data: Buffer): NativeImageLike {
+  const img = native.createFromBuffer(data)
+  if (img.isEmpty()) {
+    const mime = data.length > 0 ? sniffImageMime(data) : null
+    throw new UnreadableImageError(mime === 'image/webp' || mime === 'image/gif' ? `A ${mime.slice(6).toUpperCase()} image can't be cropped: use png or jpg` : 'The image is corrupt or truncated')
+  }
+  return img
 }
 
 /** `area` in whole pixels of an image `size`, inside it and at least one pixel each way. */
@@ -127,14 +149,22 @@ function passThrough(data: Buffer): { mime: string; data: Buffer } {
 export interface IdentityImageOps extends ImageOps {
   /** Every `downscale` call, in order (`format` only when one was asked for). */
   calls: { maxEdge: number; bytes: number; format?: 'png' | 'jpeg' }[]
+  /** The byte length of every image made into a layout guide, in order. */
+  guided: number[]
 }
 
-/** Test double: returns the input unchanged (mime sniffed from the bytes, png when unknown), reads PNG sizes, records calls. A crop is the input too. */
+/** Test double: returns the input unchanged (mime sniffed from the bytes, png when unknown), reads PNG sizes, records calls. A crop and a layout guide are the input too. */
 export function createIdentityImageOps(): IdentityImageOps {
   const calls: IdentityImageOps['calls'] = []
+  const guided: number[] = []
   return {
     calls,
+    guided,
     crop: (data) => data,
+    layoutGuide(data) {
+      guided.push(data.length)
+      return data
+    },
     async downscale(data, maxEdge, opts = {}) {
       calls.push({ maxEdge, bytes: data.length, ...(opts.format ? { format: opts.format } : {}) })
       return { mime: sniffImageMime(data) ?? 'image/png', data }
