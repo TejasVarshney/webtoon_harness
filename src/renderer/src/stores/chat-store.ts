@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { chatRefKey, MAX_CHAT_REFS, type ChatRef } from '@shared/chat-ref'
 import type { AgentEvent, ChatMessage, LoopOutcome } from '@shared/types'
 
 /** Outcomes the loop reports without an error message; without a notice the thread would just go quiet. */
@@ -22,6 +23,8 @@ export interface ChatData {
   notices: Record<string, ChatNotice[]>
   /** The main composer's text. Shared so other panes ("Draft with AI") can prefill it; it survives a session switch. */
   draft: string
+  /** What Add to Chat put in the main composer, in the order added. Shared across sessions, like `draft`. */
+  draftRefs: ChatRef[]
 }
 
 export interface ChatActions {
@@ -34,6 +37,11 @@ export interface ChatActions {
   addNotice(threadKey: string, text: string): void
   clearNotices(threadKey: string): void
   setDraft(text: string): void
+  /** Adds a chip, unless the same thing is already there or `MAX_CHAT_REFS` are. */
+  addDraftRef(ref: ChatRef): void
+  /** Removes the chip with this `chatRefKey`. */
+  removeDraftRef(key: string): void
+  clearDraftRefs(): void
 }
 
 let noticeCounter = 0
@@ -43,6 +51,7 @@ export const useChatStore = create<ChatData & ChatActions>()((set, get) => ({
   streaming: {},
   notices: {},
   draft: '',
+  draftRefs: [],
 
   async load(threadKey, loader) {
     const loaded = await loader()
@@ -95,5 +104,17 @@ export const useChatStore = create<ChatData & ChatActions>()((set, get) => ({
 
   setDraft(text) {
     set({ draft: text })
+  },
+
+  addDraftRef(ref) {
+    set((s) => (s.draftRefs.length >= MAX_CHAT_REFS || s.draftRefs.some((r) => chatRefKey(r) === chatRefKey(ref)) ? s : { draftRefs: [...s.draftRefs, ref] }))
+  },
+
+  removeDraftRef(key) {
+    set((s) => ({ draftRefs: s.draftRefs.filter((r) => chatRefKey(r) !== key) }))
+  },
+
+  clearDraftRefs() {
+    set({ draftRefs: [] })
   }
 }))

@@ -1398,6 +1398,26 @@ kbd {
   height: 22px;
 }
 
+/* What a message was sent with Add to Chat: the same pills, in the composer with an ✕, in the thread without. */
+.chat-refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-small);
+}
+
+.message-user .chat-refs li {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  background: var(--raised);
+  border-radius: 999px;
+}
+
 /* Focus mode: the open panel and its controls on the left, under a header that stays put while they scroll, and
    the panel's own chat on the right. */
 .panel-workspace,

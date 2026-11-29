@@ -77,6 +77,16 @@ describe('continue button', () => {
     expect(screen.getByTestId('message-user')).toHaveTextContent(PROMPT)
   })
 
+  it('sends no tagged refs and leaves the chips', async () => {
+    const { calls } = installFakeApi({ 'sessions:load': () => [], 'agent:send': () => ({ runId: 'run_0000000001' }) })
+    const ref = { kind: 'panel' as const, id: 'pnl_0000000003', lookId: null, label: 'Panel 3' }
+    useChatStore.setState({ draftRefs: [ref] })
+    renderChat()
+    await userEvent.click(await screen.findByTestId('continue-story'))
+    expect(calls.find((c) => c.channel === 'agent:send')?.req).not.toHaveProperty('refs')
+    expect(useChatStore.getState().draftRefs).toEqual([ref])
+  })
+
   it('uses the project autopilot panel count', async () => {
     useAppStore.setState({ projects: [meta({ autopilotPanels: 7 })] })
     const { calls } = installFakeApi({ 'sessions:load': () => [], 'agent:send': () => ({ runId: 'run_0000000001' }) })

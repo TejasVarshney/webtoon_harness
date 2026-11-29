@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
+import { chatRefKey } from '@shared/chat-ref'
 import { assetUrl } from '@shared/asset-url'
 import type { ToolResult } from '@shared/types'
 import { useAppStore } from '../../stores/app-store'
@@ -51,6 +52,15 @@ export function MessageList({
           if (m.role === 'user') {
             return (
               <div key={m.id} className="message message-user" data-testid="message-user">
+                {m.refs !== undefined && m.refs.length > 0 && (
+                  <ul className="chat-refs" aria-label="Tagged">
+                    {m.refs.map((ref) => (
+                      <li key={chatRefKey(ref)} data-testid="message-ref">
+                        {ref.label}
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {m.text !== '' && <p>{m.text}</p>}
                 {projectId !== null && m.imagePaths.length > 0 && (
                   <div className="message-images">

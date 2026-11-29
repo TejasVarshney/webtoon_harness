@@ -14,6 +14,8 @@ export interface ComposerProps {
   allowAttach?: boolean
   /** Why Attach is shown but off (Claude Code runs the chat and cannot see images); its tooltip. */
   attachOffReason?: string
+  /** Shown in the box above the text, before attached images (the main chat's tagged chips). */
+  attachments?: ReactNode
   /** Controls set in the composer's footer, between Attach and Send (the main chat's model picker). */
   tools?: ReactNode
   placeholder?: string
@@ -32,6 +34,7 @@ export function Composer({
   onValueChange,
   allowAttach = true,
   attachOffReason,
+  attachments,
   tools,
   placeholder = 'Ask for the next scene, a character, a change…',
   disabled = false
@@ -99,6 +102,7 @@ export function Composer({
           inputRef.current?.focus()
         }}
       >
+        {attachments}
         {images.length > 0 && (
           <ul className="composer-attachments">
             {images.map((p) => (
