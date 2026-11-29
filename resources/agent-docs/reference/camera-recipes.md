@@ -73,7 +73,7 @@ Hana lunges straight at the camera. Her open hand and the blade are huge in the 
 
 ### Dutch tilt
 
-Panic, a fight, the world off balance. At most one panel in four.
+Panic, a fight, the world off balance. At most one panel in four. Image models rarely tilt the horizon (see below): pair it with `frame: slanted`, which the app draws for you.
 
 ```
 The whole frame is rotated about 30 degrees: the horizon runs steeply from lower left to upper right, the trees lean with it. Hana runs along the tilted ground from left to right.
@@ -105,12 +105,17 @@ The camera is directly above the long table, pointing straight down: the table r
 
 ## What Lands and What Doesn't
 
-Measured in live tests (2026-11-30, Gemini and ChatGPT image models through the bridge, one character sheet, a location picture and an eye-level previous panel as references):
+From a small live test (2026-11-30, Gemini and ChatGPT image models through the bridge; one or two pictures per case, so read these as tendencies, not guarantees):
 
-- **Worm's-eye** with a position recipe as the first line: landed every time, with or without the other references. Said only in the description ("Low angle, from the ground: ..."), it came out at eye level.
-- **Overhead:** landed only with the character sheet alone; with the previous panel or the location picture it drifted back to a high three-quarter view. Hence the `birds-eye` rule above.
-- **Scale contrast from behind:** landed with or without a recipe.
-- **Foreshortening:** a recipe that names the near hand or blade as huge gets it; "dynamic" does not.
-- **Dutch tilt:** weakest: the figure tilts, the horizon often doesn't. Name the horizon's direction and the leaning trees or walls.
+| Camera | With a recipe as the [CAMERA] line | Said only in the description |
+|---|---|---|
+| Worm's-eye | 5 of 5 landed, including 2 with the previous panel and the location picture attached | 1 at eye level (Gemini, with those references), 1 only slightly low (ChatGPT) |
+| Overhead | Landed with the character sheet alone (Gemini 1 of 1, ChatGPT 1 of 1); with the location picture only partly; with the previous panel too, back at eye level | High three-quarter views at best |
+| Scale contrast from behind | 2 of 2 | 2 of 2 |
+| Over the threat's shoulders | 2 of 2 | 2 of 2 |
+| Foreshortened thrust | 2 of 2 (the near hand huge) | weaker: the blade forward, the hand normal size |
+| Dutch tilt | 0 of 2: the figure tilts, the horizon doesn't | 0 of 2 |
+
+So: always write the recipe for low and overhead shots, use shot `birds-eye` for an overhead (the app then leaves out the eye-level references), and don't build a scene on a tilted horizon; use foreshortening or a slanted frame (`frame: slanted`) for that energy instead.
 
 When a camera misses, redraw once with the recipe sharpened (more of what the geometry makes visible), then move on (`workflows/scene-direction`, Drawing the List).

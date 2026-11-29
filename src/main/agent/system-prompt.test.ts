@@ -114,6 +114,13 @@ describe('system prompt', () => {
     expect(buildStateSnapshot({ meta: makeMeta(), characters: [], items: [], episode: null, recentPanels: [] })).toContain('items: none\nlocations: none\n')
   })
 
+  it("adds a panel's camera to its recent_panels line only when it has one", () => {
+    const framed = makePanel({ shot: 'worms-eye', camera: 'On the floor at her feet,\nlooking up' })
+    const s = buildStateSnapshot({ meta: makeMeta(), characters: [], items: [], episode: null, recentPanels: [framed, makePanel({ id: 'pnl_0000000002' })] })
+    expect(s).toContain('- pnl_0000000001 [worms-eye, 2:3] camera: On the floor at her feet, looking up | cast: none |')
+    expect(s).toContain('- pnl_0000000002 [medium, 2:3] cast: none |')
+  })
+
   it('extracts a section body', () => {
     const md = '# T\n\n## Mission\nGo.\n\n## Hard Rules\nR1 a\nR2 b\n\n## Other\nz\n'
     expect(extractSection(md, 'Hard Rules')).toBe('R1 a\nR2 b')
