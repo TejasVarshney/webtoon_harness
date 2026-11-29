@@ -6,6 +6,7 @@ import type { Location } from '@shared/types'
 import { startEventSync } from '../../events'
 import { initialAppState, useAppStore } from '../../stores/app-store'
 import { initialLocationsState, useLocationsStore } from '../../stores/locations-store'
+import { useChatStore } from '../../stores/chat-store'
 import { PROJECT_ID as projectId } from '../../test/character-fixtures'
 import { installFakeApi } from '../../test/fake-api'
 import { location, locationState } from '../../test/location-fixtures'
@@ -38,7 +39,27 @@ async function openStockroom(locations: Location[], handlers: Parameters<typeof 
   return api
 }
 
+const detailHeader = (): ReturnType<typeof within> => within(document.querySelector<HTMLElement>('.detail-header')!)
+
 describe('LocationStudio', () => {
+  it('Add to Chat on a state tags that look', async () => {
+    useChatStore.setState({ draftRefs: [] })
+    const night = locationState({ id: 'lst_0000000002', name: 'Night', kind: 'state' })
+    mount({ 'locations:list': () => [{ ...stockroom, states: [...stockroom.states, night] }] })
+    await userEvent.click(await screen.findByText('Back stockroom'))
+    const [, second] = await screen.findAllByTestId('state-card')
+    await userEvent.click(within(second!).getByTestId('add-to-chat'))
+    expect(useChatStore.getState().draftRefs).toEqual([{ kind: 'location', id: stockroom.id, lookId: 'lst_0000000002', label: 'Back stockroom · Night' }])
+  })
+
+  it('Add to Chat in the detail view tags the whole location', async () => {
+    useChatStore.setState({ draftRefs: [] })
+    mount({})
+    await userEvent.click(await screen.findByText('Back stockroom'))
+    await userEvent.click(detailHeader().getByTestId('add-to-chat'))
+    expect(useChatStore.getState().draftRefs).toEqual([{ kind: 'location', id: stockroom.id, lookId: null, label: 'Back stockroom' }])
+  })
+
   it('lists active locations as cards with their base picture, and archived ones on request', async () => {
     const drawing = location({ id: 'loc_0000000002', name: 'Rooftop', states: [locationState({ id: 'lst_0000000002', locationId: 'loc_0000000002', status: 'pending', imagePath: null })] })
     const old = location({ id: 'loc_0000000003', name: 'Old flat', archived: true })

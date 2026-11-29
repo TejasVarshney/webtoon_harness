@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { assetUrl } from '@shared/asset-url'
 import type { Character, Variation } from '@shared/types'
 import { useCharactersStore } from '../../stores/characters-store'
+import { AddToChatButton } from '../chat/AddToChatButton'
 import { ConfirmButton, errorText } from './controls'
 import { SheetCheckBadge } from '../SheetCheckBadge'
 import { VariationForm } from './VariationForm'
@@ -65,6 +66,7 @@ export function VariationGrid({ character, projectId }: VariationGridProps) {
               <SheetCheckBadge check={v.check} />
             </div>
             <div className="variation-actions">
+              <AddToChatButton chatRef={{ kind: 'character', id: character.id, lookId: v.id, label: `${character.name} · ${v.name}` }} />
               {v.status === 'failed' && (
                 <button type="button" disabled={busyId !== null} onClick={() => void act(v.id, () => generateVariation(character.id, v.id))}>
                   Retry

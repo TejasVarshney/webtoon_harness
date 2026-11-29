@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Character } from '@shared/types'
 import { useAppStore } from '../../stores/app-store'
 import { useCharactersStore } from '../../stores/characters-store'
+import { AddToChatButton } from '../chat/AddToChatButton'
 import { CharacterCard } from './CharacterCard'
 import { CharacterForm, DraftWithAiButton } from './CharacterForm'
 import { ConfirmButton, errorText } from './controls'
@@ -32,6 +33,7 @@ function CharacterDetail({ character, characters, projectId, onBack }: DetailPro
         <h3>{character.name}</h3>
         {character.archived && <span className="badge">Archived</span>}
         <span className="detail-actions">
+          <AddToChatButton chatRef={{ kind: 'character', id: character.id, lookId: null, label: character.name }} />
           {character.archived ? (
             <button type="button" onClick={() => run(unarchive(character.id))}>
               Unarchive

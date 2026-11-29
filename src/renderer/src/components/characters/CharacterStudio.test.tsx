@@ -31,7 +31,26 @@ function mount(handlers: Parameters<typeof installFakeApi>[0]) {
 const variationForm = (): ReturnType<typeof within> => within(screen.getByTestId('variation-form'))
 const characterForm = (): ReturnType<typeof within> => within(screen.getByTestId('character-form'))
 
+const detailHeader = (): ReturnType<typeof within> => within(document.querySelector<HTMLElement>('.detail-header')!)
+
 describe('CharacterStudio', () => {
+  it('Add to Chat on a variation tags that look', async () => {
+    useChatStore.setState({ draftRefs: [] })
+    mount({ 'characters:list': () => [withVariation(mina, 'School uniform')] })
+    await userEvent.click(await screen.findByText('Mina'))
+    const [, uniform] = await screen.findAllByTestId('variation-card')
+    await userEvent.click(within(uniform!).getByTestId('add-to-chat'))
+    expect(useChatStore.getState().draftRefs).toEqual([{ kind: 'character', id: mina.id, lookId: 'var_0000000002', label: 'Mina · School uniform' }])
+  })
+
+  it('Add to Chat in the detail view tags the whole character', async () => {
+    useChatStore.setState({ draftRefs: [] })
+    mount({})
+    await userEvent.click(await screen.findByText('Mina'))
+    await userEvent.click(detailHeader().getByTestId('add-to-chat'))
+    expect(useChatStore.getState().draftRefs).toEqual([{ kind: 'character', id: mina.id, lookId: null, label: 'Mina' }])
+  })
+
   it('shows AI-created variations live', async () => {
     let current: Character[] = [mina]
     const api = installFakeApi({ 'characters:list': () => current })
