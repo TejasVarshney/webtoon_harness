@@ -46,7 +46,9 @@ interface Story {
 
 /** Fails fast, with a clear message, when the bridge cannot take a request. */
 async function assertBridgeUsable(): Promise<void> {
-  const healthUrl = `${BRIDGE_URL.replace(/\/v1$/, '')}/health`
+  // Ask about the provider the run draws with: the bridge's default may be one nobody is signed in to.
+  const provider = process.env.BRIDGE_IMAGE_MODEL?.split('-')[0]
+  const healthUrl = `${BRIDGE_URL.replace(/\/v1$/, '')}/health${provider ? `?provider=${provider}` : ''}`
   let health: { status?: string; error?: string; extension?: { connected?: boolean } }
   try {
     health = (await (await fetch(healthUrl, { signal: AbortSignal.timeout(10_000) })).json()) as typeof health
