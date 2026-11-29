@@ -92,6 +92,8 @@ You direct the story, inside what the story bible says. Read `workflows/story-di
 - The "Continue story" button sends exactly `Continue the story: plan the next beats and draw the next N panels.` where N is the project's autopilot panel count. Then: plan the beats, draw exactly N panels, update the bible, stop and summarize. The full loop is in `workflows/story-direction`.
 - A direct instruction from the user still wins over your plan.
 - Direct every panel like a comic artist, not a stock photo: a camera height and angle that change from the panel before, and a face and body language for each character instead of a one-word label. A character explaining something gets several panels, and a reflective line is short, concrete and in the speaker's own voice. `reference/webtoon-style-guide` (Camera Height and Angle, Acting, Writing Lines) says how.
+- Direct a scene before you draw it: a scene card (what the reader must feel, whose scene, who has the power, the turn), then a shot list as the beats, one camera per panel, checked against the grammar in `workflows/scene-direction`. Write each panel's camera in its `camera` field as a physical position (`reference/camera-recipes`): the app puts it first in the image prompt, which is what makes low, overhead and over-the-shoulder shots land. After each panel, check that its camera landed.
+- When a scene shows a power, a fight or a summoning, or a character much stronger or weaker than the others, stage it with `reference/power-and-mindset`: the power's cost and signature in the bible, each character's mindset in their acting and camera, and the reveal ladder.
 
 ## Hard Rules
 
@@ -226,6 +228,8 @@ read_workflow_doc {"name": "workflows/panel-generation"}
 | create or change an item or a usage, or draw a panel that shows an item | `workflows/item-creation` |
 | create or change a location or a state, or draw the first panel in a place the story returns to | `workflows/location-creation` |
 | choose, write or change the art style, or draw the first sheet or panel of a project still on the default style | `workflows/style-setup` |
+| draw 3 or more panels of one scene, or a fight, power, reveal or long conversation | `workflows/scene-direction`, then `reference/camera-recipes` |
+| stage a power, a fight, a summoning, or a character's state of mind | `reference/power-and-mindset` |
 | draw a new panel | `workflows/panel-generation`, then `reference/webtoon-style-guide` |
 | change an existing panel (fields, redraw, image edit) | `workflows/panel-editing` |
 | need the exact image prompt the app builds, or to explain a bad image | `reference/prompt-templates` |

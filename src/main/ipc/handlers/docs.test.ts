@@ -31,7 +31,9 @@ describe('docs IPC handlers', () => {
     const docs = await h['docs:list']({ projectId })
     expect(docs.map((d) => d.name)).toEqual([
       'AGENTS',
+      'reference/camera-recipes',
       'reference/consistency-checklist',
+      'reference/power-and-mindset',
       'reference/prompt-templates',
       'reference/sheet-checklist',
       'reference/webtoon-style-guide',
@@ -40,6 +42,7 @@ describe('docs IPC handlers', () => {
       'workflows/location-creation',
       'workflows/panel-editing',
       'workflows/panel-generation',
+      'workflows/scene-direction',
       'workflows/story-direction',
       'workflows/style-setup'
     ])

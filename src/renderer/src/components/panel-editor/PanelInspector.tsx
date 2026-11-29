@@ -82,6 +82,7 @@ export function PanelInspector({ panel, only, selectedLine, onSelectLine, onPrev
     description: useFieldAutosave(panel, 'description'),
     setting: useFieldAutosave(panel, 'setting'),
     location: useFieldAutosave(panel, 'location'),
+    camera: useFieldAutosave(panel, 'camera'),
     shot: useFieldAutosave(panel, 'shot'),
     aspect: useFieldAutosave(panel, 'aspect'),
     frame: useFieldAutosave(panel, 'frame'),

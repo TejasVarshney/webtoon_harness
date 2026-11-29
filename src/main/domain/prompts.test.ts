@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Character, Item, Panel, PanelCharacter, PanelItem } from '@shared/types'
 import { makeCharacter, makeItem, makeItemUsage, makeLocation, makeLocationState, makePanel, makeVariation } from '../test/factories'
-import { CAST_IDENTITY_NOTE, RENDER_NOTE, baseReferencePrompt, composePanelPrompt, editPanelPrompt, itemReferencePrompt, itemUsagePrompt, locationReferencePrompt, locationStatePrompt, sheetFixInstruction, variationPrompt } from './prompts'
+import { CAMERA_NOTE, CAST_IDENTITY_NOTE, RENDER_NOTE, baseReferencePrompt, composePanelPrompt, editPanelPrompt, itemReferencePrompt, itemUsagePrompt, locationReferencePrompt, locationStatePrompt, sheetFixInstruction, variationPrompt } from './prompts'
 
 describe('character prompts', () => {
   it('pins the base reference prompt', () =>
@@ -433,6 +433,45 @@ describe('composePanelPrompt', () => {
   })
 })
 
+describe('composePanelPrompt with a camera', () => {
+  const LOW = "The camera lies on the floor at Mina's feet, pointing up: her shoes huge at the bottom, her face small near the top"
+
+  it('leads with a [CAMERA] line that carries the shot, and leaves the shot out of [STYLE]', () => {
+    const { prompt } = composePanelPrompt({ stylePreset: 'STYLE', panel: { ...panel({ shot: 'worms-eye', characters: [cast(mina, 'var_m0')] }), camera: `  ${LOW}  ` }, roster, itemRoster, previous: PREVIOUS, maxReferences: 4 })
+    const lines = prompt.split('\n')
+    expect(lines[0]).toBe(`[CAMERA] worms-eye shot. ${LOW}. ${CAMERA_NOTE}`)
+    expect(lines[1]).toBe(`[STYLE] STYLE. Vertical-scroll webtoon panel, 2:3 aspect ratio. No text, no speech bubbles, no captions, no watermark. ${RENDER_NOTE}`)
+    expect(lines[2].startsWith('[SETTING]')).toBe(true)
+  })
+
+  it('keeps a camera that ends in a period as written', () => {
+    const { prompt } = composePanelPrompt({ stylePreset: 'STYLE', panel: { ...panel({}), camera: 'Over her shoulder.' }, roster, itemRoster, previous: null, maxReferences: 4 })
+    expect(prompt.split('\n')[0]).toBe(`[CAMERA] medium shot. Over her shoulder. ${CAMERA_NOTE}`)
+  })
+
+  it('has no [CAMERA] line for an empty or blank camera, and keeps the shot in [STYLE]', () => {
+    for (const camera of [undefined, '', '   ']) {
+      const { prompt } = composePanelPrompt({ stylePreset: 'STYLE', panel: { ...panel({}), camera }, roster, itemRoster, previous: null, maxReferences: 4 })
+      expect(prompt.split('\n')[0]).toBe(`[STYLE] STYLE. Vertical-scroll webtoon panel, 2:3 aspect ratio, medium shot. No text, no speech bubbles, no captions, no watermark. ${RENDER_NOTE}`)
+    }
+  })
+})
+
+describe('composePanelPrompt for an overhead shot', () => {
+  it('leaves out the previous panel, so [CONTINUITY] holds only the notes', () => {
+    const { prompt, references } = composePanelPrompt({ stylePreset: 'STYLE', panel: panel({ shot: 'birds-eye', characters: [cast(mina, 'var_m0')], continuityNotes: 'Same rain.' }), roster, itemRoster, previous: PREVIOUS, maxReferences: 4 })
+    expect(references.map((r) => r.subject.kind)).toEqual(['character'])
+    expect(prompt.split('\n').at(-1)).toBe('[CONTINUITY] Same rain.')
+  })
+
+  it('keeps the previous panel for every other shot', () => {
+    for (const shot of ['establishing', 'wide', 'medium', 'close-up', 'extreme-close-up', 'over-the-shoulder', 'worms-eye'] as const) {
+      const { references } = composePanelPrompt({ stylePreset: 'STYLE', panel: panel({ shot }), roster, itemRoster, previous: PREVIOUS, maxReferences: 4 })
+      expect(references.map((r) => r.subject.kind)).toEqual(['previous'])
+    }
+  })
+})
+
 describe('composePanelPrompt with items', () => {
   const base = { stylePreset: 'STYLE', roster, itemRoster, previous: PREVIOUS, maxReferences: 4 }
 
@@ -546,6 +585,17 @@ describe('composePanelPrompt with a location', () => {
     expect(lines[2]).toBe(
       "[LOCATION] Back stockroom (reference image 2): Back door at frame-left; shelves at frame-right. Camera: its main angle, so every landmark stays on the side of the frame the layout gives. The reference shows the empty place from its main camera angle, only for its architecture and where its landmarks are, not its lighting: the light and the time of day come from the setting and the state. Draw it from this panel's camera and shot, with the cast in it."
     )
+  })
+
+  it('leaves out the picture for an overhead shot but still describes the place', () => {
+    const { prompt, references } = composePanelPrompt({ ...base, panel: { ...panel({ shot: 'birds-eye', characters: [cast(mina, 'var_m0')] }), location: at('lst_base') } })
+    expect(references.map((r) => r.subject.kind)).toEqual(['character'])
+    expect(lineOf(prompt)).toBe('[LOCATION] Back stockroom (no reference image): Back door at frame-left; shelves at frame-right. Camera: its main angle, so every landmark stays on the side of the frame the layout gives.')
+  })
+
+  it('with a [CAMERA] line, the main angle names only the side the camera faces', () => {
+    const { prompt } = composePanelPrompt({ ...base, panel: { ...panel({}), location: at('lst_base'), camera: 'Low, from the floor by the door' } })
+    expect(lineOf(prompt)).toContain('Camera: facing the way of its main angle, so every landmark stays on the side of the frame the layout gives, at the height and angle the [CAMERA] line gives.')
   })
 
   it("uses a state's own picture, else the base picture with the state's words", () => {

@@ -344,6 +344,7 @@ describe('list_panels and get_panel', () => {
       id: made.panelId,
       index: 0,
       location: null,
+      camera: '',
       shot: 'close-up',
       aspect: '1:1',
       frame: 'bordered',

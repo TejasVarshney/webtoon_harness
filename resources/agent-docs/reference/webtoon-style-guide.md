@@ -70,7 +70,7 @@ Avoid the same shot three panels in a row; vary the distance to keep the strip a
 
 ### Camera Height and Angle
 
-`shot` gives only the distance. A strip where every panel is a frontal, eye-level view of people facing the reader looks like stock art. Open every description with the camera's distance, height and angle:
+`shot` gives only the distance. A strip where every panel is a frontal, eye-level view of people facing the reader looks like stock art. Write the camera's height and angle in the panel's `camera` field, as where the camera physically is and what that makes visible (`reference/camera-recipes` has a recipe for each); the app puts it first in the image prompt. The choices:
 
 - **Height:** eye level (neutral), low (looking up: power, defiance, a towering threat), high (looking down: smallness, defeat, being watched).
 - **Angle:** front, three-quarter, profile, from behind (the reader shares what the character faces), over a shoulder.
@@ -84,7 +84,7 @@ Rules:
 - **Let the camera mean something.** Low on the one with power in the scene, high on the one losing it; swap them when the power swaps.
 - **Hands, feet and objects are shots too.** A hand tightening on a strap, a cup left untouched: an `extreme-close-up` insert says a feeling without a face.
 
-"Low angle, three-quarter view from behind Jin's shoulder: Mina above him on the stairs, arms crossed." is a camera; "Mina and Jin on the stairs." is not.
+`"camera": "The camera is low on the stairs just behind Jin's shoulder, looking up at Mina above him: his shoulder dark in the near foreground, Mina in three-quarter view, the stairwell ceiling behind her."` is a camera; "Mina and Jin on the stairs." is not.
 
 ## Acting
 

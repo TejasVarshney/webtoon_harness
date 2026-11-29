@@ -277,7 +277,9 @@ export const VisualFieldsSchema = z.object({
   characters: z.array(PanelCharacterSchema),
   items: z.array(PanelItemSchema),
   /** Missing in a version recorded before panels had locations. */
-  location: PanelLocationSchema.nullable().default(null)
+  location: PanelLocationSchema.nullable().default(null),
+  /** Missing in a version recorded before panels had a camera. */
+  camera: z.string().default('')
 })
 
 export const PanelVersionSchema = z.object({
@@ -310,6 +312,12 @@ export const PanelSchema = z.object({
    * from the one before it. A plain name (a build before locations were saved) reads as none.
    */
   location: z.preprocess((v) => (typeof v === 'string' ? null : v), PanelLocationSchema.nullable()).default(null),
+  /**
+   * Where the camera is and what that makes visible ("The camera lies on the floor at her boots, pointing up: ..."); '' for
+   * none. When set it leads the image prompt as its [CAMERA] line, because an image model weighs the start of a prompt
+   * most and otherwise copies the eye-level framing of its reference images.
+   */
+  camera: z.string().default(''),
   shot: ShotTypeSchema,
   aspect: PanelAspectSchema,
   frame: PanelFrameSchema.default('bordered'),
@@ -353,6 +361,7 @@ export const PanelDraftSchema = z.object({
   setting: z.string(),
   /** Null clears it. */
   location: PanelLocationSchema.nullable().optional(),
+  camera: z.string().optional(),
   shot: ShotTypeSchema,
   aspect: PanelAspectSchema.optional(),
   frame: PanelFrameSchema.optional(),

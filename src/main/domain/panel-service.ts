@@ -174,6 +174,7 @@ export class PanelService extends PanelUsageScanner {
         description: patch.description ?? current.description,
         setting: patch.setting ?? current.setting,
         location: patch.location === undefined ? current.location : patch.location,
+        camera: patch.camera ?? current.camera,
         shot: patch.shot ?? current.shot,
         aspect: patch.aspect ?? current.aspect,
         frame: patch.frame ?? current.frame,

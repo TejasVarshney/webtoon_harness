@@ -69,6 +69,7 @@ Each panel continues from one earlier image of its episode, which the app sends 
 - **The same location as the panel right before:** that panel, when it is an `establishing`, `wide` or `medium` shot. When it is a tight shot (`close-up`, `extreme-close-up`, `over-the-shoulder`) or an odd angle (`birds-eye`, `worms-eye`), the app goes back to the last open shot of this location instead: a close-up shows too little of the place, and a low angle shows it from a view the image model would copy. The line then reads "Same place as an earlier panel (reference image N). Keep the layout of the place and its landmarks consistent with it."
 - **A different location from the panel right before:** the last panel of this location, so a return after a cutaway or a flashback keeps the place's layout. A location no earlier panel has gets no image: a new place never continues from the last one.
 - **Nothing to continue from** (the first panel of an episode, no ready image): no image, and the [CONTINUITY] line holds only your `continuityNotes`, or is left out when they are empty.
+- **A `birds-eye` panel** continues from nothing and gets no location picture: both are framed at eye level, and the image model copies that instead of drawing from overhead. Its `continuityNotes` and the [LOCATION] line carry the place on their own, so say in the notes what must match.
 
 Give every panel in a place the story returns to its location, and create the location before the first panel there. A new state or camera is still the same location; a new place is a new location. The time and light of this moment go in `setting` or the state, never in a new location. `list_panels` shows each panel's `location`, and `recent_panels` shows it after the shot as `at Night bus stop (Default, camera main)`. A place seen only once can go without a location: the panel then continues from the panel right before.
 
@@ -149,7 +150,7 @@ To change the usage or the holder of a drawn panel, send the whole `items` list 
 The description is the [ACTION] line of the prompt. Write 1 to 3 sentences, about 20 to 60 words:
 
 1. **Who does what:** "Mina pulls the cord to stop the bus."
-2. **Composition:** where the camera is (its height and angle: "low, three-quarter view", "high, from behind her"), and where things are in the frame, by landmarks: "Mina in the foreground on the left; through the window behind her, the full moon."
+2. **Composition:** where things are in the frame, by landmarks: "Mina in the foreground on the left; through the window behind her, the full moon." The camera itself (height, angle, what is near and far) goes in the `camera` field, not here: the app puts it first in the prompt, where the image model follows it (`reference/camera-recipes`). Leave `camera` empty only for a plain eye-level shot.
 3. **Key background:** only what matters: "empty seats, flickering ceiling light".
 4. **Mood and light:** "cold blue night light, quiet and tense".
 

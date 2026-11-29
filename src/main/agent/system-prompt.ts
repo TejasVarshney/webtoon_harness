@@ -169,6 +169,7 @@ export function buildPanelContext(panel: Panel, roster: Character[], itemRoster:
     ...(layoutParts(panel).length > 0 ? [`layout: ${layoutParts(panel).join(', ')}`] : []),
     `setting: ${oneLine(panel.setting)}`,
     ...(panel.location === null ? [] : [`location: ${locationLabel(panel.location, locations)}`]),
+    ...(panel.camera.trim() === '' ? [] : [`camera: ${oneLine(panel.camera)}`]),
     `description: ${oneLine(panel.description)}`,
     ...(custom.customPrompt === undefined ? [] : [`custom_prompt: ${oneLine(custom.customPrompt)}`]),
     ...(custom.styleOverride === undefined ? [] : [`style_override: ${oneLine(custom.styleOverride)}`]),

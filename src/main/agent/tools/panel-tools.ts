@@ -71,6 +71,13 @@ export const locationField = PanelDraftSchema.shape.location.describe(
     'null clears it; without one, the image continues from the panel before.'
 )
 
+/** The panel camera input with its describe text, shared by create_panel, update_panel and the panel chat's update_panel_fields. */
+export const cameraField = PanelDraftSchema.shape.camera.describe(
+  "Where the camera is and what that makes visible, said as a physical position: its height, angle and distance, and what is near and far, e.g. 'The camera lies on the path at Hana's boots, pointing up: boots huge at the bottom, her face small near the top, seen from under the chin, treetops behind her head.' " +
+    'It leads the image prompt, so the picture is composed from it even when the reference images are framed at eye level. Write one for every panel that is not a plain eye-level shot (reference/camera-recipes). ' +
+    "This is the panel's own camera; the location's camera only says which way the place is seen. Empty for none."
+)
+
 const episodeSummary = (e: Episode) => ({ id: e.id, number: e.number, title: e.title, synopsis: e.synopsis, panelCount: e.panelIds.length })
 
 const listEpisodes = defineTool({
@@ -93,7 +100,7 @@ const createEpisode = defineTool({
 const listPanels = defineTool({
   name: 'list_panels',
   description:
-    'List the last panels of an episode in story order (default the last 5): id, index (position in the episode, from 0), location, shot, aspect, frame, beside, gapAfter, cast, description, customPrompt and styleOverride (only when the user set one), continuityNotes, dialogue and ' +
+    'List the last panels of an episode in story order (default the last 5): id, index (position in the episode, from 0), location, camera, shot, aspect, frame, beside, gapAfter, cast, description, customPrompt and styleOverride (only when the user set one), continuityNotes, dialogue and ' +
     'the current version (id, status, imagePath), which is null while the panel has no ready image. Read recent panels before drawing the next one.',
   input: z.object({
     episodeId,
@@ -110,6 +117,7 @@ const listPanels = defineTool({
           id: p.id,
           index: episode.panelIds.indexOf(p.id),
           location: p.location,
+          camera: p.camera,
           shot: p.shot,
           aspect: p.aspect,
           frame: p.frame,
@@ -162,6 +170,7 @@ const createPanel = defineTool({
     description: z.string().describe('What happens in the panel: action, composition, mood. No dialogue and no text in the picture.'),
     setting: z.string().describe('Where and when, e.g. "Apartment hallway, evening"'),
     location: locationField,
+    camera: cameraField,
     aspect: PanelDraftSchema.shape.aspect.describe('Default: the project default aspect. 1:2 and 1:3 are very tall panels for descents, falls and reveals.'),
     ...layoutFields,
     characters: z.array(PanelCharacterSchema).describe('Who is in the panel, at most three in the foreground. Empty for a scene without characters.'),
@@ -197,7 +206,7 @@ const updatePanel = defineTool({
     'A panel the user made with a custom prompt (customPrompt in get_panel and list_panels) loses it when this changes what the picture shows, so the redraw follows your edit; the result warns, and you tell the user.',
   input: z.object({
     panelId,
-    patch: PanelPatchSchema.omit(PanelDrawChoiceKeys).extend({ location: locationField, dialogue: AgentDialogueSchema.optional() }).describe('The fields to change; fields left out stay as they are. A characters, items or dialogue list replaces the whole list. In dialogue, placement is the bubble\'s centre as fractions of the panel (x across, y down), or null for automatic; leave it out to keep the line\'s current placement. Values outside 0..1 sit off the panel (a bubble may leave it); keep placement and tail within -10 to 10. style holds only what differs from the app\'s look (shape, font, size, padding, bold, italic, caps, align, color, fill, stroke, strokeWidth, width); tail is where the bubble points, as fractions of the panel, or "none", or null for automatic; leave either out to keep the one at the same position in the list, and when removing or reordering lines, send style and tail on every line kept.'),
+    patch: PanelPatchSchema.omit(PanelDrawChoiceKeys).extend({ location: locationField, camera: cameraField, dialogue: AgentDialogueSchema.optional() }).describe('The fields to change; fields left out stay as they are. A characters, items or dialogue list replaces the whole list. In dialogue, placement is the bubble\'s centre as fractions of the panel (x across, y down), or null for automatic; leave it out to keep the line\'s current placement. Values outside 0..1 sit off the panel (a bubble may leave it); keep placement and tail within -10 to 10. style holds only what differs from the app\'s look (shape, font, size, padding, bold, italic, caps, align, color, fill, stroke, strokeWidth, width); tail is where the bubble points, as fractions of the panel, or "none", or null for automatic; leave either out to keep the one at the same position in the list, and when removing or reordering lines, send style and tail on every line kept.'),
     regenerate: z.boolean().optional().describe('Generate a new image after the update. Default false.')
   }),
   handler: async ({ panelId, patch, regenerate }, ctx) => {

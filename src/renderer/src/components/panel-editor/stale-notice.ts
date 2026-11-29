@@ -5,6 +5,7 @@ const LABELS: Record<VisualField, string> = {
   description: 'Description',
   setting: 'Setting',
   location: 'Location',
+  camera: 'Camera direction',
   shot: 'Shot',
   aspect: 'Aspect',
   characters: 'Cast',

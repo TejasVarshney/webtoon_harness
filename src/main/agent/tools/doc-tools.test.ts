@@ -17,7 +17,9 @@ let n = 0
 const call = (name: string, input: unknown) => ({ id: `call_${++n}`, name, input })
 
 const SHIPPED = [
+  'reference/camera-recipes',
   'reference/consistency-checklist',
+  'reference/power-and-mindset',
   'reference/prompt-templates',
   'reference/sheet-checklist',
   'reference/webtoon-style-guide',
@@ -26,6 +28,7 @@ const SHIPPED = [
   'workflows/location-creation',
   'workflows/panel-editing',
   'workflows/panel-generation',
+  'workflows/scene-direction',
   'workflows/story-direction',
   'workflows/style-setup'
 ]
