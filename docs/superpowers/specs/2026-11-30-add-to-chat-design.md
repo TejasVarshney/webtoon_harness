@@ -55,13 +55,26 @@ user means, and may change the wrong one. The user wants to point at the exact t
 
 - On look tiles and detail views the button shows the + and the words "Add to Chat". On the panel toolbar, where the
   other tools are icons only, it is a + icon whose tooltip and accessible name are "Add to Chat".
-- Chips live in the chat draft (per session, like the draft text) and clear on send.
+- Chips live in the chat draft next to the draft text, shared across sessions as the draft text is, and clear on send.
+  The Continue story button sends none and leaves them.
+- At most 20 chips per message (the button turns off at 20), and a chip label is clipped to 200 characters.
 - Each tag is stored on the user message as ids plus the label shown at the time (`{ kind, id, lookId?, label }`).
 - The context text is built in the main process at send time, so it reflects the current state, not the state when the
   chip was added.
 
-## Left to the builder
+## As built
 
-- The exact shape of the context block in the agent's turn, and how it reaches a Claude Code run.
-- Chip styling (reuse the composer's attachment list style).
-- What a panel chip says when the panel has moved: its number at the time it was added is fine.
+- The block is appended to the turn's state snapshot (`src/main/agent/tagged-context.ts`), so the model loop and a
+  Claude Code run both get it with the user turn:
+
+  ```
+  <tagged_by_user>
+  The user pointed at these with Add to Chat. This message is about them: make the change to these and leave everything else as it is, unless the message asks for more.
+  - <label> (<kind> <id>[, <variation|usage|state> <lookId>]): <details>
+  </tagged_by_user>
+  ```
+
+  `<details>` is the thing's JSON, trimmed because every past snapshot is replayed: a panel keeps only its current
+  version, and an entry tagged with one look keeps only that look. A missing thing is `no longer exists`; a missing look
+  is `the tagged <word> no longer exists; now: <entry JSON>`.
+- Chips reuse the composer's attachment pills. A panel chip keeps the number the panel had when it was tagged.
