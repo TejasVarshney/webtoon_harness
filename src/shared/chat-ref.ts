@@ -4,7 +4,7 @@ import { Id } from './schema-primitives'
 /** How many things one chat message can tag with Add to Chat. */
 export const MAX_CHAT_REFS = 20
 /** The longest chip label; a longer name is clipped by `clipRefLabel`. */
-export const MAX_REF_LABEL = 200
+const MAX_REF_LABEL = 200
 
 /**
  * A thing the user tagged with Add to Chat: a panel, or a character, item or location, whole (`lookId` null) or one of
