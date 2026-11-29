@@ -11,6 +11,8 @@
  * - WEBTOON_LIVE_MANHWA_SETUP=1 sends the setup message first; with WEBTOON_LIVE_MANHWA_SAVE_SEED=<folder> the project is
  *   then copied there, so every build can draw the episodes from the same pictures.
  * - WEBTOON_LIVE_MANHWA_EPISODES: how many episodes to send (default all; 0 for setup only).
+ * - WEBTOON_LIVE_MANHWA_FROM_EPISODE=<n> starts at episode n, for a run that stopped (the image site's limit): point the
+ *   seed at the kept project (it holds the episodes drawn so far), and episode n's message is sent as a resume.
  * - BRIDGE_IMAGE_MODEL picks the bridge's image model (e.g. gemini-image); WEBTOON_LIVE_MANHWA_VISION=<model> turns the
  *   consistency check on with that bridge model (e.g. gemini); without it nothing is checked.
  *
@@ -130,6 +132,7 @@ test('the agent makes a multi-episode manhwa on live models, and the run is kept
   const setup = process.env.WEBTOON_LIVE_MANHWA_SETUP === '1'
   const saveSeed = process.env.WEBTOON_LIVE_MANHWA_SAVE_SEED ? resolve(process.env.WEBTOON_LIVE_MANHWA_SAVE_SEED) : null
   const episodeCount = Math.min(story.episodes.length, Number(process.env.WEBTOON_LIVE_MANHWA_EPISODES ?? story.episodes.length))
+  const fromEpisode = Math.max(1, Number(process.env.WEBTOON_LIVE_MANHWA_FROM_EPISODE ?? 1))
   const outDir = resolve('live-runs', label)
   await mkdir(join(outDir, 'panels'), { recursive: true })
 
@@ -184,7 +187,10 @@ test('the agent makes a multi-episode manhwa on live models, and the run is kept
       }
     }
     for (const [i, episode] of story.episodes.slice(0, episodeCount).entries()) {
-      took.push({ what: `episode ${i + 1}, ${episode.title}`, ms: await runMessage(page, episode.message) })
+      if (i + 1 < fromEpisode) continue
+      // A resumed episode may already exist with some panels: say so, and keep the same brief.
+      const message = i + 1 === fromEpisode && fromEpisode > 1 ? `Episode ${i + 1}, "${episode.title}", was started but stopped when the image model failed. Check what it already has (list_episodes, list_panels), redraw any panel without an image, and finish it as briefed: ${episode.message}` : episode.message
+      took.push({ what: `episode ${i + 1}, ${episode.title}`, ms: await runMessage(page, message) })
     }
   } catch (error) {
     failure = error
