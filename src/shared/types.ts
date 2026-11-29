@@ -60,6 +60,7 @@ import type {
   VisualFieldsSchema
 } from './schemas'
 export type { StripBackground } from './strip-background'
+export type { ChatRef } from './chat-ref'
 
 // --- derived from the schemas -----------------------------------------------------------------
 

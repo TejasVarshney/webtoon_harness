@@ -7,6 +7,7 @@ import type {
   CharacterInput,
   CharacterPatch,
   ChatMessage,
+  ChatRef,
   MenuState,
   EndpointConfig,
   EndpointKind,
@@ -92,7 +93,7 @@ export interface IpcContract {
   'models:updateModel': { req: { id: string; patch: ModelPatch }; res: ModelConfig }
   'models:removeModel': { req: { id: string }; res: { clearedRoles: Role[] } }
   'models:assignRole': { req: { role: Role; modelId: string | null }; res: void }
-  'agent:send': { req: { projectId: string; sessionId: string; text: string; imagePaths: string[]; activeEpisodeId: string | null }; res: { runId: string } }
+  'agent:send': { req: { projectId: string; sessionId: string; text: string; imagePaths: string[]; activeEpisodeId: string | null; refs?: ChatRef[] }; res: { runId: string } }
   'agent:cancel': { req: { runId: string }; res: void }
   /** Opens the native file picker and copies the chosen images into the project; returns project-relative POSIX paths. */
   'uploads:pickImages': { req: { projectId: string }; res: { paths: string[] } }

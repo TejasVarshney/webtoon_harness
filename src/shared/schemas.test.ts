@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
+import { ChatRefSchema } from './chat-ref'
 import {
   BeatSchema,
   BubblePlacementSchema,
@@ -416,6 +417,15 @@ describe('chat messages', () => {
   it('fills user message defaults', () => {
     const m = ChatMessageSchema.parse(userMsg)
     expect(m.role === 'user' && m.imagePaths).toEqual([])
+  })
+
+  it('a user message without refs still parses, and one with refs keeps them', () => {
+    const old = ChatMessageSchema.parse(userMsg)
+    expect(old.role === 'user' && old.refs).toBeUndefined()
+    const refs = [{ kind: 'character', id: 'chr_aaaaaaaaaa', lookId: 'var_aaaaaaaaaa', label: 'Mira · school uniform' }]
+    const tagged = ChatMessageSchema.parse({ ...userMsg, refs })
+    expect(tagged.role === 'user' && tagged.refs).toEqual(refs)
+    expect(ChatRefSchema.safeParse({ ...refs[0], kind: 'episode' }).success).toBe(false)
   })
 
   it('rejects an unknown role', () => expect(() => ChatMessageSchema.parse({ ...userMsg, role: 'system' })).toThrow())

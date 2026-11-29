@@ -12,6 +12,7 @@
 //    one place each (`Id`, `IsoTimestamp`) should they ever need tightening.
 
 import { z } from 'zod'
+import { ChatRefSchema } from './chat-ref'
 import { PanelLocationSchema } from './location-schemas'
 import { PanelDrawChoices, PanelDrawChoicesInput } from './panel-draw-choices'
 import { CheckResultSchema, CreatedBySchema, HexColor, Id, ImageStatusSchema, IsoTimestamp, text } from './schema-primitives'
@@ -432,6 +433,8 @@ export const UserMessageSchema = z.object({
   text: z.string(),
   imagePaths: z.array(z.string()).default([]),
   stateSnapshot: z.string().nullable(),
+  /** What the user tagged with Add to Chat; absent on a message without tags (and on every older message). */
+  refs: z.array(ChatRefSchema).optional(),
   createdAt: IsoTimestamp
 })
 
