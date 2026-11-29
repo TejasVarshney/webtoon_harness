@@ -74,7 +74,9 @@ user means, and may change the wrong one. The user wants to point at the exact t
   </tagged_by_user>
   ```
 
-  `<details>` is the thing's JSON, trimmed because every past snapshot is replayed: a panel keeps only its current
-  version, and an entry tagged with one look keeps only that look. A missing thing is `no longer exists`; a missing look
+  `<details>` is the thing's JSON, trimmed because every past snapshot is replayed: a panel keeps only a summary of its
+  current version (no prompt, field copy, references or check), an entry tagged with one look keeps only that look, and
+  a whole entry lists its looks by id, name, kind and status. The `get_*` tools have the full record.
+- Opening or closing a project clears the chips, since their ids belong to the project they came from. A missing thing is `no longer exists`; a missing look
   is `the tagged <word> no longer exists; now: <entry JSON>`.
 - Chips reuse the composer's attachment pills. A panel chip keeps the number the panel had when it was tagged.

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ProjectMeta } from '@shared/types'
+import { useChatStore } from './chat-store'
 import { usePanelsStore } from './panels-store'
 import { initialAppState, startActiveContextSync, useAppStore } from './app-store'
 import { installFakeApi } from '../test/fake-api'
@@ -100,6 +101,17 @@ describe('panel selection', () => {
     state().focusPanel('c', { sketch: true })
     state().focusPanel(null)
     expect(state().focusSketch).toBe(false)
+  })
+
+  it('closeProject and openProject drop the tagged chips, whose ids belong to the project they came from', async () => {
+    installFakeApi({ 'projects:open': () => ({ meta, problems: [] }), 'sessions:list': () => [] })
+    const chip = { kind: 'character' as const, id: 'chr_aaaaaaaaaa', lookId: null, label: 'Mira' }
+    useChatStore.setState({ draftRefs: [chip] })
+    state().closeProject()
+    expect(useChatStore.getState().draftRefs).toEqual([])
+    useChatStore.setState({ draftRefs: [chip] })
+    await state().openProject(P)
+    expect(useChatStore.getState().draftRefs).toEqual([])
   })
 
   it('closeProject and openProject reset the selection and the focus', async () => {

@@ -95,6 +95,28 @@ describe('taggedContextText', () => {
   })
 })
 
+describe('lean details, since every past block is replayed', () => {
+  it('keeps the current version of a panel without its prompt, fields copy, references or check', async () => {
+    const { s, ctx } = await setup()
+    const panel = makePanel({ id: 'pnl_tagged0002', versions: [{ ...version('ver_new0000002'), referenceImagePaths: ['characters/x.png'] }], currentVersionId: 'ver_new0000002' })
+    await writeJsonAtomic(ctx.paths.panelFile(panel.id), panel)
+    const block = (await taggedContextText(s, ctx, [{ kind: 'panel', id: panel.id, lookId: null, label: 'Panel 1' }]))!
+    const [current] = (detailsOf(block) as { versions: Record<string, unknown>[] }).versions
+    expect(current).toMatchObject({ id: 'ver_new0000002', status: 'ready', imagePath: 'panels/ver_new0000002.png' })
+    for (const key of ['prompt', 'drawnFrom', 'referenceImagePaths', 'check']) expect(current).not.toHaveProperty(key)
+  })
+
+  it("lists a whole entry's looks by id, name, kind and status only", async () => {
+    const { s, ctx } = await setup()
+    const mira = await s.characters.create(ctx, { name: 'Mira', role: 'protagonist', appearanceLock: 'LOCK' }, 'user', { generate: false })
+    await s.characters.addVariation(ctx, mira.id, { name: 'School uniform', kind: 'outfit', delta: 'navy blazer' }, 'user', { generate: false })
+    const block = (await taggedContextText(s, ctx, [{ kind: 'character', id: mira.id, lookId: null, label: 'Mira' }]))!
+    const looks = (detailsOf(block) as { variations: Record<string, unknown>[] }).variations
+    expect(looks).toHaveLength(2)
+    for (const look of looks) expect(Object.keys(look).sort()).toEqual(['id', 'kind', 'name', 'status'])
+  })
+})
+
 describe('stateWithTags', () => {
   it('appends the block after the project state', async () => {
     const { s, ctx } = await setup()

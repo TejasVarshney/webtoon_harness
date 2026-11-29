@@ -1,4 +1,4 @@
-import type { ChatRef } from '@shared/types'
+import type { ChatRef, PanelVersion } from '@shared/types'
 import { EntityNotFoundError, PathEscapeError } from '../domain/errors'
 import type { Services } from '../services'
 import type { ProjectContext } from '../storage/project-store'
@@ -30,24 +30,40 @@ async function orNull<T>(read: () => Promise<T>): Promise<T | null> {
   }
 }
 
+interface Look {
+  id: string
+  name: string
+  kind: string
+  status: string
+}
+
+/** A look in a list: enough to name it and see whether it has a picture. The `get_*` tools have the rest. */
+const lookSummary = ({ id, name, kind, status }: Look): Look => ({ id, name, kind, status })
+
+/** A panel version without what only a redraw needs: the prompt, the copy of the panel's fields, the references and the check. */
+const versionSummary = ({ id, source, status, error, imagePath, instruction, parentVersionId, createdAt }: PanelVersion) => ({ id, source, status, error, imagePath, instruction, parentVersionId, createdAt })
+
 /**
- * One line per ref. Every past block is replayed on later turns, so the details are trimmed: a panel keeps only its
- * current version, and an entry tagged with one look keeps only that look.
+ * One line per ref. Every past block is replayed on later turns, so the details are trimmed: a panel keeps only a
+ * summary of its current version, an entry tagged with one look keeps only that look, and a whole entry lists its looks
+ * by name. The agent's `get_*` tools have the full record.
  */
 async function refLine(services: Services, ctx: ProjectContext, ref: ChatRef): Promise<string> {
   if (ref.kind === 'panel') {
     const panel = await orNull(() => services.panels.get(ctx, ref.id))
-    const details = panel === null ? 'no longer exists' : JSON.stringify({ ...panel, versions: panel.versions.filter((v) => v.id === panel.currentVersionId) })
-    return `- ${ref.label} (panel ${ref.id}): ${details}`
+    if (panel === null) return `- ${ref.label} (panel ${ref.id}): no longer exists`
+    const versions = panel.versions.filter((v) => v.id === panel.currentVersionId).map(versionSummary)
+    return `- ${ref.label} (panel ${ref.id}): ${JSON.stringify({ ...panel, versions })}`
   }
   const { word, field, get } = ROSTER[ref.kind]
   const head = `- ${ref.label} (${ref.kind} ${ref.id}${ref.lookId === null ? '' : `, ${word} ${ref.lookId}`}): `
   const entry = await orNull(() => get(services, ctx, ref.id))
   if (entry === null) return `${head}no longer exists`
-  if (ref.lookId === null) return head + JSON.stringify(entry)
-  const looks = (entry as Record<string, { id: string }[]>)[field] ?? []
+  const looks = (entry as Record<string, Look[]>)[field] ?? []
+  const summarized = JSON.stringify({ ...entry, [field]: looks.map(lookSummary) })
+  if (ref.lookId === null) return head + summarized
   const tagged = looks.filter((l) => l.id === ref.lookId)
-  if (tagged.length === 0) return `${head}the tagged ${word} no longer exists; now: ${JSON.stringify(entry)}`
+  if (tagged.length === 0) return `${head}the tagged ${word} no longer exists; now: ${summarized}`
   return head + JSON.stringify({ ...entry, [field]: tagged })
 }
 
