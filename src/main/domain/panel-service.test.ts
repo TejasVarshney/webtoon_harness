@@ -23,6 +23,7 @@ import { ImageService } from './image-service'
 import { ItemInUseError, ItemService } from './item-service'
 import { LocationService } from './location-service'
 import { PanelService, PanelValidationError } from './panel-service'
+import { CAST_IDENTITY_NOTE } from './prompts'
 import { createFakePackComposer } from '../test/fake-pack-composer'
 import type { PackComposer } from './reference-pack'
 
@@ -2482,7 +2483,7 @@ describe('PanelService reference packing', () => {
     const p = (await svc.create(ctx, draft(epi.id, { characters: [castOf(m), castOf(z)] }), USER)).panel
     const v = await svc.generate(ctx, p.id)
     expect(v.referenceImagePaths.slice(0, 2)).toEqual([m.imagePath, z.imagePath])
-    expect(v.prompt).toContain('\n[CHARACTERS]\n')
+    expect(v.prompt).toContain(`\n[CHARACTERS] ${CAST_IDENTITY_NOTE}\n`)
     expect(composer!.calls).toEqual([])
   })
 
@@ -2505,7 +2506,7 @@ describe('PanelService reference packing', () => {
     expect(v.status).toBe('ready')
     expect(v.referenceImagePaths).toEqual([broken.m.imagePath, broken.z.imagePath, broken.k.imagePath, broken.b.imagePath])
     expect(v.prompt).toContain('previous panel (no reference image)')
-    expect(v.prompt).toContain('\n[CHARACTERS]\n')
+    expect(v.prompt).toContain(`\n[CHARACTERS] ${CAST_IDENTITY_NOTE}\n`)
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('the packed reference image could not be drawn'), failing.failWith)
     expect(panelImages(broken.ctx, broken.p.id).filter((f) => f.startsWith('pack-'))).toEqual([])
     await tp?.cleanup()

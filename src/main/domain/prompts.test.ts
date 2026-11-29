@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Character, Item, Panel, PanelCharacter, PanelItem } from '@shared/types'
 import { makeCharacter, makeItem, makeItemUsage, makeLocation, makeLocationState, makePanel, makeVariation } from '../test/factories'
-import { baseReferencePrompt, composePanelPrompt, editPanelPrompt, itemReferencePrompt, itemUsagePrompt, locationReferencePrompt, locationStatePrompt, sheetFixInstruction, variationPrompt } from './prompts'
+import { CAST_IDENTITY_NOTE, RENDER_NOTE, baseReferencePrompt, composePanelPrompt, editPanelPrompt, itemReferencePrompt, itemUsagePrompt, locationReferencePrompt, locationStatePrompt, sheetFixInstruction, variationPrompt } from './prompts'
 
 describe('character prompts', () => {
   it('pins the base reference prompt', () =>
@@ -119,7 +119,7 @@ describe('composePanelPrompt', () => {
       maxReferences: 4
     })
     expect(prompt.split('\n')[0]).toBe(
-      '[STYLE] STYLE. Vertical-scroll webtoon panel, 2:3 aspect ratio, medium shot. No text, no speech bubbles, no captions, no watermark.'
+      `[STYLE] STYLE. Vertical-scroll webtoon panel, 2:3 aspect ratio, medium shot. No text, no speech bubbles, no captions, no watermark. ${RENDER_NOTE}`
     )
     expect(prompt).toContain('- Mina (reference image 1): MINA_LOCK Look: Outfit: School uniform — navy blazer. Action: waves. Expression: smiling. Position: center.')
     expect(prompt).toContain('[CONTINUITY] Continues directly from the previous panel (reference image 2).')
@@ -226,10 +226,10 @@ describe('composePanelPrompt', () => {
       maxReferences: 4
     })
     expect(prompt.split('\n')).toEqual([
-      '[STYLE] STYLE. Vertical-scroll webtoon panel, 2:3 aspect ratio, medium shot. No text, no speech bubbles, no captions, no watermark.',
+      `[STYLE] STYLE. Vertical-scroll webtoon panel, 2:3 aspect ratio, medium shot. No text, no speech bubbles, no captions, no watermark. ${RENDER_NOTE}`,
       '[SETTING] Rooftop at dusk',
       '[ACTION] Mina greets Jin.',
-      '[CHARACTERS]',
+      `[CHARACTERS] ${CAST_IDENTITY_NOTE}`,
       '- Mina (reference image 1): MINA_LOCK Look: Outfit: School uniform — navy blazer. Action: waves. Expression: smiling. Position: left.',
       '- Jin (reference image 2): JIN_LOCK Look: Base. Action: nods. Expression: calm. Position: right.',
       '[CONTINUITY] Continues directly from the previous panel (reference image 3). Keep setting layout, lighting, time of day and outfits consistent. Same rain as before.'
@@ -272,7 +272,7 @@ describe('composePanelPrompt', () => {
 
     it('leaves the line of a default panel unchanged', () => {
       expect(styleLine({})).toBe(
-        '[STYLE] S. Vertical-scroll webtoon panel, 2:3 aspect ratio, medium shot. No text, no speech bubbles, no captions, no watermark.'
+        `[STYLE] S. Vertical-scroll webtoon panel, 2:3 aspect ratio, medium shot. No text, no speech bubbles, no captions, no watermark. ${RENDER_NOTE}`
       )
     })
 
@@ -280,6 +280,35 @@ describe('composePanelPrompt', () => {
       const line = styleLine({ aspect: '1:2', frame: 'borderless' })
       expect(line.endsWith(` ${TALL}`)).toBe(true)
       expect(line).not.toContain(BORDERLESS)
+    })
+
+    it('puts the rendering line before the shape sentence', () => {
+      expect(styleLine({ aspect: '1:3' }).endsWith(`no watermark. ${RENDER_NOTE} ${TALL}`)).toBe(true)
+      expect(styleLine({ frame: 'borderless' }).endsWith(`no watermark. ${RENDER_NOTE} ${BORDERLESS}`)).toBe(true)
+    })
+  })
+
+  describe('look-only cast sheets and the rendering line', () => {
+    const compose = (o: Partial<Panel>, maxReferences = 4) =>
+      composePanelPrompt({ stylePreset: 'S', panel: panel(o), roster, itemRoster, previous: PREVIOUS, maxReferences }).prompt.split('\n')
+
+    it('says a cast sheet shows only what the person looks like when one is sent', () => {
+      expect(compose({ characters: [cast(mina, 'var_m0')] })).toContain(`[CHARACTERS] ${CAST_IDENTITY_NOTE}`)
+    })
+
+    it('leaves [CHARACTERS] bare when no cast sheet is sent', () => {
+      expect(compose({ characters: [] })).toContain('[CHARACTERS]')
+      expect(compose({ characters: [cast(mina, 'var_m0')] }, 0)).toContain('[CHARACTERS]')
+      expect(compose({ characters: [cast(mina, 'var_m0')] }, 0).join('\n')).not.toContain(CAST_IDENTITY_NOTE)
+    })
+
+    it('keeps the rendering line out of sheets and edits', () => {
+      const sheets = [baseReferencePrompt(mina, 'S'), variationPrompt(mina, mina.variations[1], 'S'), itemReferencePrompt(blaster, 'S'), editPanelPrompt('make it night', [])]
+      for (const p of sheets) expect(p).not.toContain(RENDER_NOTE)
+    })
+
+    it('never names a drawing medium, so it fits every built-in style', () => {
+      for (const word of ['ink', 'pencil', 'line', 'shading', 'airbrush', 'watercolor', 'paint']) expect(RENDER_NOTE.toLowerCase()).not.toContain(word)
     })
   })
 
@@ -462,10 +491,10 @@ describe('composePanelPrompt with items', () => {
     const { prompt } = composePanelPrompt({ ...base, panel: panel({ characters: [cast(mina, 'var_m0')] }) })
     expect(prompt).not.toContain('[ITEMS]')
     expect(prompt.split('\n')).toEqual([
-      '[STYLE] STYLE. Vertical-scroll webtoon panel, 2:3 aspect ratio, medium shot. No text, no speech bubbles, no captions, no watermark.',
+      `[STYLE] STYLE. Vertical-scroll webtoon panel, 2:3 aspect ratio, medium shot. No text, no speech bubbles, no captions, no watermark. ${RENDER_NOTE}`,
       '[SETTING] Rooftop at dusk',
       '[ACTION] Mina meets Jin.',
-      '[CHARACTERS]',
+      `[CHARACTERS] ${CAST_IDENTITY_NOTE}`,
       '- Mina (reference image 1): MINA_LOCK Look: Base. Position: center.',
       '[CONTINUITY] Continues directly from the previous panel (reference image 2). Keep setting layout, lighting, time of day and outfits consistent.'
     ])
@@ -563,7 +592,7 @@ describe('composePanelPrompt with packing', () => {
   const packing = { path: (members: { name: string }[]) => `panels/pnl_1/pack-${members.map((m) => m.name).join('-')}.png` }
   const base = { stylePreset: 'STYLE', roster: everyone, itemRoster, previous: PREVIOUS, maxReferences: 4, packing }
   const NOTE = (n: number, k: number) =>
-    `[CHARACTERS] Reference image ${n} holds ${k} character sheets, each labeled with the person's name, only to show what each person looks like: never copy its layout, background, poses or labels.`
+    `[CHARACTERS] Reference image ${n} holds ${k} character sheets, each labeled with the person's name, only to show what each person looks like: never copy its layout, background, poses or labels. ${CAST_IDENTITY_NOTE}`
 
   it('counts chosen panels when it packs the cast, so they keep their images', () => {
     const chosen = [
@@ -581,13 +610,13 @@ describe('composePanelPrompt with packing', () => {
     }
     const atCap = composePanelPrompt({ ...base, panel: panel({ characters: four }), previous: null })
     expect(atCap.references.map((r) => r.subject.kind)).toEqual(['character', 'character', 'character', 'character'])
-    expect(atCap.prompt).toContain('\n[CHARACTERS]\n')
+    expect(atCap.prompt).toContain(`\n[CHARACTERS] ${CAST_IDENTITY_NOTE}\n`)
   })
 
   it('packs the last two sheets of four cast members and a previous panel, one line apiece', () => {
     const { prompt, references } = composePanelPrompt({ ...base, panel: panel({ description: 'They meet.', characters: four }) })
     expect(prompt.split('\n')).toEqual([
-      '[STYLE] STYLE. Vertical-scroll webtoon panel, 2:3 aspect ratio, medium shot. No text, no speech bubbles, no captions, no watermark.',
+      `[STYLE] STYLE. Vertical-scroll webtoon panel, 2:3 aspect ratio, medium shot. No text, no speech bubbles, no captions, no watermark. ${RENDER_NOTE}`,
       '[SETTING] Rooftop at dusk',
       '[ACTION] They meet.',
       NOTE(3, 2),

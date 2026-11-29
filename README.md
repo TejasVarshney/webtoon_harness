@@ -297,6 +297,15 @@ When you press **Export**, a save dialog asks where to put the result. It starts
 | `WEBTOON_LIVE_LOCAL` | Set to `1` to run the live tests against the local stack (gemma4 on Ollama and the SDXL bridge). Start both first. |
 | `WEBTOON_LIVE_BRIDGE` | Set to `1` to run the live item flow on the ChatGPT bridge. It uses the ChatGPT account behind the bridge and takes about 15 minutes. |
 | `WEBTOON_LIVE_CLAUDE` | Set to `1` to run the live test of Claude Code as the agent. It spends a little of the signed-in account's usage. |
+| `WEBTOON_LIVE_MANHWA` | Set to `1` to run the live multi-episode manhwa (`tests/e2e/manhwa-live.spec.ts`): Claude Code as the agent and the web bridge for images, so it spends both accounts. Its header lists the options below. |
+| `WEBTOON_LIVE_MANHWA_LABEL` | The manhwa run's folder name under `live-runs/`, e.g. `2026-11-29-manhwa`. |
+| `WEBTOON_LIVE_MANHWA_STORY` | The story file the manhwa run sends (default `tests/e2e/fixtures/manhwa-return-to-sender.json`). |
+| `WEBTOON_LIVE_MANHWA_SEED` | A `prj_*` folder the manhwa run starts from, copied, so every build draws from the same cast and places. |
+| `WEBTOON_LIVE_MANHWA_SETUP` | Set to `1` to send the story's setup message first. |
+| `WEBTOON_LIVE_MANHWA_SAVE_SEED` | With the setup message, a folder the project is copied to afterwards, as a seed for later runs. |
+| `WEBTOON_LIVE_MANHWA_EPISODES` | How many episodes the manhwa run sends (default all; `0` for setup only). |
+| `WEBTOON_LIVE_MANHWA_VISION` | A bridge model for the consistency check in the manhwa run (e.g. `gemini`); without it nothing is checked. |
+| `WEBTOON_LIVE_MANHWA_FROM_EPISODE` | The episode the manhwa run starts at (default 1), to resume a run that stopped: point `WEBTOON_LIVE_MANHWA_SEED` at the kept project. |
 | `WEBTOON_MCP_TOKEN` | Read by the [Claude Code plugin](integrations/claude-code-plugin/README.md), not the app: the link's token, from the copied command. |
 | `WEBTOON_MCP_PORT` | Read by the [Claude Code plugin](integrations/claude-code-plugin/README.md), not the app: the link's port, if you changed it from `7880`. |
 

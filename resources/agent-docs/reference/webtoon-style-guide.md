@@ -68,6 +68,42 @@ Good sequences:
 
 Avoid the same shot three panels in a row; vary the distance to keep the strip alive.
 
+### Camera Height and Angle
+
+`shot` gives only the distance. A strip where every panel is a frontal, eye-level view of people facing the reader looks like stock art. Open every description with the camera's distance, height and angle:
+
+- **Height:** eye level (neutral), low (looking up: power, defiance, a towering threat), high (looking down: smallness, defeat, being watched).
+- **Angle:** front, three-quarter, profile, from behind (the reader shares what the character faces), over a shoulder.
+- **Tilt:** a tilted horizon for unease, panic or a fight. At most one panel in four.
+- **Foreground frame:** something close to the camera that frames the subject: a door frame, a shoulder, a hand, rain on a window, a seat back. It gives depth and makes the reader feel placed.
+
+Rules:
+
+- **Change at least one of distance, height and angle from one panel to the next.** Two panels in a row from the same distance, height and angle read as a copy.
+- **Each character in profile or three-quarter more often than front on.** People in a conversation face each other, not the reader.
+- **Let the camera mean something.** Low on the one with power in the scene, high on the one losing it; swap them when the power swaps.
+- **Hands, feet and objects are shots too.** A hand tightening on a strap, a cup left untouched: an `extreme-close-up` insert says a feeling without a face.
+
+"Low angle, three-quarter view from behind Jin's shoulder: Mina above him on the stairs, arms crossed." is a camera; "Mina and Jin on the stairs." is not.
+
+## Acting
+
+Faces and bodies carry the story; the words only add to them. A label ("sad", "angry", "surprised") gets the image model's stock face, the same in every panel. Write what the face and the body do:
+
+- **`expression` is a face, not a label.** Name what the eyes, brows and mouth do, and what the character is trying to hide: "jaw clenched, eyes wet, refusing to blink", "a smile that stops before the eyes", "brows up, mouth half open, frozen mid-word". Two to eight words.
+- **`action` is body language with weight.** Where the weight sits and what the hands do: "leans back against the railing, arms folded tight", "half-turned toward the door, one hand still on the table", "slumped forward, elbows on knees, hands hanging". Never "stands" alone: standing how?
+- **One clear feeling per character per panel.** Mixed feelings belong to the next panel.
+- **Contrast.** Two characters in one frame rarely feel the same: one leans in while the other leans away; one is loud, the other still.
+- **Vary the intensity.** Small, held-back faces most of the time, so the big one lands. A scene at full intensity in every panel reads as melodrama.
+- **Bodies away from the camera.** Characters look at each other, at something off-panel, at the ground. A character looking straight at the reader is a choice for a big moment, not the default.
+
+| Label | Acting |
+|---|---|
+| `"expression": "sad"` | `"expression": "eyes down, lips pressed thin, holding it in"` |
+| `"action": "stands"`, `"expression": "angry"` | `"action": "steps in close, finger jabbing at his chest"`, `"expression": "teeth bared, eyes narrowed"` |
+| `"expression": "surprised"` | `"expression": "eyes wide, breath caught, a step back"` |
+| `"action": "listens"` | `"action": "stops stirring her tea, spoon still in the cup"` |
+
 ## Pacing and Gutters
 
 The space between panels (the gutter) is set per panel with `gapAfter` (see Panel Layout). Control pacing with that and with what each panel shows:
@@ -94,6 +130,60 @@ Dialogue is data in the panel's `dialogue` list, drawn over the image by the app
 - **Voice:** write each character in their `speechStyle`. Two characters should not sound the same.
 - **Punctuation:** "..." for trailing off, "—" for being cut off, "?!" for shocked questions. No ALL CAPS sentences except a one-word shout.
 - **Silence is allowed.** A panel with no words is often the strongest one.
+
+### Writing Lines
+
+Lines that state what a character feels, or explain what the picture already shows, read as written by a machine. Write what a person would say out loud, under pressure, to this other person:
+
+- **Subtext over statement.** People rarely say what they mean. A scared character jokes, changes the subject or snaps; a hurt one goes quiet or polite. The face and body carry the feeling; the line carries something else.
+- **Answer the line under the line.** The reply answers what the other person meant, not only what they said.
+- **Start late, stop early.** Cut the first sentence (the warm-up) and the last one (the explanation).
+- **Spoken, not written.** Contractions, fragments, interruptions ("—"), trailing off ("..."). Nobody says "I am feeling very nervous about this situation."
+- **Never say what the picture shows.** "He's blocking the way!" over a panel of him blocking the way wastes the bubble.
+- **A line only this character could say.** Read it as the other character: if it fits them just as well, rewrite it in the speaker's `speechStyle`.
+
+| Flat | Written | Why |
+|---|---|---|
+| Mina: "I am scared of this bus. Something is wrong with it." | Mina: "Since when does the 44 skip stops?" | The fear is on her face; the line is a question she can ask out loud. |
+| Grandma: "I am worried about you because you came home so late." | Grandma: "Your soup's cold." | She says it with a look; the reader hears the worry. |
+| Jin: "I understand how you feel. I am lonely too." | Jin: "I ride this bus to the end of the line. Every night." | He shows it with a fact about himself instead of naming it. |
+
+### Explaining Something
+
+When a character explains something (a rule of the world, a plan, a memory, how a thing works), one panel with a full bubble is a lecture: a talking head and a wall of words. Stage it over **3 to 5 panels**, one short bubble each:
+
+1. **The speaker** starts, close enough to read their face: why does this matter to them?
+2. **The thing itself**, drawn: a flashback, an insert of the object, the place as it was, the plan happening. The speaker's line continues over it as a caption or an off-panel voice. This is the panel that does the explaining.
+3. **The listener's reaction**: doubt, fear, recognition. The explanation lands on them, and the reader feels it through them.
+4. More of 2 and 3 as needed, one idea per panel, each one picture of the idea.
+5. **End on the listener**, a silent panel or one short reply. Never end on the speaker finishing their sentence.
+
+Rules:
+
+- **One idea per bubble, under 15 words.** Split a long sentence at its natural pause; the next panel finishes it ("The moon only talks..." / "...to people who are about to lose something.").
+- **Show, then say less.** When the drawn panel shows it, the line can drop it.
+- **Draw the thing, never a diagram.** The picture of what is explained is the thing itself (the place, the object, the event), never a chart, a labeled map or arrows with words: images hold no text (R6).
+- **Keep the camera moving.** Speaker, thing, listener, thing: never two panels of the same face from the same angle.
+- **Let the listener interrupt** once. A question or a disbelieving word keeps it a conversation.
+- Plan an explanation as several beats, not one (see `workflows/story-direction`, Beats and Outline).
+
+### Reflective and Philosophical Lines
+
+A scene where a character reflects on life, loss, fate or what something means is where flat writing shows most. A generic truth ("Life is full of choices") sounds like a poster; the reader skims it. Write it like this:
+
+- **Concrete before abstract.** Say it through a thing from the story: an object, a place, a habit. "Grandpa fixed this clock every Sunday. It still runs five minutes late." says more about loss than "Time keeps moving even when people are gone."
+- **From this person's life.** The thought comes out of what this character has lived, in their own words and `speechStyle`. Grandma speaks in plain kitchen words, not in philosophy.
+- **One idea, half said.** Leave the last step for the reader. The strongest line stops before the moral.
+- **The other answers sideways.** Not "You're right" or a counter-speech, but a small act or an unexpected question that shows the thought landed.
+- **Earn it.** It comes after something happened, never as the opening. One reflective exchange per scene.
+- **Pause around it.** A silent panel after the key line (a face, the sky, the object), and a slower aspect or `gapAfter` before it.
+- **No stock lines.** Never "Maybe the real treasure was...", "In the end, we're all...", "Everything happens for a reason", "That's what makes us human", or a line that could close any story.
+
+| Flat | Written |
+|---|---|
+| Grandma: "Everyone has to say goodbye someday. That is just how life works." | Grandma: "I still set out two cups. Forty years. My hands don't know he's gone." |
+| Mina: "Maybe being different is what makes you special." | Mina: "The moon's been talking for a thousand years." / Mina: "I'm the first one who answered." |
+| Jin: "Loneliness is the price we pay for freedom." | Jin: "Last bus is the only one where nobody asks where you're going." |
 
 ## Color and Lighting Continuity
 

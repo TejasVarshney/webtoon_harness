@@ -1,0 +1,19 @@
+{
+  "title": "Return to Sender",
+  "seedNote": "Starts from live-runs/seed/prj_7a34923041 (Mina, Jin and the night-market alley, with ready sheets). The setup message adds the bible, Mr. Bae and two locations; save the project after it as the shared seed, so every build draws the episodes from the same pictures.",
+  "setup": "Set up this project for a three-episode manhwa called \"Return to Sender\". Do not draw any panels yet. Write the story bible: Seoul, the present day, at night. Mina (17) runs parcels on foot for a night courier company to pay for her mother's rent; she is quick, guarded and funny, and never says she is scared. Jin (19) is a rival courier who has spent three years hunting one lost box: the letters his late sister Yuna wrote him the year she was sick. The tone is quiet and bittersweet, with small humour; the theme is words that never reached the person they were for. Keep Mina, Jin and the night-market alley exactly as they are. Create one new character with a base image: Mr. Bae, a man in his seventies, the night clerk of the Incheon dead-letter depot; small and wiry, round wire glasses, a grey cardigan over a white shirt, a pencil behind his ear, patient and dry. Create two new locations, each with a base picture: the dead-letter depot, a vast warehouse of tall metal shelves stacked with dusty parcels, a clerk's desk with a green lamp near the door; and the rooftop above the night market, a flat concrete roof with a water tank, a low wall and the city skyline beyond.",
+  "episodes": [
+    {
+      "title": "Dead Letters",
+      "message": "Draw episode 1, \"Dead Letters\", in the current episode, in at most 7 panels, writing the dialogue and choosing the shots yourself. After the rain, Jin corners Mina in the night-market alley over a parcel stamped undeliverable. He explains why he needs it: it holds the letters his late sister Yuna wrote him, which the courier company lost for three years. Mina gives it to him. They sit on a stall counter in the drizzle and talk quietly about why they both run deliveries at night. End on a hook: the label says the parcel came from the Incheon dead-letter depot, and Jin says there are thousands more like it."
+    },
+    {
+      "title": "The Depot",
+      "message": "Create episode 2, \"The Depot\", and draw it in at most 7 panels, writing the dialogue and choosing the shots yourself. At 3 a.m. Mina and Jin slip into the Incheon dead-letter depot. Mr. Bae catches them, but instead of calling security he explains how the depot works: what happens to a parcel nobody can deliver, and why he reads every lost letter before it is destroyed. He and Mina talk about what an undelivered letter is worth if nobody ever reads it. End when Mr. Bae hands Mina a small parcel with her own name on it."
+    },
+    {
+      "title": "Return to Sender",
+      "message": "Create episode 3, \"Return to Sender\", and draw it in at most 7 panels, writing the dialogue and choosing the shots yourself. On the rooftop above the night market before dawn, Mina holds the parcel: it is from her father, who left when she was eight, posted nine years ago. Jin asks whether she will open it. She talks it through: why she runs at night, and what she is afraid the parcel says. She opens it as the sun comes up; we see her face, not what is inside. The last panel: she starts writing a reply."
+    }
+  ]
+}

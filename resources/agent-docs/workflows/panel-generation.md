@@ -16,30 +16,32 @@ Your job is to give it the right cast, variations and words. Every id in this do
 
 ## Pipeline
 
-Follow these 10 steps for every new panel.
+Follow these 11 steps for every new panel.
 
 1. **Read the state.** Look at `<project_state>` and call `list_panels` for the episode (R4). If your model can see images, `view_panel_image` the last panel. Know where everyone is, what they wear and what just happened.
 2. **Choose the beat.** The next `planned` beat (from `get_story`), or what the user asked for. One beat per panel (R5).
 3. **Choose the cast.** Who is visible in this frame. At most 3 in the foreground. Named characters must be in the roster (R1); unnamed extras are described in words. If a roster item is used or shown, also decide its usage and holder (see Attaching Items).
 4. **Choose variations.** Keep each character's variation from the previous panel, unless the story changes their look.
 5. **Choose shot and aspect.** What the reader must see decides the shot; the pace decides the aspect.
-6. **Write the description.** The camera first, then action and composition placed by landmarks (see Screen Direction); never appearance (R2), never text (R6).
+6. **Write the description and the acting.** The camera first, its height and angle changed from the panel before (`reference/webtoon-style-guide`, Camera Height and Angle), then action and composition placed by landmarks (see Screen Direction); never appearance (R2), never text (R6). Give each cast member a face and body language, not a label (`reference/webtoon-style-guide`, Acting).
 7. **Write the location and continuity notes.** The panel's `location` (a saved location, its state and the camera), and in `continuityNotes` what else must match.
-8. **Write the dialogue.** Speech, thought, narration and sound effects, in reading order.
-9. **Call `create_panel`.** One call; it waits for the image.
-10. **Read the result.** `status`, `warnings`, `check`. Fix or report (R11). Then `update_beat` the beat to `drawn`.
+8. **Write the dialogue.** Speech, thought, narration and sound effects, in reading order. A character explaining something needs several panels: plan them before you draw the first (see Dialogue and SFX).
+9. **Read the lines back.** Read every line as the reader will, after the panels before it. Could the other character have said it? Does it say what the picture already shows? Is it a stock line? Is there a shorter version? Rewrite before you draw.
+10. **Call `create_panel`.** One call; it waits for the image.
+11. **Read the result.** `status`, `warnings`, `check`. Fix or report (R11). Then `update_beat` the beat to `drawn`.
 
 ## Selecting the Cast
 
 The cast is the `characters` list. One entry per visible named character:
 
 ```json
-{"characterId": "chr_3e8a51c0d2", "variationId": "var_4c19d2e8a0", "action": "grips the overhead strap", "expression": "nervous", "position": "left"}
+{"characterId": "chr_3e8a51c0d2", "variationId": "var_4c19d2e8a0", "action": "grips the overhead strap with both hands, shoulders hunched", "expression": "eyes darting to the window, lip caught in her teeth", "position": "left"}
 ```
 
 - `characterId`, `variationId`: copy them from `<project_state>` or `list_characters`.
-- `action`: what this character does in this frame, a short phrase.
-- `expression`: their face in this frame: "wide-eyed", "smiling softly", "crying". This is where per-panel emotions go, not in a variation.
+- `action`: what this character does in this frame, with body language: where their weight is and what their hands do. "leans back against the railing, arms folded tight", never just "stands".
+- `expression`: their face in this frame, as what the eyes, brows and mouth do: "jaw clenched, eyes wet, refusing to blink", "a smile that stops before the eyes". A one-word label ("sad", "angry") gets the same stock face every time. This is where per-panel emotions go, not in a variation. See `reference/webtoon-style-guide`, Acting.
+- The reference sheets are drawn standing, front on and with a neutral face; the app tells the image model to take only the looks from them. So `action` and `expression` are the only acting the panel gets: leave them empty and the character stands like their sheet.
 - `position`: where they stand, in a few words: `left`, `center`, `right`, `background`, or something finer such as `far left, half in shadow`. Default `center`. Speech bubbles go to the side it names (`left` or `right`, else the centre). Give two characters different positions.
 - Write `action` and `expression` as short phrases without a final period: the app adds one.
 
@@ -147,7 +149,7 @@ To change the usage or the holder of a drawn panel, send the whole `items` list 
 The description is the [ACTION] line of the prompt. Write 1 to 3 sentences, about 20 to 60 words:
 
 1. **Who does what:** "Mina pulls the cord to stop the bus."
-2. **Composition:** where the camera is, and where things are in the frame, by landmarks: "Mina in the foreground on the left; through the window behind her, the full moon."
+2. **Composition:** where the camera is (its height and angle: "low, three-quarter view", "high, from behind her"), and where things are in the frame, by landmarks: "Mina in the foreground on the left; through the window behind her, the full moon."
 3. **Key background:** only what matters: "empty seats, flickering ceiling light".
 4. **Mood and light:** "cold blue night light, quiet and tense".
 
@@ -163,7 +165,7 @@ Rules:
 Good:
 
 ```
-Mina stands in the aisle of the empty bus, one hand on a pole, turning toward the back row where Jin sleeps against the window. Cold blue night light, city lights streaking past outside.
+Low three-quarter view from the front of the empty bus: Mina in the aisle, one hand on a pole, half-turned toward the back row where Jin sleeps against the window. Cold blue night light, city lights streaking past outside.
 ```
 
 Bad, and why:
@@ -195,7 +197,10 @@ Rules:
 
 - **At most 2 bubbles** (speech or thought) per panel, and **at most 25 words per bubble**. More talk means more panels.
 - A narration box and a short sound effect may come on top of that. Keep sfx to 1 or 2 words: "hsss", "thud", "ding".
-- Write each character's lines in their `speechStyle` (`get_character` shows it).
+- Write each character's lines in their `speechStyle` (`get_character` shows it). An empty or vague `speechStyle` makes every character sound the same: fill it in first with `update_character` (see `workflows/character-creation`).
+- Write lines the way `reference/webtoon-style-guide`, Writing Lines, says: subtext over statement, spoken not written, never what the picture already shows.
+- **An explanation is several panels.** When a character explains something, give it 3 to 5 panels, one short bubble each: the speaker, a picture of what they explain (the line goes on as a caption or off-panel voice), the listener's reaction, ending on the listener (`reference/webtoon-style-guide`, Explaining Something).
+- **A reflective or philosophical line** is concrete, from the speaker's own life, half said, and followed by a silent panel. Never a stock line (`reference/webtoon-style-guide`, Reflective and Philosophical Lines).
 - A speaker does not have to be visible. An off-panel voice keeps its speaker id; if the description names that character, list them in `offPanelMentions`.
 - `speakerId` must be a roster character id, never a name. Unnamed extras speak through narration or are left silent.
 - `"dialogue": []` for a silent panel. Silence is a pacing tool (see `reference/webtoon-style-guide`).
@@ -272,7 +277,7 @@ create_panel {
   "setting": "Roadside bus stop at night, wet pavement, one flickering streetlight",
   "location": {"locationId": "loc_2b6e9d1a40", "stateId": "lst_7c3f0a5e21", "camera": "main"},
   "shot": "wide",
-  "characters": [{"characterId": "chr_3e8a51c0d2", "variationId": "var_4c19d2e8a0", "action": "stands at the curb, holding her bag strap", "expression": "surprised", "position": "right"}],
+  "characters": [{"characterId": "chr_3e8a51c0d2", "variationId": "var_4c19d2e8a0", "action": "stops short at the curb, bag strap slipping off her shoulder", "expression": "brows up, mouth half open, frozen mid-step", "position": "right"}],
   "dialogue": [{"speakerId": null, "kind": "sfx", "text": "hsss"}],
   "continuityNotes": "Same night as the previous panel."
 }
@@ -297,8 +302,8 @@ create_panel {
   "shot": "medium",
   "aspect": "3:4",
   "characters": [
-    {"characterId": "chr_9f61b2d47a", "variationId": "var_0a5e3f8c26", "action": "sits up in the back seat, one hand rubbing his eyes", "expression": "suspicious, sleepy", "position": "left"},
-    {"characterId": "chr_3e8a51c0d2", "variationId": "var_4c19d2e8a0", "action": "stands in the aisle holding a pole", "expression": "startled", "position": "right"}
+    {"characterId": "chr_9f61b2d47a", "variationId": "var_0a5e3f8c26", "action": "sits up in the back seat, one hand rubbing his eyes", "expression": "one eye squinting, brows pulled together", "position": "left"},
+    {"characterId": "chr_3e8a51c0d2", "variationId": "var_4c19d2e8a0", "action": "halfway down the aisle, one hand clamped on a pole, leaning back", "expression": "eyes wide, breath caught", "position": "right"}
   ],
   "dialogue": [
     {"speakerId": "chr_9f61b2d47a", "kind": "speech", "text": "You can see this bus?"},
@@ -336,7 +341,7 @@ create_panel {
   "setting": "Mina's small bedroom at night, curtains open, moonlight on the floor",
   "location": {"locationId": "loc_0d7f3b9e58", "stateId": "lst_8b1c6a4d27", "camera": "main"},
   "shot": "medium",
-  "characters": [{"characterId": "chr_3e8a51c0d2", "variationId": "var_7b20c4e9f1", "action": "sits cross-legged on the bed, holding her phone", "expression": "anxious", "position": "center"}],
+  "characters": [{"characterId": "chr_3e8a51c0d2", "variationId": "var_7b20c4e9f1", "action": "sits hunched on the bed, knees up, phone held close in both hands", "expression": "lips pressed tight, eyes fixed on the screen", "position": "center"}],
   "dialogue": [{"speakerId": "chr_9f61b2d47a", "kind": "speech", "text": "Don't take that bus again."}],
   "offPanelMentions": ["Jin"]
 }
@@ -355,7 +360,7 @@ Mentioned but not attached: Grandma Oksun. Attach them to characters or list the
 Grandma is visible in the doorway, so she must be cast. Add her entry (her base is var_6e1a3c5b97) and call `create_panel` again with the same other fields:
 
 ```json
-{"characterId": "chr_2d4f6a8c01", "variationId": "var_6e1a3c5b97", "action": "waves from the doorway", "expression": "warm smile", "position": "background"}
+{"characterId": "chr_2d4f6a8c01", "variationId": "var_6e1a3c5b97", "action": "leans in the doorway, one hand raised in a small wave", "expression": "crinkled eyes, a soft lopsided smile", "position": "background"}
 ```
 
 A rejected call creates nothing, so calling `create_panel` again is right here. (A call that returned `"status": "failed"` did create the panel: retry that one with `regenerate_panel`.)
@@ -406,7 +411,7 @@ create_panel {
   "setting": "Inside the night bus, midnight",
   "location": {"locationId": "loc_6f0e2c8b31", "stateId": "lst_3a9d7e1c05", "camera": "reverse"},
   "shot": "medium",
-  "characters": [{"characterId": "chr_3e8a51c0d2", "variationId": "var_4c19d2e8a0", "action": "holds a pole, turning back toward the camera", "expression": "wary", "position": "center"}],
+  "characters": [{"characterId": "chr_3e8a51c0d2", "variationId": "var_4c19d2e8a0", "action": "holds a pole, turning back toward the camera", "expression": "eyes narrowed, chin tucked", "position": "center"}],
   "dialogue": []
 }
 ```

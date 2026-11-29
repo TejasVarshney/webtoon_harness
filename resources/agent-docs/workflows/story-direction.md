@@ -96,6 +96,8 @@ Writing a beat:
 - One sentence, present tense, concrete and visible: "Mina finds a bus ticket dated twenty years ago in her pocket."
 - Name who acts and what changes. Not "Tension rises."
 - One beat = one panel (R5). A big moment that needs a reaction can take a second panel, but never put two beats in one panel.
+- A character explaining something is 3 to 5 beats, not one: the speaker starts, the thing explained is shown, the listener reacts, and so on ("Grandma starts telling Mina about the night bus.", "Flashback: young Grandma waits at the same stop in the rain.", "Mina realizes Grandma has seen the moon talk too."). See `reference/webtoon-style-guide`, Explaining Something.
+- A reflective or philosophical moment gets its own beat after the event that earns it, and a silent beat after it (`reference/webtoon-style-guide`, Reflective and Philosophical Lines).
 
 Statuses:
 
@@ -236,7 +238,7 @@ create_panel {
   "description": "The bus has stopped. Through the front window, a dark empty road with one dim streetlight. Mina stands in the aisle, gripping a pole, staring out.",
   "setting": "Inside the night bus, front section, midnight",
   "shot": "medium",
-  "characters": [{"characterId": "chr_3e8a51c0d2", "variationId": "var_4c19d2e8a0", "action": "grips a pole, staring out the front window", "expression": "uneasy", "position": "right"}],
+  "characters": [{"characterId": "chr_3e8a51c0d2", "variationId": "var_4c19d2e8a0", "action": "grips a pole, staring out the front window", "expression": "brows knit, mouth a tight line", "position": "right"}],
   "dialogue": [{"speakerId": null, "kind": "sfx", "text": "hsss"}],
   "continuityNotes": "Same bus interior and cold blue night light as the previous panel."
 }
@@ -257,7 +259,7 @@ create_panel {
   "setting": "Roadside bus stop at night, one streetlight, empty fields",
   "shot": "wide",
   "aspect": "9:16",
-  "characters": [{"characterId": "chr_2d4f6a8c01", "variationId": "var_6e1a3c5b97", "action": "stands at the stop holding a closed umbrella", "expression": "calm, knowing", "position": "center"}],
+  "characters": [{"characterId": "chr_2d4f6a8c01", "variationId": "var_6e1a3c5b97", "action": "leans on a closed umbrella at the stop, head tilted", "expression": "a small knowing smile, eyes half-lidded", "position": "center"}],
   "dialogue": [{"speakerId": "chr_3e8a51c0d2", "kind": "speech", "text": "Grandma...?"}]
 }
 ```
