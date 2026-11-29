@@ -1398,6 +1398,13 @@ kbd {
   height: 22px;
 }
 
+/* Add to Chat on a look tile or a detail view: the + before the words. */
+.add-to-chat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
 /* What a message was sent with Add to Chat: the same pills, in the composer with an ✕, in the thread without. */
 .chat-refs {
   display: flex;
