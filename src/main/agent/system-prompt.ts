@@ -48,6 +48,7 @@ export function buildStateSnapshot(s: StateSnapshotInput): string {
   const names = new Map(s.characters.map((c) => [c.id, c.name]))
   const roster = s.characters.filter((c) => !c.archived)
   const lines = ['<project_state>', `title: ${oneLine(s.meta.title)}`, `style: ${oneLine(s.meta.stylePreset)}`]
+  if (s.meta.storyboard) lines.push('storyboard: on (a panel with no sketch is first drawn as a pencil storyboard thumbnail, kept as its layout sketch, and the picture is drawn from it)')
   lines.push(s.episode ? `current_episode: ${s.episode.id} "${oneLine(s.episode.title)}" (${s.episode.panelIds.length} panels)` : 'current_episode: none')
   if (roster.length === 0) lines.push('characters: none')
   else {

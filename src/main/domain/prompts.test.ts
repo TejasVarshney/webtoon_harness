@@ -142,7 +142,7 @@ describe('composePanelPrompt', () => {
     expect(references.map((r) => r.subject.kind)).toEqual(['character', 'sketch', 'previous'])
     expect(references[1]).toEqual({ relPath: 'panels/pnl_1/sketch-a.png', label: 'layout sketch', subject: { kind: 'sketch' } })
     expect(prompt).toContain('[LAYOUT] Follow the rough composition of the sketch (reference image 2): ')
-    expect(prompt).toContain('never copy its scribbled lines')
+    expect(prompt).toContain('[LAYOUT] Follow the rough composition of the sketch (reference image 2): where the figures and objects sit, their poses, the camera height and angle (keep them however steep) and the framing. It is a faint line diagram, not artwork: take only that from it, and draw every figure, surface and background fully inked, coloured and shaded in the style above.')
     expect(prompt).toContain('[CONTINUITY] Continues directly from the previous panel (reference image 3).')
   })
 

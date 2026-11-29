@@ -732,13 +732,14 @@ describe('ConsistencyChecker.checkSheet', () => {
       return { provider, seen }
     }
 
-    const emptyDownscale: ImageOps = { downscale: async () => ({ mime: 'image/jpeg', data: Buffer.alloc(0) }), size: () => ({ width: 0, height: 0 }), crop: (data) => data }
+    const emptyDownscale: ImageOps = { downscale: async () => ({ mime: 'image/jpeg', data: Buffer.alloc(0) }), size: () => ({ width: 0, height: 0 }), crop: (data) => data, layoutGuide: (data) => data }
     const unreadable: ImageOps = {
       downscale: async () => {
         throw new UnreadableImageError('not an image')
       },
       size: () => ({ width: 0, height: 0 }),
-      crop: (data) => data
+      crop: (data) => data,
+      layoutGuide: (data) => data
     }
 
     it.each([

@@ -32,6 +32,7 @@ function meta(o: Partial<ProjectMeta> = {}): ProjectMeta {
     defaultAspect: '2:3',
     autopilotPanels: 4,
     consistencyRetries: 1,
+    storyboard: false,
     createdAt: NOW,
     updatedAt: NOW,
     ...o

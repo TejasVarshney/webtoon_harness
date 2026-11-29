@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import { newId } from '@shared/ids'
 import { PanelSchema } from '@shared/schemas'
-import type { CropArea, Panel, PanelAspect, PanelVersion } from '@shared/types'
+import type { CropArea, Panel, PanelAspect, PanelVersion, VisualFields } from '@shared/types'
 import { visualFields } from '@shared/visual-fields'
 import { writeFileAtomic, writeJsonAtomic } from '../storage/atomic'
 import { isNotFound } from '../storage/fs-errors'
@@ -93,16 +93,30 @@ export async function storeCroppedImage(ctx: ProjectContext, id: string, version
  * it, or forgets it with `null`. The caller emits the change.
  */
 export async function storeSketch(ctx: ProjectContext, id: string, png: Buffer | null): Promise<Panel> {
+  return (await writeSketch(ctx, id, png, null))!
+}
+
+/**
+ * Stores a storyboard thumbnail as the panel's sketch, with the fields it was drawn from, unless the sketch is no longer
+ * `expected` (the user saved one meanwhile): then nothing is written and it resolves to null. The check and the write
+ * share the panel's lock. The caller emits the change.
+ */
+export function storeStoryboardSketch(ctx: ProjectContext, id: string, png: Buffer, drawnFrom: VisualFields, expected: string | null): Promise<Panel | null> {
+  return writeSketch(ctx, id, png, { drawnFrom, expected })
+}
+
+async function writeSketch(ctx: ProjectContext, id: string, png: Buffer | null, storyboard: { drawnFrom: VisualFields; expected: string | null } | null): Promise<Panel | null> {
   const file = ctx.paths.panelFile(id)
   return ctx.mutex.run(file, async () => {
     const current = await getPanel(ctx, id)
+    if (storyboard && (current.sketchPath ?? null) !== storyboard.expected) return null
     let sketchPath: string | null = null
     if (png !== null) {
       // Time first, so names sort by age; the random tail keeps two saves in one millisecond apart.
       sketchPath = `panels/${id}/sketch-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}.png`
       await writeFileAtomic(ctx.paths.resolveAsset(sketchPath), png)
     }
-    const valid = PanelSchema.parse({ ...current, sketchPath, updatedAt: now() })
+    const valid = PanelSchema.parse({ ...current, sketchPath, sketchStoryboard: storyboard?.drawnFrom, updatedAt: now() })
     try {
       await writeJsonAtomic(file, valid)
     } catch (error) {

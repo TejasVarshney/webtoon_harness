@@ -67,6 +67,7 @@ export const ProjectMetaSchema = z.object({
   defaultAspect: PanelAspectSchema.default('2:3'),
   autopilotPanels: z.number().int().min(1).default(4),
   consistencyRetries: z.number().int().min(0).default(1),
+  storyboard: z.boolean().default(false), // a draw first sketches a panel with no sketch as a pencil storyboard
   createdAt: IsoTimestamp,
   updatedAt: IsoTimestamp
 })
@@ -306,9 +307,8 @@ export const PanelSchema = z.object({
   description: z.string(),
   setting: z.string(),
   /**
-   * The saved location the panel is set in, its state and the camera; null when it has none. It writes the prompt's
-   * [LOCATION] line and picks the image a draw continues from (see `pickContinuity`). Without one, the panel continues
-   * from the one before it. A plain name (a build before locations were saved) reads as none.
+   * The saved location the panel is set in, its state and the camera; null when it has none. It writes the prompt's [LOCATION] line and
+   * picks the image a draw continues from (see `pickContinuity`). Without one, the panel continues from the one before it. A plain name (a build before locations were saved) reads as none.
    */
   location: z.preprocess((v) => (typeof v === 'string' ? null : v), PanelLocationSchema.nullable()).default(null),
   shot: ShotTypeSchema,
@@ -328,8 +328,9 @@ export const PanelSchema = z.object({
   offPanelMentions: z.array(z.string()).default([]),
   versions: z.array(PanelVersionSchema).default([]),
   currentVersionId: Id.nullable().default(null),
-  /** The user's rough layout sketch (`panels/<pnlId>/sketch-<n>.png`), a reference for generation only. Absent or null: none. */
+  /** The rough layout sketch (`panels/<pnlId>/sketch-<n>.png`), a reference for generation only. Absent or null: none. */
   sketchPath: z.string().nullable().optional(),
+  sketchStoryboard: VisualFieldsSchema.nullable().optional(), // the fields a storyboard thumbnail (the app's sketch) was drawn from; absent or null: the user's own sketch
   ...PanelDrawChoices,
   createdBy: CreatedBySchema,
   createdAt: IsoTimestamp,

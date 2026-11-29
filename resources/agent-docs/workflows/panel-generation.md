@@ -27,8 +27,8 @@ Follow these 11 steps for every new panel.
 7. **Write the location and continuity notes.** The panel's `location` (a saved location, its state and the camera), and in `continuityNotes` what else must match.
 8. **Write the dialogue.** Speech, thought, narration and sound effects, in reading order. A character explaining something needs several panels: plan them before you draw the first (see Dialogue and SFX).
 9. **Read the lines back.** Read every line as the reader will, after the panels before it. Could the other character have said it? Does it say what the picture already shows? Is it a stock line? Is there a shorter version? Rewrite before you draw.
-10. **Call `create_panel`.** One call; it waits for the image.
-11. **Read the result.** `status`, `warnings`, `check`. Fix or report (R11). Then `update_beat` the beat to `drawn`.
+10. **Call `create_panel`.** One call; it waits for the image. With `storyboard: on` it draws a pencil thumbnail first and the picture from it (see Storyboards).
+11. **Read the result.** `status`, `warnings`, `check`, and `storyboard` when there is one. Fix or report (R11). Then `update_beat` the beat to `drawn`.
 
 ## Selecting the Cast
 
@@ -251,9 +251,21 @@ When `"passed"` is `false`, decide by the issues:
 | Text, letters or bubbles in the image | `edit_panel_image`: "Remove all text and lettering from the image" |
 | The wrong number of people, a missing or extra character, the wrong character | Check your cast and description. Fix them with `update_panel` and `"regenerate": true`. |
 | The setting or composition | `update_panel` with a clearer description or setting, and `"regenerate": true`. |
+| The camera height or angle, or the staging, again after a clearer description | `draw_storyboard` (with a `note` that says the camera plainly), look at the thumbnail, then `regenerate_panel` (see Storyboards). |
 | Anything you cannot fix | Report it to the user, quoting the issues briefly. |
 
 Make **one** manual fix per panel. A regenerated fix is checked again; an edit is not (its `check` is null), so if your model can see images, look at the edited image in the result. If the fix did not work, stop and report: the user can open the panel (double-click its card, or select it and press Focus) to choose a version with the ‹ vN / M › switcher in the editor's header, ask its panel chat for an edit, or accept it.
+
+## Storyboards
+
+A storyboard thumbnail is a rough grey pencil sketch of the panel: the camera, where everyone stands and how they hold themselves, nothing else. It is drawn from your words alone, with no reference sheets, and kept as the panel's layout sketch, so the picture is then drawn from it. The image model follows a camera it can see far better than a camera it reads: a low or high angle written in the description is often drawn at eye level, but a sketch that shows it is kept.
+
+- **With `storyboard: on`** in `<project_state>`, `create_panel`, `regenerate_panel` and `update_panel` with `"regenerate": true` draw the thumbnail first whenever the panel has no sketch, or has a thumbnail drawn before its fields changed; a panel whose fields did not change keeps its thumbnail. The result's `storyboard` holds `status` (`ready` or `failed`), `error` and `sketchPath`, and the thumbnail is the first image. A failed thumbnail costs nothing but the sketch: the picture is still drawn, and `warnings` says so.
+- **With it off,** storyboard one panel yourself: `draw_storyboard` with its `panelId` draws the thumbnail as its sketch and no picture; then `regenerate_panel`.
+- **Write the fields as for the picture.** The thumbnail reads the camera from the first sentence of `description` (and from the location's camera, when it is your own words): "Low angle", "high angle", "bird's-eye", "top-down", "worm's-eye", "eye level", "over Jin's shoulder", "from behind", "profile" and "dutch" (tilted) are drawn as geometry, with the horizon and the perspective placed for them. Put each person's pose in `action`, their face in `expression` and their place in `position`.
+- **Look before you redraw.** When the thumbnail is wrong, the picture will be too: change the fields, or call `draw_storyboard` again with a `note` ("camera on the floor, looking up at Jin's face"), until the thumbnail is right; then `regenerate_panel`.
+- **Check the picture is finished.** The sketch goes to the image model as a faint line guide, but a picture can still come back with grey, pencil-like patches (a background left unfinished, a figure left uncoloured). Redraw it with `regenerate_panel`; one fix is enough before telling the user.
+- **The user's own sketch wins.** A sketch the user drew in focus mode is never replaced: `draw_storyboard` refuses, and a draw with Storyboard on sends their sketch instead.
 
 ## Examples
 

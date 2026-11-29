@@ -27,6 +27,10 @@ export function visualFields(panel: Pick<Panel, VisualField>): VisualFields {
  */
 export function staleVisualFields(panel: Panel): VisualField[] {
   const drawnFrom = panel.versions.find((v) => v.id === panel.currentVersionId)?.drawnFrom
-  if (!drawnFrom) return []
-  return VISUAL_FIELDS.filter((field) => (field === 'aspect' ? drawAspect(panel.aspect) !== drawAspect(drawnFrom.aspect) : JSON.stringify(panel[field]) !== JSON.stringify(drawnFrom[field])))
+  return drawnFrom ? changedVisualFields(panel, drawnFrom) : []
+}
+
+/** The visual fields of `panel` that differ from `from`, in `VISUAL_FIELDS` order; an aspect counts only when it draws at another shape. */
+export function changedVisualFields(panel: Pick<Panel, VisualField>, from: VisualFields): VisualField[] {
+  return VISUAL_FIELDS.filter((field) => (field === 'aspect' ? drawAspect(panel.aspect) !== drawAspect(from.aspect) : JSON.stringify(panel[field]) !== JSON.stringify(from[field])))
 }

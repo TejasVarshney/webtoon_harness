@@ -13,6 +13,7 @@ import type { ProjectContext } from '../../storage/project-store'
 import { castNames, itemNames, speakerName, type PanelNeighbor } from '../system-prompt'
 import { layoutFields, locationField } from './panel-tools'
 import { ToolError, ToolRegistry, defineTool, type ToolContext, type ToolDefinition, type ToolOutput } from './registry'
+import { drawPanelStoryboard, drawPicture, withStoryboard } from './storyboard-tools'
 
 /*
  * The tools of a panel's side chat. Every one closes over the id of the panel the chat is bound to and
@@ -252,7 +253,10 @@ const regenerateImage = (panelId: string): ToolDefinition =>
       'Use it for a different composition, or after update_panel_fields changed what the picture shows. If the new image fails, the previous image stays current. ' +
       'check is the consistency check of the image that is now current, or null when none ran; a failed check has already been redrawn automatically.',
     input: z.object({}),
-    handler: async (_input, ctx) => recordedResult(ctx, panelId, await ctx.services.panels.generate(ctx.project, panelId, { signal: ctx.signal }))
+    handler: async (_input, ctx) => {
+      const { version, storyboard } = await drawPicture(ctx, panelId)
+      return withStoryboard(await recordedResult(ctx, panelId, version), storyboard)
+    }
   })
 
 const editImage = (panelId: string): ToolDefinition =>
@@ -284,6 +288,6 @@ const revertToVersion = (panelId: string): ToolDefinition =>
 
 /** The side chat's tools for one panel. Builds no I/O: the panel is only looked up when a tool runs. `view_current_image` needs a model that can see. */
 export function buildPanelChatTools(panelId: string, opts: { vision: boolean }): ToolRegistry {
-  const tools = [getPanelContext(panelId), viewCurrentImage(panelId), updatePanelFields(panelId), regenerateImage(panelId), editImage(panelId), revertToVersion(panelId)]
+  const tools = [getPanelContext(panelId), viewCurrentImage(panelId), updatePanelFields(panelId), regenerateImage(panelId), drawPanelStoryboard(panelId), editImage(panelId), revertToVersion(panelId)]
   return new ToolRegistry(opts.vision ? tools : tools.filter((tool) => tool.name !== 'view_current_image'))
 }

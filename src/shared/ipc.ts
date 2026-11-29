@@ -46,7 +46,7 @@ import type {
 
 /** The `project.json` fields a caller may change. */
 type ProjectPatch = Partial<
-  Pick<ProjectMeta, 'title' | 'logline' | 'stylePreset' | 'defaultAspect' | 'autopilotPanels' | 'consistencyRetries'>
+  Pick<ProjectMeta, 'title' | 'logline' | 'stylePreset' | 'defaultAspect' | 'autopilotPanels' | 'consistencyRetries' | 'storyboard'>
 >
 
 export type EndpointInput = { name: string; kind: EndpointKind; baseUrl: string; options?: EndpointConfig['options'] }

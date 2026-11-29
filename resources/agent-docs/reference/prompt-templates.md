@@ -185,9 +185,10 @@ When the panel has a `location`, a [LOCATION] line follows the [SETTING] line:
 The user can scribble a rough layout of the panel in focus mode (Sketch). When the panel has a sketch, a [LAYOUT] line follows the [CHARACTERS] lines (and [ITEMS], when there are items) and comes before [CONTINUITY]:
 
 ```
-[LAYOUT] Follow the rough composition of the sketch (reference image {s}): where the figures and objects sit, their poses, the camera angle and the framing. It is a rough guide only: never copy its scribbled lines, flat colours or blank background, and draw everything in the style above.
+[LAYOUT] Follow the rough composition of the sketch (reference image {s}): where the figures and objects sit, their poses, the camera height and angle (keep them however steep) and the framing. It is a faint line diagram, not artwork: take only that from it, and draw every figure, surface and background fully inked, coloured and shaded in the style above.
 ```
 
+- **It is sent as a faint line guide.** The app sends only the sketch's strokes, in faint grey on white: its fills, washes, colour and any frame line or paper border are left out, so the picture takes its placement and not its pencil. The sketch you see is unchanged.
 - **Only a generation sends it.** `edit_panel_image` keeps the image's own composition, so an edit gets no sketch and no [LAYOUT] line.
 - **The consistency check never sees it.** The checker compares the picture with the cast, the items and the previous panel; the sketch is a guide, not something to match.
 - **Write the description to agree with it.** The sketch says where things are; the description says what happens. When they disagree, the image model has to guess.
@@ -281,6 +282,41 @@ Used for a state's own picture (`create_location_state` with `generateImage`, an
 ```
 Location reference picture. {stylePreset}. The empty place, wide shot from its main camera angle at eye level, in even neutral light with no lamps or ceiling lights switched on, no people, no animals, no text. {location.name}. Layout from this angle: {location.layout} State: {state.name} — {state.delta}. Keep the layout, landmarks, architecture and camera angle identical to the reference image except for the state.
 ```
+
+## Storyboard Thumbnail Prompt
+
+Used for a panel's storyboard thumbnail: by every draw of a panel with no sketch when the project's **Storyboard** switch is on (`storyboard: on` in `<project_state>`), and by `draw_storyboard`. It is drawn with no reference images and no style, at the panel's aspect, and kept as the panel's layout sketch; the picture is then drawn from it with the [LAYOUT] line (see Panel Prompt with a layout sketch).
+
+```
+Rough storyboard thumbnail for one comic panel: a loose grey pencil sketch on white paper that fixes only the camera, the composition and the poses. Simple gesture figures, a few lines for the place, no shading, no colour, no text, no labels, no panel border.
+{aspect} aspect ratio, {shot} shot.
+Camera: {camera cues} Push this camera further than feels natural and never level it back to eye height: this sketch exists to fix it.
+Place: {location.layout}
+Scene: {description}
+People:
+- {name} ({age}, {gender}, {build}, {height}): {action}. Face: {expression}. Position: {position}.
+Objects:
+- {item.name}, held by {holder}: {item.action}.
+Also: {note}.
+```
+
+The camera cues come from the shot (`birds-eye`, `worms-eye`, `over-the-shoulder`), the first sentence of the description and the location's camera when it is not `main` or `reverse`, in this order (straight down wins over high):
+
+| Words | Cue |
+|---|---|
+| "top-down", "top down", "straight down", "directly above", "directly overhead", "plan view" | The camera is straight above, looking down: a top-down view where the floor or ground is the whole background and people are the tops of heads and shoulders, with their shadows on the floor. |
+| "high angle", "high camera", "bird's-eye", "overhead", "from above", "camera high" | The camera is high above the figures and tilted down: the horizon high in the frame or above it, the tops of heads and shoulders toward the camera, bodies foreshortened toward their feet, the floor or ground filling the background around them, vertical lines converging downward. |
+| "low angle", "low camera", "worm's-eye", "from below", "camera low" | The camera is low, close to the ground and tilted up: the horizon low in the frame, the figures towering over the viewer, legs, the undersides of chins and arms foreshortened, ceiling or sky behind their heads, vertical lines converging upward. |
+| "eye level" | The camera is at eye level: the horizon at the figures' eye height. |
+| "dutch", "tilted", "canted" | The camera is tilted: the horizon and every vertical line on a clear diagonal. |
+| "over the shoulder", "over Jin's shoulder" | The camera looks over a shoulder: the back of the near person's head and shoulder large and cropped at one edge of the frame, the other person beyond it. |
+| "from behind" | The camera is behind the figure: we see their back and what they face. |
+| "profile", "side on" | The camera is side on: the figures in profile. |
+
+- **The push sentence** follows the cues only when one of them is straight down, high, low or tilted: the heights image models flatten back to eye level. With no cue at all, the Camera line is left out.
+- **The model has never seen the cast,** so each person is drawn from their appearance's age, gender, build and height; the looks come with the picture. An empty appearance field is skipped, and with all four empty the brackets go; an empty `action`, `expression` or `position` leaves out its part.
+- **Empty parts are left out:** no location, no Place line; no cast, no People block; no items, no Objects block; no holder, no ", held by"; no `note` (only `draw_storyboard` takes one), no Also line.
+- **A location seen `reverse`** adds to the Place line: "Seen the other way: what the layout puts on the left is on the right, and the other way round."
 
 ## Panel Edit Prompt
 

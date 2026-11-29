@@ -54,6 +54,24 @@ describe('ImageService', () => {
     expect(seen.req!.references[0].mime).toBe('image/png')
   })
 
+  it('sends a layout sketch as a faint guide and every other reference as it is', async () => {
+    const { tp, svc, imageOps, seen } = await setup({ generate: ok })
+    cleanup = tp.cleanup
+    await svc.generate(tp.ctx, { prompt: 'p', references: [{ relPath: 'uploads/a.png', label: 'Mina' }, { relPath: 'uploads/a.png', label: 'layout sketch', guide: true }], aspect: '2:3' })
+    expect(imageOps.guided).toEqual([png.length])
+    expect(seen.req!.references.map((r) => r.label)).toEqual(['Mina', 'layout sketch'])
+  })
+
+  it('sends a sketch the guide cannot be made from as it is', async () => {
+    const native = fakeNativeImage()
+    const { tp, svc, seen } = await setup({ generate: ok }, undefined, createNativeImageOps(native))
+    cleanup = tp.cleanup
+    await fs.promises.writeFile(tp.ctx.paths.resolveAsset('uploads/s.webp'), WEBP_BYTES)
+    await svc.generate(tp.ctx, { prompt: 'p', references: [{ relPath: 'uploads/s.webp', label: 'layout sketch', guide: true }], aspect: '2:3' })
+    expect(native.bitmaps).toEqual([])
+    expect(seen.req!.references[0]).toMatchObject({ mime: 'image/webp', data: WEBP_BYTES })
+  })
+
   it('edit: imageEdit role with source first', async () => {
     const { tp, svc, seen, roles } = await setup({ edit: ok })
     cleanup = tp.cleanup

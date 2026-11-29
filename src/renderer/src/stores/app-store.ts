@@ -42,6 +42,8 @@ export interface AppActions {
   refreshProblems(): Promise<void>
   /** Copies a library style into the open project and shows it at once. Rejects when main refuses. */
   applyStyle(styleId: string): Promise<void>
+  /** Turns the open project's Storyboard switch on or off. Rejects when main refuses. */
+  setStoryboard(on: boolean): Promise<void>
   loadSessions(): Promise<void>
   newSession(): Promise<void>
   selectSession(id: string | null): void
@@ -129,6 +131,13 @@ export const useAppStore = create<AppData & AppActions>()((set, get) => ({
     const projectId = get().projectId
     if (projectId === null) return
     const meta = await api.invoke('styles:apply', { projectId, styleId })
+    set((s) => ({ projects: s.projects.map((p) => (p.id === meta.id ? meta : p)) }))
+  },
+
+  async setStoryboard(on) {
+    const projectId = get().projectId
+    if (projectId === null) return
+    const meta = await api.invoke('projects:update', { projectId, patch: { storyboard: on } })
     set((s) => ({ projects: s.projects.map((p) => (p.id === meta.id ? meta : p)) }))
   },
 

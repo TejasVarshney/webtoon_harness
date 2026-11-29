@@ -12,6 +12,8 @@ const IMAGE_TIMEOUT_MS = 180_000
 export interface ImageReferenceInput {
   relPath: string
   label: string
+  /** A layout sketch: sent as a faint line guide (`ImageOps.layoutGuide`) so the picture takes its placement, not its pencil. */
+  guide?: boolean
 }
 
 export interface ImageGenRequest {
@@ -85,7 +87,8 @@ export class ImageService {
 
   /** Callers turn a rejection into a failed variation or version (their never-throw contracts). */
   private async load(ctx: ProjectContext, ref: ImageReferenceInput): Promise<ImageRef> {
-    const raw = await fs.promises.readFile(ctx.paths.resolveAsset(ref.relPath))
+    const file = await fs.promises.readFile(ctx.paths.resolveAsset(ref.relPath))
+    const raw = ref.guide ? this.guideOf(file) : file
     let out: { mime: string; data: Buffer }
     try {
       out = await this.opts.imageOps.downscale(raw, MAX_REFERENCE_IMAGE_EDGE)
@@ -94,5 +97,15 @@ export class ImageService {
       throw error
     }
     return { mime: out.mime as ImageRef['mime'], data: out.data, label: ref.label }
+  }
+
+  /** A sketch the decoder cannot read (WebP) goes as it is: the guide only helps, so it never fails a draw. */
+  private guideOf(data: Buffer): Buffer {
+    try {
+      return this.opts.imageOps.layoutGuide(data)
+    } catch (error) {
+      if (error instanceof UnreadableImageError) return data
+      throw error
+    }
   }
 }

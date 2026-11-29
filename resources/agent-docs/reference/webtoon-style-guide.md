@@ -86,6 +86,8 @@ Rules:
 
 "Low angle, three-quarter view from behind Jin's shoulder: Mina above him on the stairs, arms crossed." is a camera; "Mina and Jin on the stairs." is not.
 
+Name the camera in the description's first sentence, with the words a storyboard reads: low angle, high angle, bird's-eye, top-down, worm's-eye, eye level, over a shoulder, from behind, profile, dutch. Image models often flatten a height they only read back to eye level; a storyboard thumbnail draws it as geometry first, and the picture keeps what the sketch shows (`workflows/panel-generation`, Storyboards).
+
 ## Acting
 
 Faces and bodies carry the story; the words only add to them. A label ("sad", "angry", "surprised") gets the image model's stock face, the same in every panel. Write what the face and the body do:

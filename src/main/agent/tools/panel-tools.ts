@@ -8,6 +8,7 @@ import { EntityNotFoundError, PathEscapeError } from '../../domain/errors'
 import { customChoicesView } from '../../domain/panel-draw-choices'
 import { PanelValidationError } from '../../domain/panel-service'
 import { ToolError, defineTool, type ToolContext, type ToolDefinition, type ToolOutput } from './registry'
+import { drawPicture, drawStoryboard, withStoryboard } from './storyboard-tools'
 import { FIRST_ART_NOTE } from './style-tools'
 
 const DEFAULT_LAST = 5
@@ -155,6 +156,7 @@ const createPanel = defineTool({
     "Describe the action and composition, not the characters' looks: each cast member's appearanceLock is added to the image prompt for you. " +
     'Dialogue is stored as data and drawn over the image, so the picture contains no text. ' +
     'If the image fails the panel still exists: read status and error, then call regenerate_panel. check is the consistency check result, or null when none ran. ' +
+    "With Storyboard on (storyboard: on in project_state) it first draws a pencil storyboard thumbnail as the panel's layout sketch and the picture from it: storyboard in the result says how the thumbnail went, and its image comes before the picture. " +
     FIRST_ART_NOTE,
   input: PanelDraftSchema.omit(PanelDrawChoiceKeys).extend({
     episodeId,
@@ -182,8 +184,8 @@ const createPanel = defineTool({
       throw asToolError(error)
     }
     // Generation never throws for a provider failure; a failed image is reported in the result.
-    const version = await panels.generate(ctx.project, created.panel.id, { signal: ctx.signal })
-    return versionOutcome(created.panel.id, version, created.warnings)
+    const { version, storyboard } = await drawPicture(ctx, created.panel.id)
+    return withStoryboard(versionOutcome(created.panel.id, version, created.warnings), storyboard)
   }
 })
 
@@ -212,8 +214,8 @@ const updatePanel = defineTool({
       throw asToolError(error)
     }
     if (regenerate !== true) return { content: updated }
-    const version = await panels.generate(ctx.project, panelId, { signal: ctx.signal })
-    return versionOutcome(panelId, version, updated.warnings)
+    const { version, storyboard } = await drawPicture(ctx, panelId)
+    return withStoryboard(versionOutcome(panelId, version, updated.warnings), storyboard)
   }
 })
 
@@ -221,11 +223,13 @@ const regeneratePanel = defineTool({
   name: 'regenerate_panel',
   description:
     "Generate a panel's image again from its current fields and wait for it; the old image stays in the history. " +
-    'Use it to retry a failed image or after update_panel. If the new image fails, the previous image stays current.',
+    'Use it to retry a failed image or after update_panel. If the new image fails, the previous image stays current. ' +
+    "It draws from the panel's layout sketch when it has one (a storyboard from draw_storyboard, or the user's own).",
   input: z.object({ panelId }),
   handler: async ({ panelId }, ctx) => {
     await loadPanel(ctx, panelId)
-    return versionOutcome(panelId, await ctx.services.panels.generate(ctx.project, panelId, { signal: ctx.signal }))
+    const { version, storyboard } = await drawPicture(ctx, panelId)
+    return withStoryboard(versionOutcome(panelId, version), storyboard)
   }
 })
 
@@ -242,4 +246,4 @@ const editPanelImage = defineTool({
   }
 })
 
-export const panelTools: ToolDefinition[] = [listEpisodes, createEpisode, listPanels, getPanel, viewPanelImage, createPanel, updatePanel, regeneratePanel, editPanelImage]
+export const panelTools: ToolDefinition[] = [listEpisodes, createEpisode, listPanels, getPanel, viewPanelImage, createPanel, updatePanel, regeneratePanel, drawStoryboard, editPanelImage]
