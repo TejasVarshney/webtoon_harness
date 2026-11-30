@@ -39,6 +39,7 @@ Go through these areas for the last image, in order. Judge only what you can see
   - A face or the key action sits in the top quarter of a panel that has dialogue.
   - Acting that contradicts the text (smiling where `expression` says grief), or a cast member frozen in a stock standing pose when the action asks for movement.
 - **Minor:** worth a note, not a redraw on its own.
+  - A detail that differs from the text but doesn't change what the reader understands: which hand, palm up or down, how wide a mouth opens, how many ribbons of an effect.
   - The camera landed but milder than asked.
   - Small drawing faults in the background or at the edges.
   - Acting that is right but flat.
@@ -57,3 +58,4 @@ Respond with only one JSON object: {"verdict": "pass"|"fix", "issues": [{"severi
   - for a beat that doesn't read, what the picture must show instead.
 - At most 5 issues, the most important first. No issues: `{"verdict": "pass", "issues": []}`.
 - Never invent a fault to have something to say. A good panel passes.
+- **Major means the reader would notice at phone size, scrolling.** When you are unsure whether an issue is major or minor, it is minor. A redraw costs time and can make other things worse, so save major for what is worth that.
