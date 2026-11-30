@@ -24,7 +24,7 @@ import { PanelUsageScanner } from './panel-usage'
 import { composeWithPacks, readSketchFile, storeCroppedImage, storeSketch, storeUploadedImage } from './panel-images'
 import { recordAttempt, recordCheck, type Attempt, type EmitPanelChanged } from './panel-recording'
 import type { PanelReviewer } from './panel-reviewer'
-import { reviewAndRedrawOnce, reviewPanelVersion } from './panel-reviewing'
+import { autoReview, reviewPanelVersion } from './panel-reviewing'
 import { grandfatherUnchangedCast, grandfatherUnchangedItems, validatePanelDraft, validatePanelLocation } from './panel-validation'
 import { composePanelPrompt, editPanelPrompt, type PanelPromptReference } from './prompts'
 import { failureMessage, INTERRUPTED, now, type UploadExt } from './records'
@@ -216,16 +216,16 @@ export class PanelService extends PanelUsageScanner {
 
   /**
    * Draws the panel, checks it when a vision model is assigned and redraws up to `consistencyRetries` times while the
-   * check fails, then, with the project's `autoReview`, reviews it and redraws once on a major issue
-   * (`reviewAndRedrawOnce`). Resolves to the version that became current. A first draw that fails is returned as it is;
+   * check fails, then, with the project's `autoReview`, reviews it and acts on its major issues: one redraw for what
+   * needs a new picture, bubbles moved off a covered face (`reviewAndRedrawOnce`). Resolves to the version that became current. A first draw that fails is returned as it is;
    * a user's revert or upload during a check stands. Model calls run outside the panel lock and their outcomes are
    * recorded under it with a re-read; an abort keeps what is recorded. Only an unknown panel throws.
    */
   async generate(ctx: ProjectContext, id: string, opts: { signal?: AbortSignal; extraInstruction?: string } = {}): Promise<PanelVersion> {
     const landed = await this.drawAndCheck(ctx, id, opts)
-    if (!this.opts.reviewer || landed.status !== 'ready' || opts.signal?.aborted || !(await this.opts.projects.getMeta(ctx)).autoReview) return landed
-    return reviewAndRedrawOnce(landed, {
-      review: (v) => this.reviewVersion(ctx, id, v, opts.signal),
+    const { reviewer, characters, episodes } = this.opts
+    if (!reviewer || landed.status !== 'ready' || opts.signal?.aborted || !(await this.opts.projects.getMeta(ctx)).autoReview) return landed
+    return autoReview({ reviewer, characters, episodes, emit: this.emit }, ctx, id, landed, {
       redraw: (fix) => this.drawAndCheck(ctx, id, { signal: opts.signal, extraInstruction: [opts.extraInstruction, fix].filter(Boolean).join(' ') }),
       signal: opts.signal
     })

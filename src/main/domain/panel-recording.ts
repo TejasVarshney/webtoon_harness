@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import { newId } from '@shared/ids'
-import type { CheckResult, Panel, PanelVersion, ReviewResult, VisualFields } from '@shared/types'
+import type { BubblePlacement, CheckResult, DialogueLine, Panel, PanelVersion, ReviewResult, VisualFields } from '@shared/types'
 import { writeFileAtomic, writeJsonAtomic } from '../storage/atomic'
 import { isNotFound } from '../storage/fs-errors'
 import type { ProjectContext } from '../storage/project-store'
@@ -122,6 +122,28 @@ export async function recordReview(emit: EmitPanelChanged, ctx: ProjectContext, 
   }
   if (stored) emit(ctx, panelId)
   return stored
+}
+
+/**
+ * Moves the panel's bubbles to `placements` (one per line, in order), under the lock, only while its dialogue is still
+ * `reviewed`: a line edited or a bubble moved while the review ran stands. Resolves to whether it wrote; never throws.
+ */
+export async function recordBubblePlacements(emit: EmitPanelChanged, ctx: ProjectContext, panelId: string, reviewed: DialogueLine[], placements: BubblePlacement[]): Promise<boolean> {
+  const file = ctx.paths.panelFile(panelId)
+  let written: boolean
+  try {
+    written = await ctx.mutex.run(file, async () => {
+      const current = await readPanelFile(file, panelId)
+      if (placements.length !== current.dialogue.length || JSON.stringify(current.dialogue) !== JSON.stringify(reviewed)) return false
+      const next: Panel = { ...current, dialogue: current.dialogue.map((line, i) => ({ ...line, placement: placements[i] })), updatedAt: now() }
+      await writeJsonAtomic(file, next)
+      return true
+    })
+  } catch {
+    return false
+  }
+  if (written) emit(ctx, panelId)
+  return written
 }
 
 /**

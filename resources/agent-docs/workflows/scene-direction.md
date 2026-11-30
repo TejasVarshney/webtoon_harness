@@ -72,17 +72,18 @@ Use these as starting shapes; each step is one panel.
 
 Draw the panels in order, one `create_panel` each (`workflows/panel-generation`), and `update_beat` each to `drawn`. Put the camera in the panel's `camera` field, written as a recipe; the description starts with the action, not the camera.
 
-After each panel, **get it reviewed**. A reviewer judges what you can't judge fairly in your own work: whether the camera landed, the acting, the composition, drawing faults and whether the panel shows its beat (`reference/panel-review-checklist` is its instruction sheet). Use the first of these that you have:
+After each panel, **get it reviewed**. A reviewer judges what you can't judge fairly in your own work: whether the camera landed, the acting, the composition, bubbles over faces, drawing faults and whether the panel shows its beat (`reference/panel-review-checklist` is its instruction sheet). Use the first of these that you have:
 
-1. **The result already has a `review`:** the project reviews every panel automatically, and the app has already redrawn once when the review found a major issue. Read the review in the result; don't ask for another.
+1. **The result already has a `review`:** the project reviews every panel automatically and has already acted on it. A major camera, beat, drawing, composition or effects issue got one redraw, and a major `bubbles` issue got its bubbles moved off the face. Each issue the app dealt with carries `applied` (`"redraw"` or `"bubbles"`): leave those alone. Read the rest; don't ask for another review.
 2. **You have a `panel-reviewer` agent:** ask it to review the panel, giving the panel id.
 3. **Otherwise** call `review_panel` with the panel id. If it answers that no model is assigned to the review role, review the panel yourself: `view_panel_image`, then go through `reference/panel-review-checklist` honestly, as if someone else had drawn it.
 
-Act on each **major** issue with its `fix`, at most one round of fixes per panel:
+Act on each **major** issue without `applied` with its `fix`, at most one round of fixes per panel:
 
 - **Camera:** `update_panel` with the fix as the new `camera` and `"regenerate": true`.
-- **Acting:** `update_panel` with the cast entry's new `action` or `expression` and `"regenerate": true`.
-- **A drawing fault or a small composition problem** (a hand, a face under the bubbles): `edit_panel_image` with the fix as the instruction.
+- **Acting:** `update_panel` with the cast entry's new `action` or `expression` and `"regenerate": true`. The automatic review never redraws for acting: it's your call whether the panel needs it.
+- **Bubbles over a face or the action:** never redraw for this. `update_panel` with the dialogue's `placement` moved off the issue's `region` (both are fractions of the panel), giving every line a placement, in reading order from the top.
+- **A drawing fault or a small composition problem** (a hand, a prop): `edit_panel_image` with the fix as the instruction.
 - **The beat doesn't read:** rewrite the description (and the camera if needed) and redraw.
 
 After the fix, go on: don't review the same panel again unless the redraw is clearly worse. **Minor** issues are notes for the summary, not redraws. When the review contradicts what you can see, trust your eye and say so in the summary.

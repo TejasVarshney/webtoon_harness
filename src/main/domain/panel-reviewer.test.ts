@@ -29,6 +29,19 @@ describe('parseReviewResponse', () => {
     expect(parseReviewResponse(JSON.stringify({ verdict: 'fix', issues: many })).issues.map((i) => i.problem)).toEqual(['p0', 'p1', 'p2', 'p3', 'p4'])
   })
 
+  it("keeps a bubbles issue's region, clamped to the panel, and drops a region that doesn't fit without dropping its issue", () => {
+    const bubbles = { severity: 'major', area: 'bubbles', problem: 'Line 1 covers her face.', fix: 'Move it to the sky at the upper right.' }
+    const read = (region: unknown) => parseReviewResponse(JSON.stringify({ verdict: 'fix', issues: [{ ...bubbles, region }] })).issues
+    expect(read({ left: 0.3, top: -0.1, right: 0.6, bottom: 0.3 })).toEqual([{ ...bubbles, region: { left: 0.3, top: 0, right: 0.6, bottom: 0.3 } }])
+    expect(read({ left: 0.6, top: 0.1, right: 0.3, bottom: 0.3 })).toEqual([bubbles])
+    expect(read({ x: 0.3, y: 0.1 })).toEqual([bubbles])
+    expect(read('top left')).toEqual([bubbles])
+  })
+
+  it('ignores an applied mark from the model: only the app says what it did', () => {
+    expect(parseReviewResponse(JSON.stringify({ verdict: 'fix', issues: [{ ...ISSUE, applied: 'redraw' }] })).issues).toEqual([ISSUE])
+  })
+
   it.each([['prose', 'Looks great!'], ['no issues list', '{"verdict": "pass"}'], ['issues not a list', '{"verdict": "fix", "issues": "hands"}']])('reads %s as a skipped pass', (_name, text) => {
     expect(parseReviewResponse(text)).toEqual({ verdict: 'pass', issues: [], skipped: true, note: 'The review answer could not be read' })
   })
@@ -52,16 +65,27 @@ describe('buildReviewMessage', () => {
     expect(text).toContain('Shot: worms-eye\n')
     expect(text).toContain('Camera: On the path at her boots, pointing up\n')
     expect(text).toContain('- Hana: action: walking; expression: bored; position: center')
-    expect(text).toContain('- speech (Hana): Move.')
+    expect(text).toContain('1. speech (Hana): Move. [automatic: in the stack the app letters from the top of the panel]')
     expect(text).toContain('Panel before: wide, 2:3. Description: Two beasts block the path.')
     expect(text).toContain('Panel after: none')
+  })
+
+  it('numbers the lines and says where each bubble sits: the box a placed one covers, or where the app letters it', () => {
+    const dialogue = [
+      { ...panel.dialogue[0], placement: { x: 0.8, y: 0.2 } },
+      { id: 'dlg_0000000002', speakerId: null, kind: 'sfx' as const, text: 'CRACK', placement: null, style: null, tail: null }
+    ]
+    const text = buildReviewMessage({ panel: { ...panel, dialogue }, roster: [hana], previous: null, next: null })
+    expect(text).toContain('Dialogue, in reading order. The app letters it over the image (the picture has no text). Where each bubble sits is in fractions of the panel: x across from the left edge, y down from the top:\n')
+    expect(text).toMatch(/\n1\. speech \(Hana\): Move\. \[placed: covers about x 0\.\d\d-0\.\d\d, y 0\.1\d-0\.2\d\]\n/)
+    expect(text).toContain('\n2. sfx: CRACK [automatic: over the middle of the panel]\n')
   })
 
   it('without a panel before, the reviewed panel is image 1 and an empty camera says so', () => {
     const text = buildReviewMessage({ panel: { ...panel, camera: '', dialogue: [] }, roster: [hana], previous: null, next: null })
     expect(text).toContain('1. The panel under review')
     expect(text).toContain('Camera: (not given: judge the shot and the description)')
-    expect(text).toContain('Dialogue (drawn by the app over the image, stacked from the top): none')
+    expect(text).toContain('Dialogue: none')
     expect(text).toContain('Panel before: none (this is the first panel)')
   })
 })

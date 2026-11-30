@@ -1,11 +1,12 @@
 import { newId } from '@shared/ids'
-import { ReviewIssueSchema } from '@shared/schemas'
-import type { Character, ChatMessage, Panel, ReviewIssue, ReviewResult } from '@shared/types'
+import { ReviewIssueSchema, ReviewRegionSchema } from '@shared/schemas'
+import type { Character, ChatMessage, DialogueLine, Panel, ReviewIssue, ReviewRegion, ReviewResult } from '@shared/types'
 import type { WorkflowDocs } from '../agent/workflow-docs'
 import { createTextProvider as defaultCreateTextProvider } from '../models/providers/factory'
 import type { TextProvider } from '../models/providers/types'
 import type { ModelRegistry, ResolvedModel } from '../models/registry'
 import type { ProjectContext } from '../storage/project-store'
+import { isSfx, placedBubbleBox } from './bubble-clearing'
 import { abortable, CHECK_TIMEOUT_MS, firstJsonObject } from './consistency-checker'
 import { loadImageForTextModel, type ImageOps } from './image-ops'
 
@@ -45,13 +46,27 @@ export interface PanelReviewerOptions {
 
 const skipped = (note: string): ReviewResult => ({ verdict: 'pass', issues: [], skipped: true, note })
 
-/** The model's verdict, or a skipped pass for anything that is not the checklist's JSON. Issues that don't fit the schema are dropped. */
+/** A region the model gave, inside the panel and the right way round; null for anything else. */
+function regionOf(raw: unknown): ReviewRegion | null {
+  const parsed = ReviewRegionSchema.safeParse(raw)
+  if (!parsed.success) return null
+  const clamp = (v: number): number => Math.min(1, Math.max(0, v))
+  const r = { left: clamp(parsed.data.left), top: clamp(parsed.data.top), right: clamp(parsed.data.right), bottom: clamp(parsed.data.bottom) }
+  return r.left < r.right && r.top < r.bottom ? r : null
+}
+
+/**
+ * The model's verdict, or a skipped pass for anything that is not the checklist's JSON. Issues that don't fit the schema
+ * are dropped; a region that doesn't fit is dropped from its issue, and `applied` is the app's to set, never the model's.
+ */
 export function parseReviewResponse(text: string): ReviewResult {
   const object = firstJsonObject(text)
   if (!object || !Array.isArray(object.issues)) return skipped('The review answer could not be read')
   const issues: ReviewIssue[] = object.issues.flatMap((raw) => {
-    const parsed = ReviewIssueSchema.safeParse(raw)
-    return parsed.success ? [parsed.data] : []
+    const parsed = ReviewIssueSchema.omit({ region: true, applied: true }).safeParse(raw)
+    if (!parsed.success) return []
+    const region = regionOf((raw as { region?: unknown }).region)
+    return [region === null ? parsed.data : { ...parsed.data, region }]
   }).slice(0, MAX_ISSUES)
   // The verdict follows the issues, whatever the model wrote: the director acts on majors.
   return { verdict: issues.some((i) => i.severity === 'major') ? 'fix' : 'pass', issues, skipped: false, note: '' }
@@ -63,16 +78,26 @@ function brief(panel: Panel): string {
   return `${panel.shot}, ${panel.aspect}.${camera} Description: ${panel.description}`
 }
 
+const fraction = (v: number): string => Math.min(1, Math.max(0, v)).toFixed(2)
+
+/** Where a line's bubble sits, for the reviewer: the box a placed bubble covers, or where the automatic layout puts it. */
+function whereBubbleSits(line: DialogueLine, aspect: Panel['aspect']): string {
+  if (line.placement === null) return isSfx(line) ? 'automatic: over the middle of the panel' : 'automatic: in the stack the app letters from the top of the panel'
+  const box = placedBubbleBox(line, line.placement, aspect)
+  return `placed: covers about x ${fraction(box.left)}-${fraction(box.right)}, y ${fraction(box.top)}-${fraction(box.bottom)}`
+}
+
 /**
  * The reviewer's user message: the images in order, what the panel was meant to be (shot, aspect, camera, description,
- * setting, each cast member's action, expression and position, the dialogue in reading order) and the panels around it.
+ * setting, each cast member's action, expression and position, the dialogue in reading order, numbered, with where each
+ * bubble sits) and the panels around it.
  */
 export function buildReviewMessage(input: Pick<PanelReviewInput, 'panel' | 'roster' | 'previous' | 'next'>): string {
   const { panel, roster, previous, next } = input
   const name = (id: string | null): string => (id === null ? '' : (roster.find((c) => c.id === id)?.name ?? id))
   const images = [...(previous?.imageRelPath ? ['1. The panel before this one (for context only)'] : []), `${previous?.imageRelPath ? 2 : 1}. The panel under review`]
   const cast = panel.characters.map((c) => `- ${name(c.characterId)}: action: ${c.action || '(none)'}; expression: ${c.expression || '(none)'}; position: ${c.position || 'center'}`)
-  const lines = panel.dialogue.map((d) => `- ${d.kind}${d.speakerId ? ` (${name(d.speakerId)})` : ''}: ${d.text}`)
+  const lines = panel.dialogue.map((d, i) => `${i + 1}. ${d.kind}${d.speakerId ? ` (${name(d.speakerId)})` : ''}: ${d.text} [${whereBubbleSits(d, panel.aspect)}]`)
   return [
     'Images, in the order attached:',
     ...images,
@@ -85,7 +110,9 @@ export function buildReviewMessage(input: Pick<PanelReviewInput, 'panel' | 'rost
     `Setting: ${panel.setting}`,
     'Cast:',
     ...(cast.length > 0 ? cast : ['(none)']),
-    `Dialogue (drawn by the app over the image, stacked from the top): ${lines.length > 0 ? '' : 'none'}`,
+    lines.length > 0
+      ? 'Dialogue, in reading order. The app letters it over the image (the picture has no text). Where each bubble sits is in fractions of the panel: x across from the left edge, y down from the top:'
+      : 'Dialogue: none',
     ...lines,
     '',
     `Panel before: ${previous ? brief(previous.panel) : 'none (this is the first panel)'}`,

@@ -20,12 +20,22 @@ export const CheckResultSchema = z.object({
   skipped: z.boolean().default(false)
 })
 
-/** One problem the panel reviewer found: how bad, where, what, and an instruction that fixes it. */
+/** A box on a panel as fractions of it: left and right across its width, top and bottom down its height. */
+export const ReviewRegionSchema = z.object({ left: z.number().finite(), top: z.number().finite(), right: z.number().finite(), bottom: z.number().finite() })
+
+/**
+ * One problem the panel reviewer found: how bad, where, what, and an instruction that fixes it. A `bubbles` issue (a
+ * bubble covers a face, the key action or an important object) may carry `region`, the box the bubbles must leave
+ * clear. `applied` is what the project's automatic review already did about it: redrew the panel with its fix, or moved
+ * the bubbles off its region.
+ */
 export const ReviewIssueSchema = z.object({
   severity: z.enum(['major', 'minor']),
-  area: z.enum(['camera', 'acting', 'composition', 'drawing', 'beat', 'effects']),
+  area: z.enum(['camera', 'acting', 'composition', 'bubbles', 'drawing', 'beat', 'effects']),
   problem: z.string(),
-  fix: z.string()
+  fix: z.string(),
+  region: ReviewRegionSchema.optional(),
+  applied: z.enum(['redraw', 'bubbles']).optional()
 })
 
 /**

@@ -19,7 +19,7 @@ import { BackgroundImagePath, checkBackgroundOwner, StripBackgroundSchema } from
 import { PanelCutSchema } from './panel-frame-schemas'
 export { CropAreaSchema, PanelCutSchema } from './panel-frame-schemas'
 
-export { CheckResultSchema, ReviewIssueSchema, ReviewResultSchema } from './schema-primitives'
+export { CheckResultSchema, ReviewIssueSchema, ReviewRegionSchema, ReviewResultSchema } from './schema-primitives'
 export * from './location-schemas'
 
 /** Re-declare an object shape without its `.default()` wrappers, so `.partial()` can't fill them. */

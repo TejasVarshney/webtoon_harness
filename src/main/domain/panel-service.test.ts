@@ -16,6 +16,7 @@ import { tempProject, type TempProject } from '../test/temp-project'
 import { testServices } from '../test/test-services'
 import { CharacterInUseError, CharacterService } from './character-service'
 import { ConsistencyChecker } from './consistency-checker'
+import { placedBubbleBox } from './bubble-clearing'
 import type { PanelReviewer } from './panel-reviewer'
 import { EntityNotFoundError } from './errors'
 import { EpisodeService } from './episode-service'
@@ -2675,20 +2676,30 @@ describe('PanelService panel review', () => {
   const fixReview = { verdict: 'fix' as const, issues: [MAJOR], skipped: false, note: '' }
   const passReview = { verdict: 'pass' as const, issues: [], skipped: false, note: '' }
 
-  /** A reviewer that answers from `replies` in order (pass when they run out) and records what it was asked. */
+  /**
+   * A reviewer that answers from `replies` in order (pass when they run out) and records what it was asked. `during`,
+   * when set, runs inside each review: what the user does while the model looks.
+   */
   function stubReviewer(replies: ReviewResult[]) {
     const asked: Parameters<PanelReviewer['review']>[1][] = []
-    const reviewer = { review: vi.fn(async (_ctx: ProjectContext, input: Parameters<PanelReviewer['review']>[1]) => (asked.push(input), replies.shift() ?? passReview)) }
-    return { reviewer, asked }
+    const hooks: { during: (() => Promise<unknown>) | null } = { during: null }
+    const reviewer = {
+      review: vi.fn(async (_ctx: ProjectContext, input: Parameters<PanelReviewer['review']>[1]) => {
+        asked.push(input)
+        await hooks.during?.()
+        return replies.shift() ?? passReview
+      })
+    }
+    return { reviewer, asked, hooks }
   }
 
-  async function withReviewer(replies: ReviewResult[]) {
+  async function withReviewer(replies: ReviewResult[], over: (m: Cast) => Partial<PanelDraft> = () => ({})) {
     const stub = stubReviewer(replies)
     const t = await setup({ reviewer: stub.reviewer })
     const m = await mina(t.ctx)
     const first = (await t.svc.create(t.ctx, draft(t.epi.id, { characters: [castOf(m)] }), USER)).panel
     await t.svc.generate(t.ctx, first.id)
-    const p = (await t.svc.create(t.ctx, draft(t.epi.id, { characters: [castOf(m)] }), USER)).panel
+    const p = (await t.svc.create(t.ctx, draft(t.epi.id, { characters: [castOf(m)], ...over(m) }), USER)).panel
     return { ...t, ...stub, first, p }
   }
 
@@ -2731,11 +2742,92 @@ describe('PanelService panel review', () => {
     expect(panel.versions).toHaveLength(2)
     expect(panel.versions[1].prompt).toBe(`${panel.versions[0].prompt}
 [FIX] Fix these problems with the last attempt: ${MAJOR.problem} Fix: ${MAJOR.fix}`)
-    expect(panel.versions.map((x) => x.review)).toEqual([fixReview, fixReview])
+    // The first review says its fix went into the redraw; the redraw's own review is as the reviewer gave it.
+    expect(panel.versions.map((x) => x.review)).toEqual([{ ...fixReview, issues: [{ ...MAJOR, applied: 'redraw' }] }, fixReview])
     // One redraw at most, even when the redraw still has a major issue.
     expect(reviewer.review).toHaveBeenCalledTimes(2)
     expect(v.id).toBe(panel.versions[1].id)
     expect(panel.currentVersionId).toBe(panel.versions[1].id)
+  })
+
+  describe('routing by area', () => {
+    /** Mina's face, high in the panel: a worm's-eye. */
+    const FACE = { left: 0.3, top: 0.05, right: 0.7, bottom: 0.3 }
+    const BUBBLES = { severity: 'major' as const, area: 'bubbles' as const, problem: 'Line 1 sits over her face.', fix: 'Move it to the dark canopy beside her head.', region: FACE }
+    const ACTING = { severity: 'major' as const, area: 'acting' as const, problem: 'A stock neutral stare where the text says bored.', fix: 'expression: half-lidded, bored, looking past the reader' }
+    const fix = (...issues: ReviewResult['issues']): ReviewResult => ({ verdict: 'fix', issues, skipped: false, note: '' })
+    const lines = (m: Cast): Partial<PanelDraft> => ({
+      dialogue: [
+        { speakerId: m.id, kind: 'speech', text: 'Move.' },
+        { speakerId: null, kind: 'narration', text: 'She did not slow down.' }
+      ]
+    })
+    const clearOf = (panel: Panel, region: typeof FACE): boolean =>
+      panel.dialogue.every((d) => {
+        const b = placedBubbleBox(d, d.placement!, panel.aspect)
+        return b.right <= region.left || b.left >= region.right || b.bottom <= region.top || b.top >= region.bottom
+      })
+
+    it('moves bubbles that cover a face instead of redrawing: every line is placed clear of it, in reading order', async () => {
+      const { svc, ctx, p, store, reviewer } = await withReviewer([fix(BUBBLES)], lines)
+      await store.updateMeta(ctx, { autoReview: true })
+      const v = await svc.generate(ctx, p.id)
+      const panel = await svc.get(ctx, p.id)
+      expect(panel.versions).toHaveLength(1)
+      expect(reviewer.review).toHaveBeenCalledTimes(1)
+      expect(panel.dialogue.every((d) => d.placement !== null)).toBe(true)
+      expect(panel.dialogue[0].placement!.y).toBeLessThan(panel.dialogue[1].placement!.y)
+      expect(clearOf(panel, FACE)).toBe(true)
+      expect(v.review).toEqual(fix({ ...BUBBLES, applied: 'bubbles' }))
+      expect(panel.versions[0].review).toEqual(v.review)
+    })
+
+    it("redraws once with only the redraw fixes, then moves the bubbles by the redraw's own review", async () => {
+      const moved = { ...BUBBLES, region: { left: 0.55, top: 0, right: 0.95, bottom: 0.2 } }
+      const { svc, ctx, p, store } = await withReviewer([fix(MAJOR, BUBBLES), fix(moved)], lines)
+      await store.updateMeta(ctx, { autoReview: true })
+      const v = await svc.generate(ctx, p.id)
+      const panel = await svc.get(ctx, p.id)
+      expect(panel.versions).toHaveLength(2)
+      expect(panel.versions[1].prompt).toBe(`${panel.versions[0].prompt}
+[FIX] Fix these problems with the last attempt: ${MAJOR.problem} Fix: ${MAJOR.fix}`)
+      expect(panel.versions[0].review?.issues).toEqual([{ ...MAJOR, applied: 'redraw' }, BUBBLES])
+      expect(v.review?.issues).toEqual([{ ...moved, applied: 'bubbles' }])
+      expect(clearOf(panel, moved.region)).toBe(true)
+    })
+
+    it('leaves an acting issue for the director: no redraw, no bubble moved, nothing marked done', async () => {
+      const { svc, ctx, p, store } = await withReviewer([fix(ACTING)], lines)
+      await store.updateMeta(ctx, { autoReview: true })
+      const v = await svc.generate(ctx, p.id)
+      const panel = await svc.get(ctx, p.id)
+      expect(panel.versions).toHaveLength(1)
+      expect(panel.dialogue.map((d) => d.placement)).toEqual([null, null])
+      expect(v.review).toEqual(fix(ACTING))
+    })
+
+    it('moves nothing for a bubbles issue without a region, and never redraws for it', async () => {
+      const { region: _, ...blind } = BUBBLES
+      const { svc, ctx, p, store } = await withReviewer([fix(blind)], lines)
+      await store.updateMeta(ctx, { autoReview: true })
+      const v = await svc.generate(ctx, p.id)
+      const panel = await svc.get(ctx, p.id)
+      expect(panel.versions).toHaveLength(1)
+      expect(panel.dialogue.map((d) => d.placement)).toEqual([null, null])
+      expect(v.review).toEqual(fix(blind))
+    })
+
+    it('keeps a line the user edited while the review ran: its bubbles are not moved over the edit', async () => {
+      const { svc, ctx, p, store, hooks } = await withReviewer([fix(BUBBLES)], lines)
+      await store.updateMeta(ctx, { autoReview: true })
+      // As many lines as before, so only the dialogue itself tells the edit apart.
+      const edited = [{ speakerId: null, kind: 'narration' as const, text: 'Later.' }, { speakerId: null, kind: 'narration' as const, text: 'Much later.' }]
+      hooks.during = () => svc.update(ctx, p.id, { dialogue: edited }, USER)
+      const v = await svc.generate(ctx, p.id)
+      const panel = await svc.get(ctx, p.id)
+      expect(panel.dialogue.map((d) => [d.text, d.placement])).toEqual([['Later.', null], ['Much later.', null]])
+      expect(v.review).toEqual(fix(BUBBLES))
+    })
   })
 })
 

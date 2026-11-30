@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { DialogueLine, PanelCharacter } from '@shared/types'
-import { bubbleShape, layoutBubbles, sideOfPosition } from './bubble-layout'
+import { sideOfPosition } from '@shared/bubble-side'
+import { bubbleShape, layoutBubbles } from './bubble-layout'
 
 const line = (kind: DialogueLine['kind'], text: string, speakerId: string | null = null, id = `dlg_${text.length}${kind}`): DialogueLine => ({ id, kind, text, speakerId, placement: null, style: null, tail: null })
 const cast = (characterId: string, position: PanelCharacter['position']): Pick<PanelCharacter, 'characterId' | 'position'> => ({ characterId, position })

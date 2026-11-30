@@ -16,6 +16,7 @@ import type {
   CharacterSchema,
   CheckResultSchema,
   ReviewIssueSchema,
+  ReviewRegionSchema,
   ReviewResultSchema,
   ChatMessageSchema,
   DialogueLineSchema,
@@ -98,6 +99,7 @@ export type VisualFields = z.infer<typeof VisualFieldsSchema>
 export type VisualField = keyof VisualFields
 export type CheckResult = z.infer<typeof CheckResultSchema>
 export type ReviewIssue = z.infer<typeof ReviewIssueSchema>
+export type ReviewRegion = z.infer<typeof ReviewRegionSchema>
 export type ReviewResult = z.infer<typeof ReviewResultSchema>
 export type Beat = z.infer<typeof BeatSchema>
 export type BeatPatch = z.infer<typeof BeatPatchSchema>
