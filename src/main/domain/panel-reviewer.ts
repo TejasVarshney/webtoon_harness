@@ -31,6 +31,8 @@ export interface PanelReviewInput {
   roster: Character[]
   previous: ReviewNeighbor | null
   next: ReviewNeighbor | null
+  /** The panel's share of its row on the strip (1 when it has the row to itself), which sizes its lettering. */
+  rowShare?: number
   signal?: AbortSignal
 }
 
@@ -81,9 +83,9 @@ function brief(panel: Panel): string {
 const fraction = (v: number): string => Math.min(1, Math.max(0, v)).toFixed(2)
 
 /** Where a line's bubble sits, for the reviewer: the box a placed bubble covers, or where the automatic layout puts it. */
-function whereBubbleSits(line: DialogueLine, aspect: Panel['aspect']): string {
+function whereBubbleSits(line: DialogueLine, aspect: Panel['aspect'], share: number): string {
   if (line.placement === null) return isSfx(line) ? 'automatic: over the middle of the panel' : 'automatic: in the stack the app letters from the top of the panel'
-  const box = placedBubbleBox(line, line.placement, aspect)
+  const box = placedBubbleBox(line, line.placement, aspect, share)
   return `placed: covers about x ${fraction(box.left)}-${fraction(box.right)}, y ${fraction(box.top)}-${fraction(box.bottom)}`
 }
 
@@ -92,12 +94,12 @@ function whereBubbleSits(line: DialogueLine, aspect: Panel['aspect']): string {
  * setting, each cast member's action, expression and position, the dialogue in reading order, numbered, with where each
  * bubble sits) and the panels around it.
  */
-export function buildReviewMessage(input: Pick<PanelReviewInput, 'panel' | 'roster' | 'previous' | 'next'>): string {
-  const { panel, roster, previous, next } = input
+export function buildReviewMessage(input: Pick<PanelReviewInput, 'panel' | 'roster' | 'previous' | 'next' | 'rowShare'>): string {
+  const { panel, roster, previous, next, rowShare = 1 } = input
   const name = (id: string | null): string => (id === null ? '' : (roster.find((c) => c.id === id)?.name ?? id))
   const images = [...(previous?.imageRelPath ? ['1. The panel before this one (for context only)'] : []), `${previous?.imageRelPath ? 2 : 1}. The panel under review`]
   const cast = panel.characters.map((c) => `- ${name(c.characterId)}: action: ${c.action || '(none)'}; expression: ${c.expression || '(none)'}; position: ${c.position || 'center'}`)
-  const lines = panel.dialogue.map((d, i) => `${i + 1}. ${d.kind}${d.speakerId ? ` (${name(d.speakerId)})` : ''}: ${d.text} [${whereBubbleSits(d, panel.aspect)}]`)
+  const lines = panel.dialogue.map((d, i) => `${i + 1}. ${d.kind}${d.speakerId ? ` (${name(d.speakerId)})` : ''}: ${d.text} [${whereBubbleSits(d, panel.aspect, rowShare)}]`)
   return [
     'Images, in the order attached:',
     ...images,

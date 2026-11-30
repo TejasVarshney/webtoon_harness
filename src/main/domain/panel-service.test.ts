@@ -2713,6 +2713,19 @@ describe('PanelService panel review', () => {
     expect(asked[0].previous?.imageRelPath).toMatch(/^panels\//)
   })
 
+  it("review() tells the reviewer the panel's share of its row, which sizes its bubbles", async () => {
+    const alone = await withReviewer([])
+    await alone.svc.generate(alone.ctx, alone.p.id)
+    await alone.svc.review(alone.ctx, alone.p.id)
+    expect(alone.asked[0].rowShare).toBe(1)
+    const beside = await withReviewer([], () => ({ beside: true }))
+    await beside.svc.generate(beside.ctx, beside.p.id)
+    await beside.svc.review(beside.ctx, beside.p.id)
+    // Two 2:3 panels share the row: about half of it each, less the gap between them.
+    expect(beside.asked[0].rowShare).toBeGreaterThan(0.45)
+    expect(beside.asked[0].rowShare).toBeLessThan(0.5)
+  })
+
   it('review() refuses a panel without a ready image', async () => {
     const { svc, ctx, p } = await withReviewer([])
     await expect(svc.review(ctx, p.id)).rejects.toThrow(`Panel ${p.id} has no ready image to review`)

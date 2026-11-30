@@ -1,4 +1,5 @@
 import type { BubblePlacement, Panel, PanelVersion, ReviewIssue, ReviewResult } from '@shared/types'
+import { resolveStrip } from '@shared/strip-canvas'
 import type { ProjectContext } from '../storage/project-store'
 import { clearBubbles } from './bubble-clearing'
 import type { CharacterService } from './character-service'
@@ -15,34 +16,44 @@ export interface ReviewDeps {
   emit: EmitPanelChanged
 }
 
-/** The panels right before and after `panel` in its episode, the one before with its ready image. */
-async function neighbors(ctx: ProjectContext, episodes: ReviewDeps['episodes'], panel: Panel): Promise<[ReviewNeighbor | null, ReviewNeighbor | null]> {
+/**
+ * What the reviewer is given around a panel: the panels right before and after it in its episode (the one before with
+ * its ready image), and its share of its row on the strip, which sizes its lettering.
+ */
+interface ReviewContext {
+  previous: ReviewNeighbor | null
+  next: ReviewNeighbor | null
+  share: number
+}
+
+async function reviewContext(ctx: ProjectContext, episodes: ReviewDeps['episodes'], panel: Panel): Promise<ReviewContext> {
   let ids: string[]
   try {
     ids = (await episodes.get(ctx, panel.episodeId)).panelIds
   } catch {
-    return [null, null]
+    return { previous: null, next: null, share: 1 }
   }
   const at = ids.indexOf(panel.id)
-  const read = async (id: string | undefined, withImage: boolean): Promise<ReviewNeighbor | null> => {
-    if (id === undefined) return null
-    const p = await tryReadPanel(ctx, id)
-    if (p === null) return null
+  if (at < 0) return { previous: null, next: null, share: 1 }
+  const panels = await Promise.all(ids.map((id, i) => (i === at ? panel : tryReadPanel(ctx, id))))
+  const neighbor = (p: Panel | null | undefined, withImage: boolean): ReviewNeighbor | null => {
+    if (!p) return null
     const v = p.versions.find((x) => x.id === p.currentVersionId)
     return { panel: p, imageRelPath: withImage && v?.status === 'ready' ? v.imagePath : null }
   }
-  return at < 0 ? [null, null] : [await read(ids[at - 1], true), await read(ids[at + 1], false)]
+  const share = resolveStrip(panels.filter((p): p is Panel => p !== null)).find((p) => p.panel.id === panel.id)?.share ?? 1
+  return { previous: neighbor(panels[at - 1], true), next: neighbor(panels[at + 1], false), share }
 }
 
 /**
  * Reviews one ready version of `panel` with the panel reviewer (the panel before as context) and records the verdict on
  * it. Resolves to the version with its review, or null when it has no image or is no longer on the panel.
  */
-export async function reviewPanelVersion(deps: ReviewDeps, ctx: ProjectContext, panel: Panel, version: PanelVersion, signal?: AbortSignal): Promise<PanelVersion | null> {
+export async function reviewPanelVersion(deps: ReviewDeps, ctx: ProjectContext, panel: Panel, version: PanelVersion, signal?: AbortSignal, around?: ReviewContext): Promise<PanelVersion | null> {
   if (version.imagePath === null) return null
   const roster = await deps.characters.list(ctx, { includeArchived: true })
-  const [previous, next] = await neighbors(ctx, deps.episodes, panel)
-  const review = await deps.reviewer.review(ctx, { panel, imageRelPath: version.imagePath, roster, previous, next, signal })
+  const { previous, next, share } = around ?? (await reviewContext(ctx, deps.episodes, panel))
+  const review = await deps.reviewer.review(ctx, { panel, imageRelPath: version.imagePath, roster, previous, next, rowShare: share, signal })
   const stored = await recordReview(deps.emit, ctx, panel.id, version.id, review)
   return stored === null ? null : { ...version, review }
 }
@@ -68,11 +79,12 @@ function reviewFixInstruction(issues: ReviewIssue[]): string {
   return `Fix these problems with the last attempt: ${issues.map((i) => `${i.problem} Fix: ${i.fix}`).join(' ')}`
 }
 
-/** A version the reviewer judged, with its review and the panel as it was when reviewed. */
+/** A version the reviewer judged, with its review, the panel as it was when reviewed and its share of its row. */
 interface Reviewed {
   version: PanelVersion
   review: ReviewResult
   panel: Panel
+  share: number
 }
 
 /** The steps of the automatic review, so it can run against fakes. */
@@ -89,9 +101,9 @@ interface AutoReviewSteps {
 }
 
 /** Moves the bubbles off what the review's major `bubbles` issues say they cover, and marks those issues done. */
-async function clearCoveredBubbles({ version, review, panel }: Reviewed, steps: AutoReviewSteps): Promise<PanelVersion> {
+async function clearCoveredBubbles({ version, review, panel, share }: Reviewed, steps: AutoReviewSteps): Promise<PanelVersion> {
   const covered = majors(review, (i) => i.area === 'bubbles' && i.region !== undefined)
-  const placements = clearBubbles(panel, covered.flatMap((i) => (i.region ? [i.region] : [])))
+  const placements = clearBubbles(panel, covered.flatMap((i) => (i.region ? [i.region] : [])), share)
   if (placements === null || !(await steps.moveBubbles(panel, placements))) return { ...version, review }
   const done = markApplied(review, covered, 'bubbles')
   await steps.record(version, done)
@@ -131,8 +143,10 @@ export function autoReview(deps: ReviewDeps, ctx: ProjectContext, panelId: strin
   return reviewAndRedrawOnce(landed, {
     review: async (v) => {
       const panel = await tryReadPanel(ctx, panelId)
-      const version = panel === null ? null : await reviewPanelVersion(deps, ctx, panel, v, opts.signal)
-      return panel === null || !version?.review ? null : { version, review: version.review, panel }
+      if (panel === null) return null
+      const around = await reviewContext(ctx, deps.episodes, panel)
+      const version = await reviewPanelVersion(deps, ctx, panel, v, opts.signal, around)
+      return version?.review ? { version, review: version.review, panel, share: around.share } : null
     },
     redraw: opts.redraw,
     record: (v, review) => recordReview(deps.emit, ctx, panelId, v.id, review),

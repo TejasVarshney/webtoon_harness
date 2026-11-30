@@ -25,6 +25,14 @@ describe('placedBubbleBox', () => {
     expect(wide.bottom - wide.top).toBeGreaterThan(short.bottom - short.top)
   })
 
+  it('letters bigger for its width on a panel beside others, as the strip scales lettering by max(share, 0.65)', () => {
+    const alone = placedBubbleBox(line('Move.'), { x: 0.5, y: 0.5 }, '2:3')
+    const half = placedBubbleBox(line('Move.'), { x: 0.5, y: 0.5 }, '2:3', 0.5)
+    const third = placedBubbleBox(line('Move.'), { x: 0.5, y: 0.5 }, '2:3', 1 / 3)
+    expect((half.right - half.left) / (alone.right - alone.left)).toBeCloseTo(1.3)
+    expect((third.right - third.left) / (alone.right - alone.left)).toBeCloseTo(1.95)
+  })
+
   it('takes a set width as it is', () => {
     const box = placedBubbleBox(line('Move.', { style: { width: 0.5 } }), { x: 0.5, y: 0.5 }, '2:3')
     expect(box.right - box.left).toBeCloseTo(0.5)
