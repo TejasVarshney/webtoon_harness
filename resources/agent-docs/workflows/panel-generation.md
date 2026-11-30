@@ -152,7 +152,7 @@ To change the usage or the holder of a drawn panel, send the whole `items` list 
 The description is the [ACTION] line of the prompt. Write 1 to 3 sentences, about 20 to 60 words:
 
 1. **Who does what:** "Mina pulls the cord to stop the bus."
-2. **Composition:** where things are in the frame, by landmarks: "Mina in the foreground on the left; through the window behind her, the full moon." The camera itself (height, angle, what is near and far) goes in the `camera` field, not here: the app puts it first in the prompt, where the image model follows it (`reference/camera-recipes`). Leave `camera` empty only for a plain eye-level shot.
+2. **Composition:** where things are in the frame, by landmarks: "Mina in the foreground on the left; through the window behind her, the full moon." The camera itself (height, angle, what is near and far) goes in the `camera` field, not here, written as a recipe the image model follows (`reference/camera-recipes`). Leave `camera` empty only for a plain eye-level shot.
 3. **Key background:** only what matters: "empty seats, flickering ceiling light".
 4. **Mood and light:** "cold blue night light, quiet and tense".
 

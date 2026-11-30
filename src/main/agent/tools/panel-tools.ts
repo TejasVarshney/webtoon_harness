@@ -74,7 +74,7 @@ export const locationField = PanelDraftSchema.shape.location.describe(
 /** The panel camera input with its describe text, shared by create_panel, update_panel and the panel chat's update_panel_fields. */
 export const cameraField = PanelDraftSchema.shape.camera.describe(
   "Where the camera is and what that makes visible, said as a physical position: its height, angle and distance, and what is near and far, e.g. 'The camera lies on the path at Hana's boots, pointing up: boots huge at the bottom, her face small near the top, seen from under the chin, treetops behind her head.' " +
-    'It leads the image prompt, so the picture is composed from it even when the reference images are framed at eye level. Write one for every panel that is not a plain eye-level shot (reference/camera-recipes). ' +
+    'It leads the image prompt. Name what the position makes visible (the near things huge, the far things small, the underside of a chin, the top of a head): a label such as "low angle" comes out at eye level. Write one for every panel that is not a plain eye-level shot (reference/camera-recipes). ' +
     "This is the panel's own camera; the location's camera only says which way the place is seen. Empty for none."
 )
 

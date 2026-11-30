@@ -70,7 +70,7 @@ Avoid the same shot three panels in a row; vary the distance to keep the strip a
 
 ### Camera Height and Angle
 
-`shot` gives only the distance. A strip where every panel is a frontal, eye-level view of people facing the reader looks like stock art. Write the camera's height and angle in the panel's `camera` field, as where the camera physically is and what that makes visible (`reference/camera-recipes` has a recipe for each); the app puts it first in the image prompt. The choices:
+`shot` gives only the distance. A strip where every panel is a frontal, eye-level view of people facing the reader looks like stock art. Write the camera's height and angle in the panel's `camera` field, as where the camera physically is and what that makes visible (`reference/camera-recipes` has a recipe for each); the app puts it first in the image prompt. A label ("low angle") comes out at eye level; a position and its consequences ("on the floor at her boots, pointing up: boots huge, face small at the top") lands. The choices:
 
 - **Height:** eye level (neutral), low (looking up: power, defiance, a towering threat), high (looking down: smallness, defeat, being watched).
 - **Angle:** front, three-quarter, profile, from behind (the reader shares what the character faces), over a shoulder.

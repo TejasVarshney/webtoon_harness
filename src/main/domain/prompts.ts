@@ -160,9 +160,10 @@ function cameraSentence(camera: string, framed: boolean): string {
 }
 
 /**
- * Ends the [CAMERA] line. Live tests (2026-11-30): with the camera only in the [ACTION] line, Gemini drew a requested
- * worm's-eye at eye level, copying the eye-level previous panel and location picture; the same camera as the prompt's
- * first line, said as where the camera physically is and what that makes visible, landed with the same references.
+ * Ends the [CAMERA] line. Live tests (2026-11-30, Gemini, with the eye-level previous panel and location picture attached):
+ * a worm's-eye said as a label ("Low angle, from the ground") came out at eye level; said as where the camera physically
+ * is and what that makes visible ("lies on the pavement at his boots, pointing up: boots huge in the foreground"), it
+ * landed, in the [ACTION] line and as the first line alike. The wording does the work, not the position.
  */
 export const CAMERA_NOTE = 'This camera position is the most important instruction: compose the whole picture around it, whatever the framing of the reference images.'
 

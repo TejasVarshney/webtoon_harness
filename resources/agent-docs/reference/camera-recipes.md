@@ -105,16 +105,18 @@ The camera is directly above the long table, pointing straight down: the table r
 
 ## What Lands and What Doesn't
 
-From a small live test (2026-11-30, Gemini and ChatGPT image models through the bridge; one or two pictures per case, so read these as tendencies, not guarantees):
+From small live tests (2026-11-30, Gemini and ChatGPT image models through the bridge; one to four pictures per case, so read these as tendencies, not guarantees):
 
-| Camera | With a recipe as the [CAMERA] line | Said only in the description |
+| Camera | Written as a recipe | Written as a label ("Low angle, from the ground: ...") |
 |---|---|---|
-| Worm's-eye | 5 of 5 landed, including 2 with the previous panel and the location picture attached | 1 at eye level (Gemini, with those references), 1 only slightly low (ChatGPT) |
-| Overhead | Landed with the character sheet alone (Gemini 1 of 1, ChatGPT 1 of 1); with the location picture only partly; with the previous panel too, back at eye level | High three-quarter views at best |
+| Worm's-eye | 8 of 8 landed, 4 of them with the previous panel and the location picture attached; the same whether the recipe was the first line or inside the description | 1 at eye level (Gemini, with those references), 1 only slightly low (ChatGPT) |
+| Overhead | Landed with only the character sheets (3 of 4, two settings; the fourth partly); with the location picture only partly; with the previous panel too, a high three-quarter view (0 of 5) | High three-quarter views at best |
 | Scale contrast from behind | 2 of 2 | 2 of 2 |
 | Over the threat's shoulders | 2 of 2 | 2 of 2 |
 | Foreshortened thrust | 2 of 2 (the near hand huge) | weaker: the blade forward, the hand normal size |
 | Dutch tilt | 0 of 2: the figure tilts, the horizon doesn't | 0 of 2 |
+
+Mild cameras ("slightly low", "at hip height") come out about the same however they are written: the recipe matters for the steep ones.
 
 So: always write the recipe for low and overhead shots, use shot `birds-eye` for an overhead (the app then leaves out the eye-level references), and don't build a scene on a tilted horizon; use foreshortening or a slanted frame (`frame: slanted`) for that energy instead.
 

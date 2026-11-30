@@ -314,8 +314,8 @@ export const PanelSchema = z.object({
   location: z.preprocess((v) => (typeof v === 'string' ? null : v), PanelLocationSchema.nullable()).default(null),
   /**
    * Where the camera is and what that makes visible ("The camera lies on the floor at her boots, pointing up: ..."); '' for
-   * none. When set it leads the image prompt as its [CAMERA] line, because an image model weighs the start of a prompt
-   * most and otherwise copies the eye-level framing of its reference images.
+   * none. When set it leads the image prompt as its [CAMERA] line. Its own field, so the agent writes one for each panel
+   * and the camera can be read and changed apart from the action (see `CAMERA_NOTE` for what makes it land).
    */
   camera: z.string().default(''),
   shot: ShotTypeSchema,
