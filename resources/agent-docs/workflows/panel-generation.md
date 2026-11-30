@@ -4,6 +4,8 @@
 
 This doc tells you how to draw a new panel with `create_panel` so that the right characters appear, they look like themselves, and the panel continues from the one before it. Read it before your first `create_panel` in a session. For shot and aspect choices, also read `reference/webtoon-style-guide`.
 
+**Drawing a scene, not one panel?** Before the first panel of any scene of 3 or more panels, read `workflows/scene-direction` and `reference/camera-recipes` (once per session), and `reference/power-and-mindset` when the scene shows a power, a fight or a summoning. Plan the scene card and the shot list there first; this doc then draws each line of the list.
+
 What the app does for you when you call `create_panel`:
 
 1. It checks your input: every cast member is a roster character, not archived, with a variation that belongs to them and has a ready reference image; no one is cast twice; every speaker is a roster character; every roster name in the description is cast or declared off-panel.
@@ -23,7 +25,7 @@ Follow these 11 steps for every new panel.
 3. **Choose the cast.** Who is visible in this frame. At most 3 in the foreground. Named characters must be in the roster (R1); unnamed extras are described in words. If a roster item is used or shown, also decide its usage and holder (see Attaching Items).
 4. **Choose variations.** Keep each character's variation from the previous panel, unless the story changes their look.
 5. **Choose shot and aspect.** What the reader must see decides the shot; the pace decides the aspect.
-6. **Write the description and the acting.** The camera first, its height and angle changed from the panel before (`reference/webtoon-style-guide`, Camera Height and Angle), then action and composition placed by landmarks (see Screen Direction); never appearance (R2), never text (R6). Give each cast member a face and body language, not a label (`reference/webtoon-style-guide`, Acting).
+6. **Write the camera, the description and the acting.** The `camera` field first: where the camera is and what that makes visible, its height and angle changed from the panel before (`reference/camera-recipes`). Then the description: action and composition placed by landmarks (see Screen Direction); never appearance (R2), never text (R6). Give each cast member a face and body language, not a label (`reference/webtoon-style-guide`, Acting).
 7. **Write the location and continuity notes.** The panel's `location` (a saved location, its state and the camera), and in `continuityNotes` what else must match.
 8. **Write the dialogue.** Speech, thought, narration and sound effects, in reading order. A character explaining something needs several panels: plan them before you draw the first (see Dialogue and SFX).
 9. **Read the lines back.** Read every line as the reader will, after the panels before it. Could the other character have said it? Does it say what the picture already shows? Is it a stock line? Is there a shorter version? Rewrite before you draw.
