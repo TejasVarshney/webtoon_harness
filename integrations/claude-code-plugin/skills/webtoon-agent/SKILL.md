@@ -22,6 +22,8 @@ The user works in the same project at the same time. Trust the current state and
 | plan, continue or change the story | `workflows/story-direction` |
 | create or change a character or a variation | `workflows/character-creation` |
 | create or change an item or a usage | `workflows/item-creation` |
+| draw 3 or more panels of one scene, or a fight, power, reveal or long conversation | `workflows/scene-direction`, then `reference/camera-recipes` |
+| stage a power, a fight, a summoning, or a character's state of mind | `reference/power-and-mindset` |
 | draw a new panel | `workflows/panel-generation`, then `reference/webtoon-style-guide` |
 | change an existing panel | `workflows/panel-editing` |
 
