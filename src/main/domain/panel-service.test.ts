@@ -2795,6 +2795,20 @@ describe('PanelService panel review', () => {
       expect(panel.versions[0].review).toEqual(v.review)
     })
 
+    it("keeps moved bubbles off every face in the review's keepClear, not only the covered one", async () => {
+      // A second face just below the first, where the bubbles would otherwise go.
+      const other = { left: 0, top: 0.3, right: 1, bottom: 0.5 }
+      const { svc, ctx, p, store } = await withReviewer([{ ...fix(BUBBLES), keepClear: [FACE, other] }], lines)
+      await store.updateMeta(ctx, { autoReview: true })
+      const v = await svc.generate(ctx, p.id)
+      const panel = await svc.get(ctx, p.id)
+      expect(panel.dialogue.every((d) => d.placement !== null)).toBe(true)
+      expect(clearOf(panel, FACE)).toBe(true)
+      expect(clearOf(panel, other)).toBe(true)
+      expect(v.review?.keepClear).toEqual([FACE, other])
+      expect(v.review?.issues).toEqual([{ ...BUBBLES, applied: 'bubbles' }])
+    })
+
     it("redraws once with only the redraw fixes, then moves the bubbles by the redraw's own review", async () => {
       const moved = { ...BUBBLES, region: { left: 0.55, top: 0, right: 0.95, bottom: 0.2 } }
       const { svc, ctx, p, store } = await withReviewer([fix(MAJOR, BUBBLES), fix(moved)], lines)

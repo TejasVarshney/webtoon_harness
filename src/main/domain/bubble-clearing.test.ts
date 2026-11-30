@@ -101,6 +101,39 @@ describe('clearBubbles', () => {
     expect(overlaps(placedBubbleBox(panel.dialogue[0], sfx, panel.aspect), middle)).toBe(false)
   })
 
+  it('never moves a bubble onto a face in keepClear, though only the covered region decides what moves', () => {
+    // The caption covers the falling comrades at the top left; just below them is the heroine's face.
+    const comrades: ReviewRegion = { left: 0.02, top: 0.03, right: 0.4, bottom: 0.29 }
+    const face: ReviewRegion = { left: 0.3, top: 0.3, right: 0.85, bottom: 0.6 }
+    const panel = makePanel({
+      dialogue: [
+        line('They held the line beside you. One by one, the sea took them.', { kind: 'narration', speakerId: null, placement: { x: 0.3, y: 0.08 } }),
+        line('What came after is not mine to tell.', { kind: 'narration', speakerId: null, placement: { x: 0.7, y: 0.93 } })
+      ]
+    })
+    const blind = clearBubbles(panel, [comrades])!
+    expect(overlaps(placedBubbleBox(panel.dialogue[0], blind[0], panel.aspect), face)).toBe(true)
+    const [first, second] = clearBubbles(panel, [comrades], { keepClear: [comrades, face] })!
+    expect(overlaps(placedBubbleBox(panel.dialogue[0], first, panel.aspect), face)).toBe(false)
+    expect(overlaps(placedBubbleBox(panel.dialogue[0], first, panel.aspect), comrades)).toBe(false)
+    expect(first.y).toBeLessThan(second.y)
+    // A bubble over a keepClear face that the review didn't flag stays where it is.
+    expect(clearBubbles(makePanel({ dialogue: [line('Hm.', { placement: { x: 0.5, y: 0.45 } })] }), [comrades], { keepClear: [face] })).toBeNull()
+  })
+
+  it('moves nothing when keepClear leaves no room for a bubble that must move', () => {
+    const panel = makePanel({ dialogue: [line('Move.', { placement: { x: 0.45, y: 0.2 } })] })
+    // Faces above, beside and below the covered one: nowhere is left.
+    const around = [
+      { left: 0, top: 0, right: 1, bottom: 0.15 },
+      { left: 0, top: 0.15, right: 0.36, bottom: 0.3 },
+      { left: 0.58, top: 0.15, right: 1, bottom: 0.3 },
+      { left: 0, top: 0.3, right: 1, bottom: 1 }
+    ]
+    expect(clearBubbles(panel, [FACE])).not.toBeNull()
+    expect(clearBubbles(panel, [FACE], { keepClear: around })).toBeNull()
+  })
+
   it('is null when there is no clear spot for a bubble that covers the region', () => {
     const panel = makePanel({ dialogue: [line('Move.', { placement: { x: 0.5, y: 0.5 } })] })
     expect(clearBubbles(panel, [{ left: 0, top: 0, right: 1, bottom: 1 }])).toBeNull()

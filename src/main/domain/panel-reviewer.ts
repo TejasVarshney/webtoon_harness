@@ -15,6 +15,8 @@ export const REVIEW_CHECKLIST_DOC = 'reference/panel-review-checklist'
 
 /** The most issues a review keeps: the checklist asks for at most 5, the most important first. */
 const MAX_ISSUES = 5
+/** The most boxes a review's `keepClear` keeps: every face and the key action of one panel. */
+const MAX_KEEP_CLEAR = 10
 
 /** A panel next to the one reviewed, as the reviewer reads it. */
 export interface ReviewNeighbor {
@@ -59,7 +61,8 @@ function regionOf(raw: unknown): ReviewRegion | null {
 
 /**
  * The model's verdict, or a skipped pass for anything that is not the checklist's JSON. Issues that don't fit the schema
- * are dropped; a region that doesn't fit is dropped from its issue, and `applied` is the app's to set, never the model's.
+ * are dropped; a region that doesn't fit is dropped from its issue (and from `keepClear`), and `applied` is the app's to
+ * set, never the model's.
  */
 export function parseReviewResponse(text: string): ReviewResult {
   const object = firstJsonObject(text)
@@ -70,8 +73,9 @@ export function parseReviewResponse(text: string): ReviewResult {
     const region = regionOf((raw as { region?: unknown }).region)
     return [region === null ? parsed.data : { ...parsed.data, region }]
   }).slice(0, MAX_ISSUES)
+  const keepClear = (Array.isArray(object.keepClear) ? object.keepClear : []).flatMap((raw) => regionOf(raw) ?? []).slice(0, MAX_KEEP_CLEAR)
   // The verdict follows the issues, whatever the model wrote: the director acts on majors.
-  return { verdict: issues.some((i) => i.severity === 'major') ? 'fix' : 'pass', issues, skipped: false, note: '' }
+  return { verdict: issues.some((i) => i.severity === 'major') ? 'fix' : 'pass', issues, skipped: false, note: '', ...(keepClear.length > 0 ? { keepClear } : {}) }
 }
 
 /** One panel in words: shot, aspect, camera and description. */

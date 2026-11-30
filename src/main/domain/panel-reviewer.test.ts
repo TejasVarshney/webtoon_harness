@@ -38,6 +38,14 @@ describe('parseReviewResponse', () => {
     expect(read('top left')).toEqual([bubbles])
   })
 
+  it("keeps the review's keepClear boxes that fit, and leaves the field out when none do", () => {
+    const face = { left: 0.3, top: 0.3, right: 0.8, bottom: 0.6 }
+    const read = (keepClear: unknown) => parseReviewResponse(JSON.stringify({ verdict: 'pass', issues: [], keepClear }))
+    expect(read([face, { left: 0.9, top: 0, right: 0.1, bottom: 0.2 }, 'her face', { left: -0.2, top: 0.1, right: 0.2, bottom: 0.3 }]).keepClear).toEqual([face, { left: 0, top: 0.1, right: 0.2, bottom: 0.3 }])
+    expect(read(['nothing'])).not.toHaveProperty('keepClear')
+    expect(read(undefined)).not.toHaveProperty('keepClear')
+  })
+
   it('ignores an applied mark from the model: only the app says what it did', () => {
     expect(parseReviewResponse(JSON.stringify({ verdict: 'fix', issues: [{ ...ISSUE, applied: 'redraw' }] })).issues).toEqual([ISSUE])
   })

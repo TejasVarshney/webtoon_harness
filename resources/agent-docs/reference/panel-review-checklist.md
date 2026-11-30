@@ -52,7 +52,7 @@ Go through these areas for the last image, in order. Judge only what you can see
 
 ## Output Format
 
-Respond with only one JSON object: {"verdict": "pass"|"fix", "issues": [{"severity": "major"|"minor", "area": "camera"|"acting"|"composition"|"bubbles"|"drawing"|"beat"|"effects", "problem": "…", "fix": "…", "region": {"left": 0.3, "top": 0.1, "right": 0.6, "bottom": 0.3}}]}
+Respond with only one JSON object: {"verdict": "pass"|"fix", "issues": [{"severity": "major"|"minor", "area": "camera"|"acting"|"composition"|"bubbles"|"drawing"|"beat"|"effects", "problem": "…", "fix": "…", "region": {"left": 0.3, "top": 0.1, "right": 0.6, "bottom": 0.3}}], "keepClear": [{"left": 0.3, "top": 0.1, "right": 0.6, "bottom": 0.3}]}
 
 - `verdict` is "fix" when there is at least one major issue, otherwise "pass".
 - `problem`: what is wrong, concretely, in one or two sentences. For a camera problem, say what was asked and what the picture shows. For a bubbles problem, name the line by its number and what it covers.
@@ -63,6 +63,7 @@ Respond with only one JSON object: {"verdict": "pass"|"fix", "issues": [{"severi
   - for bubbles, where the bubble should sit instead ("line 1 to the dark canopy left of her head");
   - for a beat that doesn't read, what the picture must show instead.
 - `region`: only for a `bubbles` issue, and always with one. It is the box around what the bubbles must leave clear (the whole face, the action or the object), in fractions of the panel: `left` and `right` across from the left edge (0 to 1), `top` and `bottom` down from the top edge (0 to 1). The app moves the bubbles off this box, so make it whole but tight: the whole face with the hair, not just the eyes, and not half the panel. Leave `region` out of every other issue.
+- `keepClear`: only when there is a `bubbles` issue. List a box, in the same fractions, around **every** face in the picture (each character's, the background ones too, a giant's) and around the key action, wherever they are, not only the one a bubble covers. The app moves the bubbles only to places that are clear of all of these boxes, so a face you leave out may end up under a bubble. Leave `keepClear` out when there is no `bubbles` issue.
 - At most 5 issues, the most important first. No issues: `{"verdict": "pass", "issues": []}`.
 - Never invent a fault to have something to say. A good panel passes.
 - **Major means the reader would notice at phone size, scrolling.** When you are unsure whether an issue is major or minor, it is minor. A redraw costs time and can make other things worse, so save major for what is worth that.

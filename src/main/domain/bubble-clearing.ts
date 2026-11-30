@@ -141,25 +141,32 @@ function spots(size: Size, frame: Frame): BubblePlacement[] {
 const round = (v: number): number => Math.round(v * 100) / 100
 
 /**
- * New placements for every line of the panel, so its bubbles leave the regions clear; null when no bubble covers one,
- * or when there is no room to move one that does. `share` is the panel's share of its row on the strip. Every line gets
- * a placement, because a line that leaves the automatic stack lets the rest of the stack move up under it. A placed line
- * that covers nothing stays where it is; the others go to the nearest clear spot, still in reading order (each a little
- * lower than the line before it, and above the next line that stays), not over another bubble. Sound effects are not
- * read in order: they only keep clear.
+ * New placements for every line of the panel, so its bubbles leave the `covered` regions clear; null when no bubble
+ * covers one, or when there is no room to move one that does. A moved bubble also keeps off every `keepClear` box (the
+ * picture's faces and key action), so it never lands on another face; with no spot clear of them all, nothing moves.
+ * `share` is the panel's share of its row on the strip. Every line gets a placement, because a line that leaves the
+ * automatic stack lets the rest of the stack move up under it. A placed line that covers nothing stays where it is; the
+ * others go to the nearest clear spot, still in reading order (each a little lower than the line before it, and above
+ * the next line that stays), not over another bubble. Sound effects are not read in order: they only keep clear.
  */
-export function clearBubbles(panel: Pick<Panel, 'dialogue' | 'characters' | 'aspect'>, regions: ReviewRegion[], share = 1): BubblePlacement[] | null {
-  if (regions.length === 0 || panel.dialogue.length === 0) return null
-  const frame = frameOf(panel.aspect, share)
+export function clearBubbles(
+  panel: Pick<Panel, 'dialogue' | 'characters' | 'aspect'>,
+  covered: ReviewRegion[],
+  opts: { share?: number; keepClear?: ReviewRegion[] } = {}
+): BubblePlacement[] | null {
+  if (covered.length === 0 || panel.dialogue.length === 0) return null
+  const frame = frameOf(panel.aspect, opts.share ?? 1)
   const { ratio } = frame
   const sizes = panel.dialogue.map((line) => bubbleSize(line, frame))
   const current = currentCentres(panel, sizes, frame)
-  const clear = regions.map((r) => grow(r, MARGIN, ratio))
+  const flagged = covered.map((r) => grow(r, MARGIN, ratio))
+  const clear = [...flagged, ...(opts.keepClear ?? []).map((r) => grow(r, MARGIN, ratio))]
   const hits = (box: ReviewRegion): boolean => clear.some((r) => overlaps(box, r))
   // An automatic line's side is a guess (the layout zig-zags two speakers), so it covers a region at its whole height.
   const covers = panel.dialogue.map((line, i) => {
     const box = boxAt(current[i], sizes[i])
-    return hits(line.placement === null && !isSfx(line) ? { ...box, left: 0, right: 1 } : box)
+    const where = line.placement === null && !isSfx(line) ? { ...box, left: 0, right: 1 } : box
+    return flagged.some((r) => overlaps(where, r))
   })
   if (!covers.some(Boolean)) return null
 

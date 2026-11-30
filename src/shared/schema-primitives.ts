@@ -41,11 +41,13 @@ export const ReviewIssueSchema = z.object({
 /**
  * The panel reviewer's verdict on a picture as comics (camera, acting, composition, drawing faults, the beat): "fix" when
  * it found a major issue. `skipped` when no review ran (no model, a timeout, an unreadable answer); `issues` then holds
- * the one reason.
+ * the one reason. With a `bubbles` issue, `keepClear` boxes every face and the key action in the picture, so moved
+ * bubbles hide none of them.
  */
 export const ReviewResultSchema = z.object({
   verdict: z.enum(['pass', 'fix']),
   issues: z.array(ReviewIssueSchema),
   skipped: z.boolean().default(false),
-  note: z.string().default('')
+  note: z.string().default(''),
+  keepClear: z.array(ReviewRegionSchema).optional()
 })

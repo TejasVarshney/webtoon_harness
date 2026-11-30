@@ -100,10 +100,13 @@ interface AutoReviewSteps {
   signal?: AbortSignal
 }
 
-/** Moves the bubbles off what the review's major `bubbles` issues say they cover, and marks those issues done. */
+/**
+ * Moves the bubbles off what the review's major `bubbles` issues say they cover, and off every face it lists in
+ * `keepClear`, and marks those issues done. With no clear spot, nothing moves and the issues stay for the director.
+ */
 async function clearCoveredBubbles({ version, review, panel, share }: Reviewed, steps: AutoReviewSteps): Promise<PanelVersion> {
   const covered = majors(review, (i) => i.area === 'bubbles' && i.region !== undefined)
-  const placements = clearBubbles(panel, covered.flatMap((i) => (i.region ? [i.region] : [])), share)
+  const placements = clearBubbles(panel, covered.flatMap((i) => (i.region ? [i.region] : [])), { share, keepClear: review.keepClear })
   if (placements === null || !(await steps.moveBubbles(panel, placements))) return { ...version, review }
   const done = markApplied(review, covered, 'bubbles')
   await steps.record(version, done)
