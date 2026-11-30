@@ -207,7 +207,7 @@ test('the agent makes a multi-episode manhwa on live models, and the run is kept
       for (const [i, id] of (episode.panelIds ?? []).entries()) {
         const p = await readProjectJson(projectsRoot, `panels/${id}.json`)
         const v = p.versions.find((x: any) => x.id === p.currentVersionId) ?? null
-        kept.push({ episode: e + 1, episodeTitle: episode.title, n: i + 1, id: p.id, shot: p.shot, aspect: p.aspect, frame: p.frame, location: p.location ?? null, description: p.description, characters: p.characters, dialogue: p.dialogue.map((d: any) => ({ kind: d.kind, text: d.text })), versions: p.versions.length, version: v ? { status: v.status, error: v.error, check: v.check, imagePath: v.imagePath } : null })
+        kept.push({ episode: e + 1, episodeTitle: episode.title, n: i + 1, id: p.id, shot: p.shot, camera: p.camera ?? '', aspect: p.aspect, frame: p.frame, location: p.location ?? null, description: p.description, characters: p.characters, dialogue: p.dialogue.map((d: any) => ({ kind: d.kind, text: d.text })), versions: p.versions.length, version: v ? { status: v.status, error: v.error, check: v.check, imagePath: v.imagePath } : null })
       }
     }
     await writeFile(join(outDir, 'panels.json'), JSON.stringify(kept, null, 2))
@@ -250,6 +250,7 @@ test('the agent makes a multi-episode manhwa on live models, and the run is kept
           .filter((p) => p.episode === e + 1)
           .flatMap((p) => [
             `${p.n}. **${p.shot}**, ${p.aspect}, ${p.versions} version(s), check ${checkOf(p)}. ${p.description}`,
+            ...(p.camera ? [`   - camera: ${p.camera}`] : []),
             ...p.characters.map((c: any) => `   - cast: action ${JSON.stringify(c.action)}, expression ${JSON.stringify(c.expression)}`),
             ...p.dialogue.map((d: any) => `   - ${d.kind}: ${d.text}`)
           ]),
