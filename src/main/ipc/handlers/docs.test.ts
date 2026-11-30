@@ -33,6 +33,7 @@ describe('docs IPC handlers', () => {
       'AGENTS',
       'reference/camera-recipes',
       'reference/consistency-checklist',
+      'reference/panel-review-checklist',
       'reference/power-and-mindset',
       'reference/prompt-templates',
       'reference/sheet-checklist',

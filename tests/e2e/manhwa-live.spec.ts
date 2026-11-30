@@ -15,6 +15,8 @@
  *   seed at the kept project (it holds the episodes drawn so far), and episode n's message is sent as a resume.
  * - BRIDGE_IMAGE_MODEL picks the bridge's image model (e.g. gemini-image); WEBTOON_LIVE_MANHWA_VISION=<model> turns the
  *   consistency check on with that bridge model (e.g. gemini); without it nothing is checked.
+ * - WEBTOON_LIVE_MANHWA_REVIEW=<model> assigns that bridge model (e.g. gemini) to the panel review role, for `review_panel`
+ *   and a seed whose project.json has `autoReview: true`; WEBTOON_CLAUDE_REVIEWER=1 gives the agent its reviewer subagent.
  *
  *   npm run build; $env:WEBTOON_LIVE_MANHWA=1; $env:WEBTOON_LIVE_MANHWA_LABEL='2026-11-29-manhwa'; npx playwright test tests/e2e/manhwa-live.spec.ts
  *
@@ -142,6 +144,7 @@ test('the agent makes a multi-episode manhwa on live models, and the run is kept
   execFileSync(process.execPath, ['tools/local-models/seed-bridge-models.mjs', '--user-data', userDataDir], { stdio: 'inherit' })
   const imageModel = process.env.BRIDGE_IMAGE_MODEL
   const visionModel = process.env.WEBTOON_LIVE_MANHWA_VISION ?? null
+  const reviewModel = process.env.WEBTOON_LIVE_MANHWA_REVIEW ?? null
   {
     const file = join(userDataDir, 'models.json')
     const models = JSON.parse(await readFile(file, 'utf8'))
@@ -150,6 +153,12 @@ test('the agent makes a multi-episode manhwa on live models, and the run is kept
       if (visionModel && m.modelId === 'chatgpt') m.modelId = visionModel
     }
     if (!visionModel) delete models.roles.vision
+    if (reviewModel) {
+      // Its own model entry on the bridge endpoint, so the review never turns the consistency check on.
+      const text = models.models.find((m: any) => m.capabilities.includes('vision') && m.endpointId !== 'end_0000000000')
+      models.models.push({ ...text, id: 'mdl_00000000b9', modelId: reviewModel, label: `${reviewModel} review (bridge)` })
+      models.roles.review = 'mdl_00000000b9'
+    }
     await writeFile(file, JSON.stringify(models, null, 2) + '\n')
   }
 
@@ -207,7 +216,7 @@ test('the agent makes a multi-episode manhwa on live models, and the run is kept
       for (const [i, id] of (episode.panelIds ?? []).entries()) {
         const p = await readProjectJson(projectsRoot, `panels/${id}.json`)
         const v = p.versions.find((x: any) => x.id === p.currentVersionId) ?? null
-        kept.push({ episode: e + 1, episodeTitle: episode.title, n: i + 1, id: p.id, shot: p.shot, camera: p.camera ?? '', aspect: p.aspect, frame: p.frame, location: p.location ?? null, description: p.description, characters: p.characters, dialogue: p.dialogue.map((d: any) => ({ kind: d.kind, text: d.text })), versions: p.versions.length, version: v ? { status: v.status, error: v.error, check: v.check, imagePath: v.imagePath } : null })
+        kept.push({ episode: e + 1, episodeTitle: episode.title, n: i + 1, id: p.id, shot: p.shot, camera: p.camera ?? '', aspect: p.aspect, frame: p.frame, location: p.location ?? null, description: p.description, characters: p.characters, dialogue: p.dialogue.map((d: any) => ({ kind: d.kind, text: d.text })), versions: p.versions.length, version: v ? { status: v.status, error: v.error, check: v.check, imagePath: v.imagePath } : null, reviews: p.versions.filter((x: any) => x.review).map((x: any) => ({ versionId: x.id, current: x.id === p.currentVersionId, source: x.source, review: x.review })) })
       }
     }
     await writeFile(join(outDir, 'panels.json'), JSON.stringify(kept, null, 2))
@@ -236,7 +245,7 @@ test('the agent makes a multi-episode manhwa on live models, and the run is kept
       `# Live manhwa run: ${label}`,
       '',
       `- Story: ${story.title}. Build: checkout ${checkout} (out/ as built from it).`,
-      `- Agent: Claude Code. Images: ${imageModel ?? 'chatgpt-image'} through the web bridge. Checks: ${visionModel ? `${visionModel} through the bridge` : 'none'}.`,
+      `- Agent: Claude Code. Images: ${imageModel ?? 'chatgpt-image'} through the web bridge. Checks: ${visionModel ? `${visionModel} through the bridge` : 'none'}. Review model: ${reviewModel ?? 'none'}. Reviewer subagent: ${process.env.WEBTOON_CLAUDE_REVIEWER === '1' ? 'on' : 'off'}.`,
       `- Start: ${seed === null ? 'a new project' : `seed ${seed}`}${setup ? ', then the setup message' : ''}; the build's own agent docs.`,
       `- Ended: ${ended}`,
       ...took.map((t) => `- ${t.what}: ${minutes(t.ms)}`),
@@ -251,6 +260,10 @@ test('the agent makes a multi-episode manhwa on live models, and the run is kept
           .flatMap((p) => [
             `${p.n}. **${p.shot}**, ${p.aspect}, ${p.versions} version(s), check ${checkOf(p)}. ${p.description}`,
             ...(p.camera ? [`   - camera: ${p.camera}`] : []),
+            ...p.reviews.flatMap((r: any) => [
+              `   - review of ${r.versionId}${r.current ? ' (current)' : ''}: ${r.review.skipped ? `skipped (${r.review.note})` : r.review.verdict}`,
+              ...r.review.issues.map((i: any) => `     - ${i.severity} ${i.area}: ${i.problem} Fix: ${i.fix}`)
+            ]),
             ...p.characters.map((c: any) => `   - cast: action ${JSON.stringify(c.action)}, expression ${JSON.stringify(c.expression)}`),
             ...p.dialogue.map((d: any) => `   - ${d.kind}: ${d.text}`)
           ]),

@@ -41,7 +41,7 @@ function asToolError(error: unknown): unknown {
 function versionOutcome(panelId: string, v: PanelVersion, warnings: string[] = []): ToolOutput {
   const unchecked = skippedCheckWarning(v.check)
   return {
-    content: { panelId, versionId: v.id, status: v.status, error: v.error, imagePath: v.imagePath, warnings: unchecked === null ? warnings : [...warnings, unchecked], check: v.check },
+    content: { panelId, versionId: v.id, status: v.status, error: v.error, imagePath: v.imagePath, warnings: unchecked === null ? warnings : [...warnings, unchecked], check: v.check, ...(v.review ? { review: v.review } : {}) },
     images: v.status === 'ready' && v.imagePath !== null ? [v.imagePath] : []
   }
 }
@@ -251,4 +251,26 @@ const editPanelImage = defineTool({
   }
 })
 
-export const panelTools: ToolDefinition[] = [listEpisodes, createEpisode, listPanels, getPanel, viewPanelImage, createPanel, updatePanel, regeneratePanel, editPanelImage]
+const reviewPanel = defineTool({
+  name: 'review_panel',
+  description:
+    "Have the panel reviewer, a separate vision model, look at a panel's current image and say what is wrong with it as comics: " +
+    'whether the camera landed, the acting, the composition (faces under the bubbles), drawing faults such as bad hands, and whether it shows its beat. ' +
+    "It knows the panel's fields and the panels around it. " +
+    'Returns verdict ("pass" or "fix") and issues, each with severity, area, problem and a fix you can use directly ' +
+    '(a rewritten camera recipe, new acting wording, or an image edit instruction). The review is advice: you decide what to redraw or edit. It is recorded on the version. ' +
+    'Waits for the review (up to a few minutes).',
+  input: z.object({ panelId }),
+  handler: async ({ panelId }, ctx) => {
+    await loadPanel(ctx, panelId)
+    let v: PanelVersion
+    try {
+      v = await ctx.services.panels.review(ctx.project, panelId, { signal: ctx.signal })
+    } catch (error) {
+      throw asToolError(error)
+    }
+    return { content: { panelId, versionId: v.id, review: v.review ?? null } }
+  }
+})
+
+export const panelTools: ToolDefinition[] = [listEpisodes, createEpisode, listPanels, getPanel, viewPanelImage, createPanel, updatePanel, regeneratePanel, editPanelImage, reviewPanel]

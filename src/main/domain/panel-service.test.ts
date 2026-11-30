@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Panel, PanelDraft, PanelLocation, PanelVersion } from '@shared/types'
+import type { Panel, PanelDraft, PanelLocation, PanelVersion, ReviewResult } from '@shared/types'
 import { staleVisualFields, visualFields } from '@shared/visual-fields'
 import { resolveStrip } from '@shared/strip-canvas'
 import { NoModelForRoleError, type ModelRegistry, type ResolvedModel } from '../models/registry'
@@ -16,6 +16,7 @@ import { tempProject, type TempProject } from '../test/temp-project'
 import { testServices } from '../test/test-services'
 import { CharacterInUseError, CharacterService } from './character-service'
 import { ConsistencyChecker } from './consistency-checker'
+import type { PanelReviewer } from './panel-reviewer'
 import { EntityNotFoundError } from './errors'
 import { EpisodeService } from './episode-service'
 import { createIdentityImageOps } from './image-ops'
@@ -103,7 +104,7 @@ function visionRig(timeoutMs?: number) {
   return rig
 }
 
-async function setup(opts: { vision?: boolean; visionTimeoutMs?: number; packComposer?: PackComposer } = {}) {
+async function setup(opts: { vision?: boolean; visionTimeoutMs?: number; packComposer?: PackComposer; reviewer?: Pick<PanelReviewer, 'review'> } = {}) {
   const t = await tempProject()
   tp = t
   const calls: { fn: 'generate' | 'edit'; req: ImageRequest | ImageEditRequest }[] = []
@@ -162,7 +163,7 @@ async function setup(opts: { vision?: boolean; visionTimeoutMs?: number; packCom
     trash,
     usage: { panelsUsingLocation: (c, id) => svc.panelsUsingLocation(c, id), panelsUsingLocationState: (c, id) => svc.panelsUsingLocationState(c, id) }
   })
-  svc = new PanelService({ bus: t.bus, projects: t.store, episodes, characters, items, locations, images, trash, checker: opts.vision ? vision.checker : undefined, packComposer: opts.packComposer })
+  svc = new PanelService({ bus: t.bus, projects: t.store, episodes, characters, items, locations, images, trash, checker: opts.vision ? vision.checker : undefined, reviewer: opts.reviewer, packComposer: opts.packComposer })
   const [epi] = await episodes.list(t.ctx)
   t.events.length = 0
   return { svc, characters, items, locations, episodes, epi, ctx: t.ctx, events: t.events, store: t.store, trashed, calls, roles, noModel, maxRefs, behavior, vision }
@@ -2668,3 +2669,73 @@ describe('PanelService previewPrompt and creation with a sketch', () => {
     expect(trashed).toEqual([])
   })
 })
+
+describe('PanelService panel review', () => {
+  const MAJOR = { severity: 'major' as const, area: 'camera' as const, problem: 'Asked low, drawn at eye level.', fix: 'The camera lies on the floor at her boots, pointing up.' }
+  const fixReview = { verdict: 'fix' as const, issues: [MAJOR], skipped: false, note: '' }
+  const passReview = { verdict: 'pass' as const, issues: [], skipped: false, note: '' }
+
+  /** A reviewer that answers from `replies` in order (pass when they run out) and records what it was asked. */
+  function stubReviewer(replies: ReviewResult[]) {
+    const asked: Parameters<PanelReviewer['review']>[1][] = []
+    const reviewer = { review: vi.fn(async (_ctx: ProjectContext, input: Parameters<PanelReviewer['review']>[1]) => (asked.push(input), replies.shift() ?? passReview)) }
+    return { reviewer, asked }
+  }
+
+  async function withReviewer(replies: ReviewResult[]) {
+    const stub = stubReviewer(replies)
+    const t = await setup({ reviewer: stub.reviewer })
+    const m = await mina(t.ctx)
+    const first = (await t.svc.create(t.ctx, draft(t.epi.id, { characters: [castOf(m)] }), USER)).panel
+    await t.svc.generate(t.ctx, first.id)
+    const p = (await t.svc.create(t.ctx, draft(t.epi.id, { characters: [castOf(m)] }), USER)).panel
+    return { ...t, ...stub, first, p }
+  }
+
+  it('review() records the verdict on the current version and sends the panel before as context', async () => {
+    const { svc, ctx, p, first, asked } = await withReviewer([fixReview])
+    const drawn = await svc.generate(ctx, p.id)
+    const v = await svc.review(ctx, p.id)
+    expect(v).toMatchObject({ id: drawn.id, review: fixReview })
+    expect((await svc.get(ctx, p.id)).versions.find((x) => x.id === drawn.id)?.review).toEqual(fixReview)
+    expect(asked[0]).toMatchObject({ imageRelPath: drawn.imagePath, previous: { panel: { id: first.id } }, next: null })
+    expect(asked[0].previous?.imageRelPath).toMatch(/^panels\//)
+  })
+
+  it('review() refuses a panel without a ready image', async () => {
+    const { svc, ctx, p } = await withReviewer([])
+    await expect(svc.review(ctx, p.id)).rejects.toThrow(`Panel ${p.id} has no ready image to review`)
+  })
+
+  it('generate() reviews nothing while the project has autoReview off', async () => {
+    const { svc, ctx, p, reviewer } = await withReviewer([fixReview])
+    const v = await svc.generate(ctx, p.id)
+    expect(reviewer.review).not.toHaveBeenCalled()
+    expect(v.review).toBeUndefined()
+  })
+
+  it('with autoReview, a passing review keeps the drawing and is recorded on it', async () => {
+    const { svc, ctx, p, store, reviewer } = await withReviewer([passReview])
+    await store.updateMeta(ctx, { autoReview: true })
+    const v = await svc.generate(ctx, p.id)
+    expect(reviewer.review).toHaveBeenCalledTimes(1)
+    expect(v.review).toEqual(passReview)
+    expect((await svc.get(ctx, p.id)).versions).toHaveLength(1)
+  })
+
+  it("with autoReview, a review with a major issue redraws once with the issue's fix, and the redraw is reviewed too", async () => {
+    const { svc, ctx, p, store, reviewer } = await withReviewer([fixReview, fixReview])
+    await store.updateMeta(ctx, { autoReview: true })
+    const v = await svc.generate(ctx, p.id)
+    const panel = await svc.get(ctx, p.id)
+    expect(panel.versions).toHaveLength(2)
+    expect(panel.versions[1].prompt).toBe(`${panel.versions[0].prompt}
+[FIX] Fix these problems with the last attempt: ${MAJOR.problem} Fix: ${MAJOR.fix}`)
+    expect(panel.versions.map((x) => x.review)).toEqual([fixReview, fixReview])
+    // One redraw at most, even when the redraw still has a major issue.
+    expect(reviewer.review).toHaveBeenCalledTimes(2)
+    expect(v.id).toBe(panel.versions[1].id)
+    expect(panel.currentVersionId).toBe(panel.versions[1].id)
+  })
+})
+

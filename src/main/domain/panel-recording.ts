@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import { newId } from '@shared/ids'
-import type { CheckResult, Panel, PanelVersion, VisualFields } from '@shared/types'
+import type { CheckResult, Panel, PanelVersion, ReviewResult, VisualFields } from '@shared/types'
 import { writeFileAtomic, writeJsonAtomic } from '../storage/atomic'
 import { isNotFound } from '../storage/fs-errors'
 import type { ProjectContext } from '../storage/project-store'
@@ -95,6 +95,25 @@ export async function recordCheck(emit: EmitPanelChanged, ctx: ProjectContext, p
       const current = await readPanelFile(file, panelId)
       if (!current.versions.some((v) => v.id === versionId)) return null
       const next: Panel = { ...current, versions: current.versions.map((v) => (v.id === versionId ? { ...v, check } : v)), updatedAt: now() }
+      await writeJsonAtomic(file, next)
+      return next
+    })
+  } catch {
+    return null
+  }
+  if (stored) emit(ctx, panelId)
+  return stored
+}
+
+/** Records the panel reviewer's verdict on a version, under the lock, if the version still exists; same contract as `recordCheck`. */
+export async function recordReview(emit: EmitPanelChanged, ctx: ProjectContext, panelId: string, versionId: string, review: ReviewResult): Promise<Panel | null> {
+  const file = ctx.paths.panelFile(panelId)
+  let stored: Panel | null
+  try {
+    stored = await ctx.mutex.run(file, async () => {
+      const current = await readPanelFile(file, panelId)
+      if (!current.versions.some((v) => v.id === versionId)) return null
+      const next: Panel = { ...current, versions: current.versions.map((v) => (v.id === versionId ? { ...v, review } : v)), updatedAt: now() }
       await writeJsonAtomic(file, next)
       return next
     })

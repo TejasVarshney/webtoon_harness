@@ -19,6 +19,7 @@ const call = (name: string, input: unknown) => ({ id: `call_${++n}`, name, input
 const SHIPPED = [
   'reference/camera-recipes',
   'reference/consistency-checklist',
+  'reference/panel-review-checklist',
   'reference/power-and-mindset',
   'reference/prompt-templates',
   'reference/sheet-checklist',

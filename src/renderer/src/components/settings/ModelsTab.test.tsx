@@ -15,7 +15,7 @@ function view(over: Partial<ModelRegistryView> = {}): ModelRegistryView {
       { id: 'mdl_000000000c', endpointId: 'end_0000000000', modelId: 'text-only', label: 'Text only', capabilities: ['text'], params: {}, maxReferenceImages: 4 }
     ],
     roles: { agent: 'mdl_000000000a', image: 'mdl_000000000b' },
-    effectiveRoles: { agent: 'mdl_000000000a', panelChat: 'mdl_000000000a', vision: null, image: 'mdl_000000000b', imageEdit: 'mdl_000000000b' },
+    effectiveRoles: { agent: 'mdl_000000000a', panelChat: 'mdl_000000000a', vision: null, review: null, image: 'mdl_000000000b', imageEdit: 'mdl_000000000b' },
     ...over
   }
 }

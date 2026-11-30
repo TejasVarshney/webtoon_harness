@@ -14,6 +14,7 @@ const ROLES: RoleInfo[] = [
   { role: 'agent', label: 'Agent (main chat)', needs: 'text' },
   { role: 'panelChat', label: 'Panel chat', needs: 'text', fallback: 'agent' },
   { role: 'vision', label: 'Consistency check (optional)', needs: 'vision' },
+  { role: 'review', label: 'Panel review (optional)', needs: 'vision', fallback: 'vision' },
   { role: 'image', label: 'Image generation', needs: 'image-gen' },
   { role: 'imageEdit', label: 'Image editing', needs: 'image-edit', fallback: 'image' }
 ]

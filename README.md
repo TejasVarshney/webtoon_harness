@@ -293,6 +293,7 @@ When you press **Export**, a save dialog asks where to put the result. It starts
 | `WEBTOON_USER_DATA` | Electron user-data folder: `models.json`, `secrets.json` and Electron's own state. |
 | `WEBTOON_PROJECTS_ROOT` | Folder that holds the project folders. |
 | `WEBTOON_MOCK_SCRIPT` | Path to a mock script (see [First run](#first-run-on-the-mock-models)); only the mock model reads it. |
+| `WEBTOON_CLAUDE_REVIEWER` | Experimental: set to `1` to give Claude Code agent runs a `panel-reviewer` subagent that reviews drawn panels with the panel review checklist. It spends more of the account's usage. |
 | `WEBTOON_EXPORT_TARGET` | Test hook: a folder that replaces the export save dialog. Exports go straight into it. |
 | `WEBTOON_LIVE_LOCAL` | Set to `1` to run the live tests against the local stack (gemma4 on Ollama and the SDXL bridge). Start both first. |
 | `WEBTOON_LIVE_BRIDGE` | Set to `1` to run the live item flow on the ChatGPT bridge. It uses the ChatGPT account behind the bridge and takes about 15 minutes. |
@@ -305,6 +306,7 @@ When you press **Export**, a save dialog asks where to put the result. It starts
 | `WEBTOON_LIVE_MANHWA_SAVE_SEED` | With the setup message, a folder the project is copied to afterwards, as a seed for later runs. |
 | `WEBTOON_LIVE_MANHWA_EPISODES` | How many episodes the manhwa run sends (default all; `0` for setup only). |
 | `WEBTOON_LIVE_MANHWA_VISION` | A bridge model for the consistency check in the manhwa run (e.g. `gemini`); without it nothing is checked. |
+| `WEBTOON_LIVE_MANHWA_REVIEW` | A bridge model for the panel review role in the manhwa run (e.g. `gemini`), for `review_panel` and a seed with `autoReview`; it never turns the consistency check on. |
 | `WEBTOON_LIVE_MANHWA_FROM_EPISODE` | The episode the manhwa run starts at (default 1), to resume a run that stopped: point `WEBTOON_LIVE_MANHWA_SEED` at the kept project. |
 | `WEBTOON_MCP_TOKEN` | Read by the [Claude Code plugin](integrations/claude-code-plugin/README.md), not the app: the link's token, from the copied command. |
 | `WEBTOON_MCP_PORT` | Read by the [Claude Code plugin](integrations/claude-code-plugin/README.md), not the app: the link's port, if you changed it from `7880`. |

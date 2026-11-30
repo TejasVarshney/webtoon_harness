@@ -72,13 +72,22 @@ Use these as starting shapes; each step is one panel.
 
 Draw the panels in order, one `create_panel` each (`workflows/panel-generation`), and `update_beat` each to `drawn`. Put the camera in the panel's `camera` field, written as a recipe; the description starts with the action, not the camera.
 
-After each panel, **look at the image** and ask: did the camera land? Compare what you asked (height, angle, distance) with what came back:
+After each panel, **get it reviewed**. A reviewer judges what you can't judge fairly in your own work: whether the camera landed, the acting, the composition, drawing faults and whether the panel shows its beat (`reference/panel-review-checklist` is its instruction sheet). Use the first of these that you have:
 
-- **It landed:** go on.
-- **It landed at eye level instead:** redraw once (`regenerate_panel`) with a stronger recipe: name what the geometry makes visible (the soles of the boots, the underside of the chin, the top of the head) and remove anything in the description that implies eye level.
-- **It missed twice:** keep the better version, note it in your summary, and plan the next panels around what you have (an eye-level panel can still be strong if the next one changes height).
+1. **The result already has a `review`:** the project reviews every panel automatically, and the app has already redrawn once when the review found a major issue. Read the review in the result; don't ask for another.
+2. **You have a `panel-reviewer` agent:** ask it to review the panel, giving the panel id.
+3. **Otherwise** call `review_panel` with the panel id. If it answers that no model is assigned to the review role, review the panel yourself: `view_panel_image`, then go through `reference/panel-review-checklist` honestly, as if someone else had drawn it.
 
-Before the summary, count: how many panels asked for a non-eye-level camera, and how many landed. Say it in one line to the user.
+Act on each **major** issue with its `fix`, at most one round of fixes per panel:
+
+- **Camera:** `update_panel` with the fix as the new `camera` and `"regenerate": true`.
+- **Acting:** `update_panel` with the cast entry's new `action` or `expression` and `"regenerate": true`.
+- **A drawing fault or a small composition problem** (a hand, a face under the bubbles): `edit_panel_image` with the fix as the instruction.
+- **The beat doesn't read:** rewrite the description (and the camera if needed) and redraw.
+
+After the fix, go on: don't review the same panel again unless the redraw is clearly worse. **Minor** issues are notes for the summary, not redraws. When the review contradicts what you can see, trust your eye and say so in the summary.
+
+Before the summary, count: how many panels asked for a non-eye-level camera, and how many landed; how many reviews found a major issue, and how many of those your fix solved. Say it in one or two lines to the user.
 
 ## Examples
 

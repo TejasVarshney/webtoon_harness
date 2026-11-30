@@ -103,7 +103,8 @@ describe('panel tools: the tool set', () => {
       'create_panel',
       'update_panel',
       'regenerate_panel',
-      'edit_panel_image'
+      'edit_panel_image',
+      'review_panel'
     ])
     expect(buildAgentTools({ vision: false }).names().slice(18, -9)).toEqual([
       'list_episodes',
@@ -113,7 +114,8 @@ describe('panel tools: the tool set', () => {
       'create_panel',
       'update_panel',
       'regenerate_panel',
-      'edit_panel_image'
+      'edit_panel_image',
+      'review_panel'
     ])
   })
 
@@ -630,6 +632,26 @@ describe('update_panel', () => {
     const r = await run('update_panel', { panelId: GHOST_PANEL, patch: { shot: 'huge' } })
     expect(r.ok).toBe(false)
     expect(r.content).toMatch(/^Invalid input for update_panel: patch\.shot: /)
+  })
+})
+
+describe('review_panel', () => {
+  it('reviews the current image and records the verdict; without a review model it is a skipped pass that says so', async () => {
+    const { run, character, created, panel } = await setup()
+    const made = await created([await character('Mina')])
+    const r = await run('review_panel', { panelId: made.panelId })
+    expect(r.ok, r.content).toBe(true)
+    expect(json(r)).toEqual({ panelId: made.panelId, versionId: made.versionId, review: { verdict: 'pass', issues: [], skipped: true, note: 'No model is assigned to the review role (Settings → Models).' } })
+    expect((await panel(made.panelId)).versions[0].review).toMatchObject({ skipped: true })
+  })
+
+  it('is an error for a panel without a ready image, or an unknown one', async () => {
+    const { run, s: services, ctx, episode } = await setup()
+    const bare = await services.panels.create(ctx, { episodeId: episode.id, description: 'x', setting: 'y', shot: 'medium', characters: [], dialogue: [] }, { createdBy: 'user', strictMentions: false, strictSheets: false })
+    const r = await run('review_panel', { panelId: bare.panel.id })
+    expect(r.ok).toBe(false)
+    expect(r.content).toContain('has no ready image to review')
+    expect((await run('review_panel', { panelId: 'pnl_0000000099' })).ok).toBe(false)
   })
 })
 

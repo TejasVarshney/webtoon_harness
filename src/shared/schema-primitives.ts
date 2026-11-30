@@ -19,3 +19,23 @@ export const CheckResultSchema = z.object({
   issues: z.array(z.string()),
   skipped: z.boolean().default(false)
 })
+
+/** One problem the panel reviewer found: how bad, where, what, and an instruction that fixes it. */
+export const ReviewIssueSchema = z.object({
+  severity: z.enum(['major', 'minor']),
+  area: z.enum(['camera', 'acting', 'composition', 'drawing', 'beat', 'effects']),
+  problem: z.string(),
+  fix: z.string()
+})
+
+/**
+ * The panel reviewer's verdict on a picture as comics (camera, acting, composition, drawing faults, the beat): "fix" when
+ * it found a major issue. `skipped` when no review ran (no model, a timeout, an unreadable answer); `issues` then holds
+ * the one reason.
+ */
+export const ReviewResultSchema = z.object({
+  verdict: z.enum(['pass', 'fix']),
+  issues: z.array(ReviewIssueSchema),
+  skipped: z.boolean().default(false),
+  note: z.string().default('')
+})

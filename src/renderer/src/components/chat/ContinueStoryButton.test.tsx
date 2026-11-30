@@ -20,7 +20,7 @@ const view: ModelRegistryView = {
   endpoints: [{ id: 'end_0000000000', name: 'Mock (offline)', kind: 'mock', baseUrl: 'mock://local', options: {}, hasKey: false }],
   models: [{ id: 'mdl_000000000a', endpointId: 'end_0000000000', modelId: 'mock-text', label: 'Mock text', capabilities: ['text', 'vision'], params: {}, maxReferenceImages: 4 }],
   roles: { agent: 'mdl_000000000a' },
-  effectiveRoles: { agent: 'mdl_000000000a', panelChat: 'mdl_000000000a', vision: null, image: null, imageEdit: null }
+  effectiveRoles: { agent: 'mdl_000000000a', panelChat: 'mdl_000000000a', vision: null, review: null, image: null, imageEdit: null }
 }
 
 function meta(o: Partial<ProjectMeta> = {}): ProjectMeta {

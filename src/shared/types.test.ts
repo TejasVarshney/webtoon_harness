@@ -21,7 +21,7 @@ import type {
 // Compile-time contract checks: `npm run typecheck` is what fails when these drift.
 describe('shared types', () => {
   it('pins the unions the later tasks rely on', () => {
-    expectTypeOf<Role>().toEqualTypeOf<'agent' | 'panelChat' | 'vision' | 'image' | 'imageEdit'>()
+    expectTypeOf<Role>().toEqualTypeOf<'agent' | 'panelChat' | 'vision' | 'review' | 'image' | 'imageEdit'>()
     expectTypeOf<Capability>().toEqualTypeOf<'text' | 'vision' | 'image-gen' | 'image-edit'>()
     expectTypeOf<EndpointKind>().toEqualTypeOf<'anthropic' | 'openai' | 'gemini' | 'mock'>()
     expectTypeOf<LoopOutcome>().toEqualTypeOf<'end' | 'max_steps' | 'cancelled' | 'error' | 'refusal' | 'max_tokens'>()

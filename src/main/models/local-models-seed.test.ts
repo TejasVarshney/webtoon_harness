@@ -35,7 +35,7 @@ describe('tools/local-models/seed-models.mjs', () => {
   it('writes a models.json the app accepts, wired to gemma4 and the SDXL bridge', async () => {
     const registry = await seededRegistry()
     const view = registry.view()
-    expect(view.effectiveRoles).toEqual({ agent: 'mdl_00000000a1', panelChat: 'mdl_00000000a1', vision: null, image: 'mdl_00000000a2', imageEdit: 'mdl_00000000a2' })
+    expect(view.effectiveRoles).toEqual({ agent: 'mdl_00000000a1', panelChat: 'mdl_00000000a1', vision: null, review: null, image: 'mdl_00000000a2', imageEdit: 'mdl_00000000a2' })
     expect(registry.resolve('agent')).toMatchObject({ endpoint: { kind: 'openai', baseUrl: 'http://localhost:11434/v1' }, model: { modelId: 'gemma4-webtoon', capabilities: ['text'] } })
     expect(registry.resolve('image')).toMatchObject({ endpoint: { baseUrl: 'http://127.0.0.1:7861/v1' }, model: { modelId: 'sdxl-webtoon' } })
     expect(view.endpoints.map((e) => e.kind)).toContain('mock')
@@ -52,7 +52,7 @@ describe('tools/local-models/seed-bridge-models.mjs', () => {
   it('writes a models.json the app accepts, drawing and checking through the ChatGPT bridge without a key', async () => {
     const registry = await seededRegistryFrom(BRIDGE_SEED)
     const view = registry.view()
-    expect(view.effectiveRoles).toEqual({ agent: 'mdl_000000000a', panelChat: 'mdl_000000000a', vision: 'mdl_00000000b2', image: 'mdl_00000000b1', imageEdit: 'mdl_00000000b1' })
+    expect(view.effectiveRoles).toEqual({ agent: 'mdl_000000000a', panelChat: 'mdl_000000000a', vision: 'mdl_00000000b2', review: 'mdl_00000000b2', image: 'mdl_00000000b1', imageEdit: 'mdl_00000000b1' })
     expect(registry.resolve('image')).toMatchObject({
       endpoint: { kind: 'openai', baseUrl: 'http://127.0.0.1:7870/v1', options: { timeoutSeconds: 600 } },
       model: { modelId: 'chatgpt-image', capabilities: ['image-gen', 'image-edit'], maxReferenceImages: 4 },

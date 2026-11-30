@@ -111,7 +111,7 @@ function objectEnd(text: string, start: number): number {
 }
 
 /** The first `{…}` in `text` that is valid JSON and an object, or null. Code fences and prose around it do not matter. */
-function firstJsonObject(text: string): Record<string, unknown> | null {
+export function firstJsonObject(text: string): Record<string, unknown> | null {
   for (let start = text.indexOf('{'); start !== -1; start = text.indexOf('{', start + 1)) {
     const end = objectEnd(text, start)
     if (end === -1) continue
@@ -256,7 +256,7 @@ export function buildSheetCheckMessage(input: Pick<SheetCheckInput, 'subject' | 
  * Settles with `promise`, or rejects with the signal's reason as soon as it aborts. A provider that
  * ignores its signal therefore cannot keep a timed-out or cancelled check hanging.
  */
-function abortable<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
+export function abortable<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
   if (signal.aborted) {
     promise.catch(() => undefined)
     return Promise.reject(signal.reason)

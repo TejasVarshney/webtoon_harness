@@ -190,6 +190,7 @@ Inputs are named exactly as listed. Ids come from `<project_state>` or tool resu
 - `update_panel` — Changes fields of a panel, without a new image unless `regenerate` is true. **Use when:** the cast, description, setting, shot or dialogue of an existing panel must change, or its layout (the `patch` may also set `aspect`, `frame`, `beside`, `gapAfter`; `frame`, `beside` and `gapAfter` need no redraw, nor does an aspect change between 9:16, 1:2 and 1:3; any other aspect change does). **Input:** `panelId`, `patch`; optional `regenerate`. **Read first:** `workflows/panel-editing`.
 - `regenerate_panel` — Draws a panel again from its current fields; the old image stays in the history. **Use when:** an image failed, after `update_panel` without `regenerate`, or when the composition is wrong. **Input:** `panelId`. **Read first:** `workflows/panel-editing`.
 - `edit_panel_image` — Edits a panel's current image with an instruction; the result is a new version. **Use when:** a small local fix: an expression, a color, an object. **Input:** `panelId`, `instruction`. **Read first:** `workflows/panel-editing`.
+- `review_panel` — Has the panel reviewer, a separate vision model, say what is wrong with a panel's current image as comics: the camera, the acting, the composition, drawing faults, the beat. Returns a verdict and issues, each with a fix. Advice only: you decide. **Use when:** after each panel you draw, unless `create_panel`'s result already has a `review` or you have a `panel-reviewer` agent. **Input:** `panelId`. **Read first:** `workflows/scene-direction` (Drawing the List).
 
 ### Styles
 
@@ -235,6 +236,7 @@ read_workflow_doc {"name": "workflows/panel-generation"}
 | need the exact image prompt the app builds, or to explain a bad image | `reference/prompt-templates` |
 | need to understand a failed consistency check | `reference/consistency-checklist` |
 | need to understand a failed sheet check | `reference/sheet-checklist` |
+| need to understand a panel review | `reference/panel-review-checklist` |
 
 ## Communication Style
 
