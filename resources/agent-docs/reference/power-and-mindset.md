@@ -42,7 +42,7 @@ A power lands when the reader has time to expect it. Spread one use of a power a
 6. **Witness.** Someone reacts: a monster's eyes go wide, an ally's jaw drops, a bystander shields their face. Power is measured by its effect on people.
 7. **Cost.** The price shows: a nosebleed, a shaking hand, a line about how much it took. Keeps the power honest.
 
-**The off-panel win** is the strongest move for a character in control: threat (1), tell (2), then cut straight to the aftermath: the hero already elsewhere, the threat gone. What's skipped shows how easy it was.
+**The off-panel win** cuts from the tell (2) straight to the aftermath: the hero already elsewhere, the threat gone. Use it only when the user asks for it. Without that, readers read the cut as a missing scene (the monster sees her, then it's dead). By default show the fight (Fights, below): for a character in control it is short and one-sided, but the attack, the hit and the result are on screen.
 
 ## Drawing Effects
 
@@ -61,7 +61,8 @@ Images hold no text, and effects drift between panels unless you pin them down:
 - **Impact frames:** the moment of contact in a tight, tilted panel; the result in the next, wider one.
 - **Speed lines and tilt** for motion (`frame: slanted`, a tilted horizon); stillness for the moment before.
 - **Damage has weight:** torn cloth, a cut cheek, breath steaming; carry it into the next panels (`continuityNotes`).
-- **Don't show every blow.** Two or three panels of a fight, then the result, reads faster and stronger than ten.
+- **Show the exchanges that matter.** Each exchange is three panels: the move, the impact, the result. A fight that matters has 2 to 4 exchanges, 8 to 15 panels with the reactions; a one-sided fight can be a single exchange, but it still shows the attack, the hit and the result.
+- **Every fall has its blow.** If a fighter ends up down, the reader saw what put them there. Never cut from a threat straight to its body.
 
 ## Spirits, Gods and Voices
 

@@ -11,6 +11,7 @@
  * - WEBTOON_LIVE_MANHWA_SETUP=1 sends the setup message first; with WEBTOON_LIVE_MANHWA_SAVE_SEED=<folder> the project is
  *   then copied there, so every build can draw the episodes from the same pictures.
  * - WEBTOON_LIVE_MANHWA_EPISODES: how many episodes to send (default all; 0 for setup only).
+ * - WEBTOON_LIVE_MANHWA_MESSAGE_MINUTES: how long one message may run (default 60); a long episode needs more.
  * - WEBTOON_LIVE_MANHWA_FROM_EPISODE=<n> starts at episode n, for a run that stopped (the image site's limit): point the
  *   seed at the kept project (it holds the episodes drawn so far), and episode n's message is sent as a resume.
  * - BRIDGE_IMAGE_MODEL picks the bridge's image model (e.g. gemini-image); WEBTOON_LIVE_MANHWA_VISION=<model> turns the
@@ -34,8 +35,9 @@ import { createProjectAndSession, launchApp, openFirstProject, openSessions, ope
 test.skip(process.env.WEBTOON_LIVE_MANHWA !== '1', 'set WEBTOON_LIVE_MANHWA=1 with the web bridge running and Claude Code signed in (uses both accounts)')
 
 const BRIDGE_URL = (process.env.BRIDGE_URL ?? 'http://127.0.0.1:7870/v1').replace(/\/$/, '')
-/** One message: an episode of up to 7 panels, one image at a time through the bridge, with the agent's own redraws. */
-const MESSAGE_TIMEOUT = 60 * 60_000
+/** One message: an episode drawn one image at a time through the bridge (about 3 minutes a panel), with the agent's own
+ * redraws. WEBTOON_LIVE_MANHWA_MESSAGE_MINUTES raises it for a long episode. */
+const MESSAGE_TIMEOUT = Number(process.env.WEBTOON_LIVE_MANHWA_MESSAGE_MINUTES ?? 60) * 60_000
 
 /** How Claude Code answers once the account's usage limit is reached: a reply, not an error, so the run "ends". */
 const OUT_OF_USAGE = /hit your .*limit/i
@@ -126,7 +128,7 @@ const git = (...args: string[]): string => execFileSync('git', args, { encoding:
 const minutes = (ms: number): string => `${(ms / 60_000).toFixed(1)} min`
 
 test('the agent makes a multi-episode manhwa on live models, and the run is kept', async () => {
-  test.setTimeout(6 * 60 * 60_000)
+  test.setTimeout(Math.max(6 * 60 * 60_000, 4 * MESSAGE_TIMEOUT))
   const label = process.env.WEBTOON_LIVE_MANHWA_LABEL
   if (!label || !/^[\w.-]+$/.test(label)) throw new Error('Set WEBTOON_LIVE_MANHWA_LABEL to a folder name for this run, e.g. 2026-11-29-manhwa')
   await assertBridgeUsable()

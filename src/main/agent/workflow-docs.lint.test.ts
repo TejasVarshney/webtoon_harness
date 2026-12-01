@@ -23,7 +23,7 @@ const REQUIRED: Record<string, string[]> = {
   'workflows/item-creation': ['Purpose', 'Item Sheet', 'Writing the Item Lock', 'Base Reference Image', 'Usages', 'Reusing Usages', 'When to Create an Item', 'Using Items in Panels', 'Examples'],
   'workflows/location-creation': ['Purpose', 'Location Sheet', 'Writing the Layout', 'Base Picture', 'States', 'Cameras', 'When to Create a Location', 'Using Locations in Panels', 'Examples'],
   'workflows/panel-generation': ['Purpose', 'Pipeline', 'Selecting the Cast', 'Choosing Variations', 'Using the Previous Panel', 'Shot and Aspect Selection', 'Attaching Items', 'Writing the Description', 'Dialogue and SFX', 'Off-Panel Mentions', 'Reading the Consistency Check', 'Examples'],
-  'workflows/scene-direction': ['Purpose', 'The Scene Card', 'The Shot List', 'Drawing the List', 'Examples'],
+  'workflows/scene-direction': ['Purpose', 'The Scene Card', 'The Panel Budget', 'The Shot List', 'Drawing the List', 'Examples'],
   'reference/camera-recipes': ['Why a Recipe', 'Recipes', 'What Lands and What Doesn\'t'],
   'reference/power-and-mindset': ['Write the Power System Down First', 'Mindset: How Power Changes a Character', 'Staging a Power: the Reveal Ladder', 'Drawing Effects', 'Fights', 'Spirits, Gods and Voices'],
   'workflows/style-setup': ['Purpose', 'Choosing a Style', 'Writing a Style', 'When the Style Is Locked', 'Examples'],

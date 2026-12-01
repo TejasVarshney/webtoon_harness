@@ -96,7 +96,9 @@ Writing a beat:
 
 - One sentence, present tense, concrete and visible: "Mina finds a bus ticket dated twenty years ago in her pocket."
 - Name who acts and what changes. Not "Tension rises."
-- One beat = one panel (R5). A big moment that needs a reaction can take a second panel, but never put two beats in one panel.
+- One beat = one panel (R5). A big moment takes more than one: a build-up before it and a reaction after it. Never put two beats in one panel.
+- A user's sentence is usually several beats. "Two beasts attack her and she beats them" is a fight: the attack, her answer, the hit, the beasts thrown, their reaction. `workflows/scene-direction` (The Panel Budget) says how many panels each kind of moment takes.
+- Go from cause to effect. When something changes (a monster falls, a door opens, she is somewhere new), a beat shows what changed it.
 - A character explaining something is 3 to 5 beats, not one: the speaker starts, the thing explained is shown, the listener reacts, and so on ("Grandma starts telling Mina about the night bus.", "Flashback: young Grandma waits at the same stop in the rain.", "Mina realizes Grandma has seen the moon talk too."). See `reference/webtoon-style-guide`, Explaining Something.
 - A reflective or philosophical moment gets its own beat after the event that earns it, and a silent beat after it (`reference/webtoon-style-guide`, Reflective and Philosophical Lines).
 
@@ -130,11 +132,11 @@ Keep at most about 8 planned beats ahead of the drawn panels. Plans far ahead go
 
 ## Episode Structure
 
-An episode is one chapter the reader scrolls in one sitting, usually 20 to 50 panels. Shape every episode like this:
+An episode is one chapter the reader scrolls in one sitting, usually 40 to 80 panels; a first chapter that opens the story can run 100 or more. Unless the user gives a count, let the moments decide the length (`workflows/scene-direction`, The Panel Budget), not a round number. Shape every episode like this:
 
 | Part | Panels | What it does |
 |---|---|---|
-| Hook | first 3 to 5 | Grab the reader: a striking image or a question. Re-establish where we are (an establishing or wide shot). |
+| Hook | first 3 to 5 (a prologue, 15 to 25) | Grab the reader: a striking image or a question. Re-establish where we are (an establishing or wide shot). A prologue that opens the story takes its time: the world, the cast one by one, then the event. |
 | Rising | the middle | Complications. Each beat raises the stakes or deepens a relationship. Alternate action and quiet moments. |
 | Turn | 2 to 4 before the end | A reveal, a decision or a reversal: the thing the episode was building to. |
 | Cliffhanger | last 1 or 2 | Stop on an open question: a shocked face, a figure in the doorway, a line of dialogue that changes everything. |
@@ -156,7 +158,7 @@ The result's `episode.id` is the id for `add_beats`, `list_panels` and `create_p
 
 A webtoon is read by scrolling down. Time on screen is space on the page:
 
-- **Fast** (action, panic, comedy beats): several small or square panels (1:1, 3:4), medium and close-up shots, little dialogue.
+- **Fast** (action, panic, comedy beats): several small or square panels (1:1, 3:4), medium and close-up shots, little dialogue. Fast means short panels, not fewer of them: a fight is fast and still shows every exchange that matters.
 - **Slow** (awe, sadness, a quiet moment): one tall panel (9:16) or a wide establishing panel, few or no words.
 - **Reveal**: put the reveal in its own panel after a build-up panel. The reader scrolls into it.
 - **Silence**: a panel with no dialogue is a pause. Use one after a big line.

@@ -305,6 +305,7 @@ When you press **Export**, a save dialog asks where to put the result. It starts
 | `WEBTOON_LIVE_MANHWA_SETUP` | Set to `1` to send the story's setup message first. |
 | `WEBTOON_LIVE_MANHWA_SAVE_SEED` | With the setup message, a folder the project is copied to afterwards, as a seed for later runs. |
 | `WEBTOON_LIVE_MANHWA_EPISODES` | How many episodes the manhwa run sends (default all; `0` for setup only). |
+| `WEBTOON_LIVE_MANHWA_MESSAGE_MINUTES` | How long one message of the manhwa run may take (default 60); a long episode needs more. |
 | `WEBTOON_LIVE_MANHWA_VISION` | A bridge model for the consistency check in the manhwa run (e.g. `gemini`); without it nothing is checked. |
 | `WEBTOON_LIVE_MANHWA_REVIEW` | A bridge model for the panel review role in the manhwa run (e.g. `gemini`), for `review_panel` and a seed with `autoReview`; it never turns the consistency check on. |
 | `WEBTOON_LIVE_MANHWA_FROM_EPISODE` | The episode the manhwa run starts at (default 1), to resume a run that stopped: point `WEBTOON_LIVE_MANHWA_SEED` at the kept project. |
