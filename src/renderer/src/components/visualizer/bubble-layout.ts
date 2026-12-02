@@ -1,3 +1,4 @@
+import { sideOfPosition, type BubbleSide } from '@shared/bubble-side'
 import type { BubbleShape, BubbleStyle, DialogueLine, PanelCharacter } from '@shared/types'
 import { hasTail } from './bubble-tail'
 
@@ -5,7 +6,7 @@ import { hasTail } from './bubble-tail'
 // on, and where its tail points. The panel data stays as it is; everything here is read from the line's kind and
 // text and from the cast's positions, the way a letterer reads a script.
 
-export type BubbleSide = 'left' | 'center' | 'right'
+export type { BubbleSide }
 /** `down`: toward the speaker in the panel; `edge`: out through the top of the frame, for a voice that is not in it; `point`: to the tip the line stores. */
 export type TailDrawing = 'down' | 'edge' | 'none' | 'point'
 
@@ -53,13 +54,6 @@ export function bubbleShape(line: Pick<DialogueLine, 'kind' | 'text'> & { style?
   }
 }
 
-/** The side a free-text position leans to: "left" or "right" when it says one of them alone, else the centre. */
-export function sideOfPosition(position: PanelCharacter['position']): BubbleSide {
-  const words = position.toLowerCase()
-  const left = /\bleft\b/.test(words)
-  const right = /\bright\b/.test(words)
-  return left === right ? 'center' : left ? 'left' : 'right'
-}
 const FLIP: Record<BubbleSide, BubbleSide> = { left: 'right', center: 'right', right: 'left' }
 
 /**

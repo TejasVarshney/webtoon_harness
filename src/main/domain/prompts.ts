@@ -71,7 +71,7 @@ export interface PanelPromptReference {
 
 export interface PanelPromptInput {
   stylePreset: string
-  panel: Pick<Panel, 'description' | 'setting' | 'shot' | 'aspect' | 'frame' | 'characters' | 'items' | 'continuityNotes'> & { location?: Panel['location'] }
+  panel: Pick<Panel, 'description' | 'setting' | 'shot' | 'aspect' | 'frame' | 'characters' | 'items' | 'continuityNotes'> & { location?: Panel['location']; camera?: Panel['camera'] }
   /** Characters; resolves cast entries and the holders of items. */
   roster: Map<string, Character>
   itemRoster: Map<string, Item>
@@ -148,13 +148,24 @@ const EARLIER_LABEL = 'earlier panel in the same place'
 const LOCATION_PICTURE_NOTE =
   "The reference shows the empty place from its main camera angle, only for its architecture and where its landmarks are, not its lighting: the light and the time of day come from the setting and the state. Draw it from this panel's camera and shot, with the cast in it."
 
-/** Where the camera is, as the [LOCATION] line says it. */
-function cameraSentence(camera: string): string {
+/**
+ * Where the camera is, as the [LOCATION] line says it. With a [CAMERA] line (`framed`), main and reverse name only the
+ * side of the place the camera faces: "its main angle" alone reads as the reference picture's eye-level framing.
+ */
+function cameraSentence(camera: string, framed: boolean): string {
   const said = camera.trim()
-  if (said === '' || said.toLowerCase() === 'main') return 'Camera: its main angle, so every landmark stays on the side of the frame the layout gives.'
+  if (said === '' || said.toLowerCase() === 'main') return framed ? 'Camera: facing the way of its main angle, so every landmark stays on the side of the frame the layout gives, at the height and angle the [CAMERA] line gives.' : 'Camera: its main angle, so every landmark stays on the side of the frame the layout gives.'
   if (said.toLowerCase() === 'reverse') return 'Camera: reverse angle, facing the other way, so the landmarks the layout puts on frame-left are on frame-right and the other way round.'
   return `Camera: ${said.replace(/\.$/, '')}.`
 }
+
+/**
+ * Ends the [CAMERA] line. Live tests (2026-11-30, Gemini, with the eye-level previous panel and location picture attached):
+ * a worm's-eye said as a label ("Low angle, from the ground") came out at eye level; said as where the camera physically
+ * is and what that makes visible ("lies on the pavement at his boots, pointing up: boots huge in the foreground"), it
+ * landed, in the [ACTION] line and as the first line alike. The wording does the work, not the position.
+ */
+export const CAMERA_NOTE = 'This camera position is the most important instruction: compose the whole picture around it, whatever the framing of the reference images.'
 
 /** The panel's place. A state with no picture of its own is drawn from the base picture and its words. */
 function placeOf(at: NonNullable<Panel['location']>, locations: Map<string, Location>) {
@@ -168,6 +179,13 @@ function placeOf(at: NonNullable<Panel['location']>, locations: Map<string, Loca
 
 const ITEMS_HEADER =
   "[ITEMS] Draw each item exactly as its reference image shows it, and use it exactly as its reference shows. Gray hands in an item reference only show the grip: draw the holder's own hands, never gray hands."
+
+/**
+ * Shots drawn without the previous panel and the location's picture. Live tests (2026-11-30): with either one attached,
+ * Gemini drew a requested straight-down view as a high three-quarter or eye-level view, copying their framing; with only
+ * the cast sheets it drew it from overhead. The place is still described in the [LOCATION] line.
+ */
+const OVERHEAD_SHOTS: ReadonlySet<Panel['shot']> = new Set(['birds-eye'])
 
 /**
  * Builds the panel prompt and its ordered reference list. References are the cast members'
@@ -184,7 +202,10 @@ const ITEMS_HEADER =
  * validate first. Archived characters and items still compose, so existing panels can be regenerated.
  */
 export function composePanelPrompt(input: PanelPromptInput): PanelPromptResult {
-  const { stylePreset, panel, roster, itemRoster, locations, previous, sketch, referencePanels = [], maxReferences, packing } = input
+  const { stylePreset, panel, roster, itemRoster, locations, sketch, referencePanels = [], maxReferences, packing } = input
+  // An overhead shot leaves out the eye-level images it would otherwise follow (see OVERHEAD_SHOTS).
+  const overhead = OVERHEAD_SHOTS.has(panel.shot)
+  const previous = overhead ? null : input.previous
   const references: PanelPromptReference[] = []
 
   /** Records `file` as the next reference and gives its number, or null when there is no file or the cap is reached. */
@@ -211,7 +232,10 @@ export function composePanelPrompt(input: PanelPromptInput): PanelPromptResult {
   })
 
   // Resolved before packing is chosen: the picture takes a slot like any other reference.
-  const place = panel.location && locations ? placeOf(panel.location, locations) : null
+  const located = panel.location && locations ? placeOf(panel.location, locations) : null
+  const place = located && overhead ? { ...located, picture: null } : located
+  const camera = panel.camera?.trim() ?? ''
+  const framed = camera !== ''
 
   const others = gear.filter((g) => g.sheet !== null).length + (place?.picture ? 1 : 0) + (sketch ? 1 : 0) + referencePanels.length + (previous ? 1 : 0)
   const packed = packing ? chooseCastToPack(cast.map((c) => c.sheet !== null), others, maxReferences) : []
@@ -249,7 +273,7 @@ export function composePanelPrompt(input: PanelPromptInput): PanelPromptResult {
     locationLine = [
       `[LOCATION] ${location.name} ${marker}: ${location.layout.trim()}`,
       state.kind === 'base' ? '' : `State: ${state.delta ? `${state.name} — ${state.delta}` : state.name}.`,
-      cameraSentence(camera),
+      cameraSentence(camera, framed),
       marker === NO_REFERENCE ? '' : LOCATION_PICTURE_NOTE
     ]
       .filter(Boolean)
@@ -265,7 +289,8 @@ export function composePanelPrompt(input: PanelPromptInput): PanelPromptResult {
   })
 
   const lines = [
-    `[STYLE] ${stylePreset}. Vertical-scroll webtoon panel, ${drawAspect(panel.aspect)} aspect ratio, ${panel.shot} shot. No text, no speech bubbles, no captions, no watermark. ${RENDER_NOTE}${shapeNote(panel)}`,
+    ...(framed ? [`[CAMERA] ${panel.shot} shot. ${camera.replace(/\.?$/, '.')} ${CAMERA_NOTE}`] : []),
+    `[STYLE] ${stylePreset}. Vertical-scroll webtoon panel, ${drawAspect(panel.aspect)} aspect ratio${framed ? '' : `, ${panel.shot} shot`}. No text, no speech bubbles, no captions, no watermark. ${RENDER_NOTE}${shapeNote(panel)}`,
     `[SETTING] ${panel.setting}`,
     ...(locationLine === null ? [] : [locationLine]),
     `[ACTION] ${panel.description}`,

@@ -36,11 +36,12 @@ N is the project's autopilot panel count (4 unless the user changed it). When yo
 1. **Read the story.** `get_story` with the current episode id (from `current_episode`). Note the bible's Arcs and Open Threads, and the episode's beats.
 2. **Read the panels.** `list_panels` for the current episode. The last panel is where the story stands.
 3. **Choose N beats.** Take the oldest `planned` beats of this episode first. If fewer than N are planned, write the missing ones and add them with `add_beats`. One beat per panel: N panels means N beats.
-4. **Prepare the cast.** If a beat needs a named character who is not in the roster, create them first (R1; read `workflows/character-creation`). If a character needs a new look that will recur (a new outfit), create the variation first.
-5. **Draw.** For each beat in order: draw one panel with `create_panel` (follow `workflows/panel-generation`), read the result, then `update_beat` it to `drawn`. If the result's `warnings` say the vision model failed (the check's issue starts "Consistency check failed to run"), stop the loop after that panel: every later panel would go unchecked too. Tell the user the message and that they can fix the vision model in Settings → Models, then summarize as in step 8. A check that only timed out or could not be read does not stop the loop: mention it in the summary.
-6. **Episode end.** If you just drew the episode's cliffhanger, do not start the next episode in the same run. Say that the episode is complete and the next Continue will open Episode N+1.
-7. **Record.** Update the bible sections that changed (R9): usually Arcs and Open Threads, sometimes Characters & Relationships.
-8. **Stop and summarize.** List the panels you drew (one line each), the bible updates, and the hook for the next Continue. Do not draw more than N panels.
+4. **Direct the beats.** For 3 or more panels of one scene, write the scene card and the shot list first (`workflows/scene-direction`): each beat ends with its camera in brackets.
+5. **Prepare the cast.** If a beat needs a named character who is not in the roster, create them first (R1; read `workflows/character-creation`). If a character needs a new look that will recur (a new outfit), create the variation first.
+6. **Draw.** For each beat in order: draw one panel with `create_panel` (follow `workflows/panel-generation`), read the result, then `update_beat` it to `drawn`. If the result's `warnings` say the vision model failed (the check's issue starts "Consistency check failed to run"), stop the loop after that panel: every later panel would go unchecked too. Tell the user the message and that they can fix the vision model in Settings → Models, then summarize as in step 9. A check that only timed out or could not be read does not stop the loop: mention it in the summary.
+7. **Episode end.** If you just drew the episode's cliffhanger, do not start the next episode in the same run. Say that the episode is complete and the next Continue will open Episode N+1.
+8. **Record.** Update the bible sections that changed (R9): usually Arcs and Open Threads, sometimes Characters & Relationships.
+9. **Stop and summarize.** List the panels you drew (one line each), the bible updates, and the hook for the next Continue. Do not draw more than N panels.
 
 When the next Continue arrives after a finished episode: call `list_episodes`. If a later episode already exists, continue in it. Otherwise `create_episode` with a title and a one-sentence synopsis, plan its first beats (hook first), then draw.
 
@@ -95,7 +96,9 @@ Writing a beat:
 
 - One sentence, present tense, concrete and visible: "Mina finds a bus ticket dated twenty years ago in her pocket."
 - Name who acts and what changes. Not "Tension rises."
-- One beat = one panel (R5). A big moment that needs a reaction can take a second panel, but never put two beats in one panel.
+- One beat = one panel (R5). A big moment takes more than one: a build-up before it and a reaction after it. Never put two beats in one panel.
+- A user's sentence is usually several beats. "Two beasts attack her and she beats them" is a fight: the attack, her answer, the hit, the beasts thrown, their reaction. `workflows/scene-direction` (The Panel Budget) says how many panels each kind of moment takes.
+- Go from cause to effect. When something changes (a monster falls, a door opens, she is somewhere new), a beat shows what changed it.
 - A character explaining something is 3 to 5 beats, not one: the speaker starts, the thing explained is shown, the listener reacts, and so on ("Grandma starts telling Mina about the night bus.", "Flashback: young Grandma waits at the same stop in the rain.", "Mina realizes Grandma has seen the moon talk too."). See `reference/webtoon-style-guide`, Explaining Something.
 - A reflective or philosophical moment gets its own beat after the event that earns it, and a silent beat after it (`reference/webtoon-style-guide`, Reflective and Philosophical Lines).
 
@@ -129,11 +132,11 @@ Keep at most about 8 planned beats ahead of the drawn panels. Plans far ahead go
 
 ## Episode Structure
 
-An episode is one chapter the reader scrolls in one sitting, usually 20 to 50 panels. Shape every episode like this:
+An episode is one chapter the reader scrolls in one sitting, usually 40 to 80 panels; a first chapter that opens the story can run 100 or more. Unless the user gives a count, let the moments decide the length (`workflows/scene-direction`, The Panel Budget), not a round number. Shape every episode like this:
 
 | Part | Panels | What it does |
 |---|---|---|
-| Hook | first 3 to 5 | Grab the reader: a striking image or a question. Re-establish where we are (an establishing or wide shot). |
+| Hook | first 3 to 5 (a prologue, 15 to 25) | Grab the reader: a striking image or a question. Re-establish where we are (an establishing or wide shot). A prologue that opens the story takes its time: the world, the cast one by one, then the event. |
 | Rising | the middle | Complications. Each beat raises the stakes or deepens a relationship. Alternate action and quiet moments. |
 | Turn | 2 to 4 before the end | A reveal, a decision or a reversal: the thing the episode was building to. |
 | Cliffhanger | last 1 or 2 | Stop on an open question: a shocked face, a figure in the doorway, a line of dialogue that changes everything. |
@@ -155,8 +158,8 @@ The result's `episode.id` is the id for `add_beats`, `list_panels` and `create_p
 
 A webtoon is read by scrolling down. Time on screen is space on the page:
 
-- **Fast** (action, panic, comedy beats): several small or square panels (1:1, 3:4), medium and close-up shots, little dialogue.
-- **Slow** (awe, sadness, a quiet moment): one tall panel (9:16) or a wide establishing panel, few or no words.
+- **Fast** (action, panic, comedy beats): panels side by side (`beside`), tall slanted panels for moves, medium and close-up shots, little dialogue. Fast means short panels, not fewer of them: a fight is fast and still shows every exchange that matters.
+- **Slow** (awe, sadness, a quiet moment): one tall panel (9:16, 1:2) or a tall establishing panel, few or no words.
 - **Reveal**: put the reveal in its own panel after a build-up panel. The reader scrolls into it.
 - **Silence**: a panel with no dialogue is a pause. Use one after a big line.
 - **Rhythm**: a common pattern is wide (where) → medium (who and what) → close-up (how they feel). Do not use the same shot three times in a row.

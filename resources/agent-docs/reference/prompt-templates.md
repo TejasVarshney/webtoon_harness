@@ -63,11 +63,20 @@ How the template bends:
     ```
     [CONTINUITY] {continuityNotes}
     ```
+- **[CAMERA]** comes first, before [STYLE], when the panel has a `camera` (`reference/camera-recipes`). The shot moves into it, so [STYLE] leaves out "{shot} shot":
+
+  ```
+  [CAMERA] {shot} shot. {camera} This camera position is the most important instruction: compose the whole picture around it, whatever the framing of the reference images.
+  [STYLE] {stylePreset}. Vertical-scroll webtoon panel, {aspect} aspect ratio. No text, no speech bubbles, no captions, no watermark. ...
+  ```
+
+  `{camera}` is the panel's `camera`, with a period added when it has none. A panel with a `location` and a `camera` says "Camera: facing the way of its main angle, so every landmark stays on the side of the frame the layout gives, at the height and angle the [CAMERA] line gives." in its [LOCATION] line for the main angle.
+- **Overhead shots** (`shot` birds-eye) are drawn without the previous panel's image and without the location's picture: their eye-level framing pulls an overhead view back to eye level. The [LOCATION] line still describes the place, with "(no reference image)", and [CONTINUITY] holds only your notes.
 - **[FIX]** is added as a last line only when the app redraws a panel after a failed consistency check: "[FIX] Fix these consistency issues: {issue 1}; {issue 2}".
 - **Dialogue is never in the prompt.** It is drawn over the image by the app.
 - **Periods are added for you.** The app writes a period after the variation look, the action, the expression and the position. End `delta`, `action` and `expression` without a period, or the prompt gets "..".
 
-Reference images, in this order:
+Reference images, in this order (a birds-eye panel leaves out 2 and 6):
 
 1. each cast member's variation image, in cast order (packed sheets share one image, in the place of the first of them);
 2. the location's picture (only when the panel has a location with a ready picture; see Panel Prompt with a location);

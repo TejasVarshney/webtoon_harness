@@ -55,6 +55,7 @@ describe('ModelRegistry', () => {
       agent: 'mdl_000000000a',
       panelChat: 'mdl_000000000a',
       vision: null,
+      review: null,
       image: 'mdl_000000000b',
       imageEdit: 'mdl_000000000b'
     })

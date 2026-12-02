@@ -11,10 +11,15 @@
  * - WEBTOON_LIVE_MANHWA_SETUP=1 sends the setup message first; with WEBTOON_LIVE_MANHWA_SAVE_SEED=<folder> the project is
  *   then copied there, so every build can draw the episodes from the same pictures.
  * - WEBTOON_LIVE_MANHWA_EPISODES: how many episodes to send (default all; 0 for setup only).
+ * - WEBTOON_LIVE_MANHWA_MESSAGE_MINUTES: how long one message may run (default 60); a long episode needs more.
  * - WEBTOON_LIVE_MANHWA_FROM_EPISODE=<n> starts at episode n, for a run that stopped (the image site's limit): point the
  *   seed at the kept project (it holds the episodes drawn so far), and episode n's message is sent as a resume.
+ *   WEBTOON_LIVE_MANHWA_RESUME=1 sends the first episode's message as a resume too, for a run that stopped inside it;
+ *   =0 sends episode n's message as written, to draw the next part of a finished run.
  * - BRIDGE_IMAGE_MODEL picks the bridge's image model (e.g. gemini-image); WEBTOON_LIVE_MANHWA_VISION=<model> turns the
  *   consistency check on with that bridge model (e.g. gemini); without it nothing is checked.
+ * - WEBTOON_LIVE_MANHWA_REVIEW=<model> assigns that bridge model (e.g. gemini) to the panel review role, for `review_panel`
+ *   and a seed whose project.json has `autoReview: true`; WEBTOON_CLAUDE_REVIEWER=1 gives the agent its reviewer subagent.
  *
  *   npm run build; $env:WEBTOON_LIVE_MANHWA=1; $env:WEBTOON_LIVE_MANHWA_LABEL='2026-11-29-manhwa'; npx playwright test tests/e2e/manhwa-live.spec.ts
  *
@@ -32,8 +37,9 @@ import { createProjectAndSession, launchApp, openFirstProject, openSessions, ope
 test.skip(process.env.WEBTOON_LIVE_MANHWA !== '1', 'set WEBTOON_LIVE_MANHWA=1 with the web bridge running and Claude Code signed in (uses both accounts)')
 
 const BRIDGE_URL = (process.env.BRIDGE_URL ?? 'http://127.0.0.1:7870/v1').replace(/\/$/, '')
-/** One message: an episode of up to 7 panels, one image at a time through the bridge, with the agent's own redraws. */
-const MESSAGE_TIMEOUT = 60 * 60_000
+/** One message: an episode drawn one image at a time through the bridge (about 3 minutes a panel), with the agent's own
+ * redraws. WEBTOON_LIVE_MANHWA_MESSAGE_MINUTES raises it for a long episode. */
+const MESSAGE_TIMEOUT = Number(process.env.WEBTOON_LIVE_MANHWA_MESSAGE_MINUTES ?? 60) * 60_000
 
 /** How Claude Code answers once the account's usage limit is reached: a reply, not an error, so the run "ends". */
 const OUT_OF_USAGE = /hit your .*limit/i
@@ -124,7 +130,7 @@ const git = (...args: string[]): string => execFileSync('git', args, { encoding:
 const minutes = (ms: number): string => `${(ms / 60_000).toFixed(1)} min`
 
 test('the agent makes a multi-episode manhwa on live models, and the run is kept', async () => {
-  test.setTimeout(6 * 60 * 60_000)
+  test.setTimeout(Math.max(6 * 60 * 60_000, 4 * MESSAGE_TIMEOUT))
   const label = process.env.WEBTOON_LIVE_MANHWA_LABEL
   if (!label || !/^[\w.-]+$/.test(label)) throw new Error('Set WEBTOON_LIVE_MANHWA_LABEL to a folder name for this run, e.g. 2026-11-29-manhwa')
   await assertBridgeUsable()
@@ -135,6 +141,7 @@ test('the agent makes a multi-episode manhwa on live models, and the run is kept
   const saveSeed = process.env.WEBTOON_LIVE_MANHWA_SAVE_SEED ? resolve(process.env.WEBTOON_LIVE_MANHWA_SAVE_SEED) : null
   const episodeCount = Math.min(story.episodes.length, Number(process.env.WEBTOON_LIVE_MANHWA_EPISODES ?? story.episodes.length))
   const fromEpisode = Math.max(1, Number(process.env.WEBTOON_LIVE_MANHWA_FROM_EPISODE ?? 1))
+  const resuming = process.env.WEBTOON_LIVE_MANHWA_RESUME === '1' || (fromEpisode > 1 && process.env.WEBTOON_LIVE_MANHWA_RESUME !== '0')
   const outDir = resolve('live-runs', label)
   await mkdir(join(outDir, 'panels'), { recursive: true })
 
@@ -142,6 +149,7 @@ test('the agent makes a multi-episode manhwa on live models, and the run is kept
   execFileSync(process.execPath, ['tools/local-models/seed-bridge-models.mjs', '--user-data', userDataDir], { stdio: 'inherit' })
   const imageModel = process.env.BRIDGE_IMAGE_MODEL
   const visionModel = process.env.WEBTOON_LIVE_MANHWA_VISION ?? null
+  const reviewModel = process.env.WEBTOON_LIVE_MANHWA_REVIEW ?? null
   {
     const file = join(userDataDir, 'models.json')
     const models = JSON.parse(await readFile(file, 'utf8'))
@@ -150,6 +158,12 @@ test('the agent makes a multi-episode manhwa on live models, and the run is kept
       if (visionModel && m.modelId === 'chatgpt') m.modelId = visionModel
     }
     if (!visionModel) delete models.roles.vision
+    if (reviewModel) {
+      // Its own model entry on the bridge endpoint, so the review never turns the consistency check on.
+      const text = models.models.find((m: any) => m.capabilities.includes('vision') && m.endpointId !== 'end_0000000000')
+      models.models.push({ ...text, id: 'mdl_00000000b9', modelId: reviewModel, label: `${reviewModel} review (bridge)` })
+      models.roles.review = 'mdl_00000000b9'
+    }
     await writeFile(file, JSON.stringify(models, null, 2) + '\n')
   }
 
@@ -191,7 +205,7 @@ test('the agent makes a multi-episode manhwa on live models, and the run is kept
     for (const [i, episode] of story.episodes.slice(0, episodeCount).entries()) {
       if (i + 1 < fromEpisode) continue
       // A resumed episode may already exist with some panels: say so, and keep the same brief.
-      const message = i + 1 === fromEpisode && fromEpisode > 1 ? `Episode ${i + 1}, "${episode.title}", was started but stopped when the image model failed. Check what it already has (list_episodes, list_panels), redraw any panel without an image, and finish it as briefed: ${episode.message}` : episode.message
+      const message = i + 1 === fromEpisode && resuming ? `Episode ${i + 1}, "${episode.title}", was started but stopped before it was finished. Check what it already has (list_episodes, list_panels), redraw any panel without an image, and finish it as briefed: ${episode.message}` : episode.message
       took.push({ what: `episode ${i + 1}, ${episode.title}`, ms: await runMessage(page, message) })
     }
   } catch (error) {
@@ -207,7 +221,7 @@ test('the agent makes a multi-episode manhwa on live models, and the run is kept
       for (const [i, id] of (episode.panelIds ?? []).entries()) {
         const p = await readProjectJson(projectsRoot, `panels/${id}.json`)
         const v = p.versions.find((x: any) => x.id === p.currentVersionId) ?? null
-        kept.push({ episode: e + 1, episodeTitle: episode.title, n: i + 1, id: p.id, shot: p.shot, aspect: p.aspect, frame: p.frame, location: p.location ?? null, description: p.description, characters: p.characters, dialogue: p.dialogue.map((d: any) => ({ kind: d.kind, text: d.text })), versions: p.versions.length, version: v ? { status: v.status, error: v.error, check: v.check, imagePath: v.imagePath } : null })
+        kept.push({ episode: e + 1, episodeTitle: episode.title, n: i + 1, id: p.id, shot: p.shot, camera: p.camera ?? '', aspect: p.aspect, frame: p.frame, location: p.location ?? null, description: p.description, characters: p.characters, dialogue: p.dialogue.map((d: any) => ({ kind: d.kind, text: d.text })), versions: p.versions.length, version: v ? { status: v.status, error: v.error, check: v.check, imagePath: v.imagePath } : null, reviews: p.versions.filter((x: any) => x.review).map((x: any) => ({ versionId: x.id, current: x.id === p.currentVersionId, source: x.source, review: x.review })) })
       }
     }
     await writeFile(join(outDir, 'panels.json'), JSON.stringify(kept, null, 2))
@@ -236,7 +250,7 @@ test('the agent makes a multi-episode manhwa on live models, and the run is kept
       `# Live manhwa run: ${label}`,
       '',
       `- Story: ${story.title}. Build: checkout ${checkout} (out/ as built from it).`,
-      `- Agent: Claude Code. Images: ${imageModel ?? 'chatgpt-image'} through the web bridge. Checks: ${visionModel ? `${visionModel} through the bridge` : 'none'}.`,
+      `- Agent: Claude Code. Images: ${imageModel ?? 'chatgpt-image'} through the web bridge. Checks: ${visionModel ? `${visionModel} through the bridge` : 'none'}. Review model: ${reviewModel ?? 'none'}. Reviewer subagent: ${process.env.WEBTOON_CLAUDE_REVIEWER === '1' ? 'on' : 'off'}.`,
       `- Start: ${seed === null ? 'a new project' : `seed ${seed}`}${setup ? ', then the setup message' : ''}; the build's own agent docs.`,
       `- Ended: ${ended}`,
       ...took.map((t) => `- ${t.what}: ${minutes(t.ms)}`),
@@ -250,6 +264,11 @@ test('the agent makes a multi-episode manhwa on live models, and the run is kept
           .filter((p) => p.episode === e + 1)
           .flatMap((p) => [
             `${p.n}. **${p.shot}**, ${p.aspect}, ${p.versions} version(s), check ${checkOf(p)}. ${p.description}`,
+            ...(p.camera ? [`   - camera: ${p.camera}`] : []),
+            ...p.reviews.flatMap((r: any) => [
+              `   - review of ${r.versionId}${r.current ? ' (current)' : ''}: ${r.review.skipped ? `skipped (${r.review.note})` : r.review.verdict}`,
+              ...r.review.issues.map((i: any) => `     - ${i.severity} ${i.area}: ${i.problem} Fix: ${i.fix}`)
+            ]),
             ...p.characters.map((c: any) => `   - cast: action ${JSON.stringify(c.action)}, expression ${JSON.stringify(c.expression)}`),
             ...p.dialogue.map((d: any) => `   - ${d.kind}: ${d.text}`)
           ]),

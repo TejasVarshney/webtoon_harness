@@ -14,12 +14,12 @@
 import { z } from 'zod'
 import { PanelLocationSchema } from './location-schemas'
 import { PanelDrawChoices, PanelDrawChoicesInput } from './panel-draw-choices'
-import { CheckResultSchema, CreatedBySchema, HexColor, Id, ImageStatusSchema, IsoTimestamp, text } from './schema-primitives'
+import { CheckResultSchema, CreatedBySchema, HexColor, Id, ImageStatusSchema, IsoTimestamp, ReviewResultSchema, text } from './schema-primitives'
 import { BackgroundImagePath, checkBackgroundOwner, StripBackgroundSchema } from './strip-background'
 import { PanelCutSchema } from './panel-frame-schemas'
 export { CropAreaSchema, PanelCutSchema } from './panel-frame-schemas'
 
-export { CheckResultSchema } from './schema-primitives'
+export { CheckResultSchema, ReviewIssueSchema, ReviewRegionSchema, ReviewResultSchema } from './schema-primitives'
 export * from './location-schemas'
 
 /** Re-declare an object shape without its `.default()` wrappers, so `.partial()` can't fill them. */
@@ -50,7 +50,7 @@ const VersionSourceSchema = z.enum(['generate', 'edit', 'upload', 'crop'])
 const BeatStatusSchema = z.enum(['planned', 'drawn', 'dropped'])
 export const EndpointKindSchema = z.enum(['anthropic', 'openai', 'gemini', 'mock'])
 export const CapabilitySchema = z.enum(['text', 'vision', 'image-gen', 'image-edit'])
-export const RoleSchema = z.enum(['agent', 'panelChat', 'vision', 'image', 'imageEdit'])
+export const RoleSchema = z.enum(['agent', 'panelChat', 'vision', 'review', 'image', 'imageEdit'])
 
 // ---------------------------------------------------------------------------------------------
 // Project
@@ -66,6 +66,8 @@ export const ProjectMetaSchema = z.object({
   defaultAspect: PanelAspectSchema.default('2:3'),
   autopilotPanels: z.number().int().min(1).default(4),
   consistencyRetries: z.number().int().min(0).default(1),
+  /** Experimental: review every drawn panel with the `review` model and redraw once when it finds a major issue. */
+  autoReview: z.boolean().optional(),
   createdAt: IsoTimestamp,
   updatedAt: IsoTimestamp
 })
@@ -277,7 +279,9 @@ export const VisualFieldsSchema = z.object({
   characters: z.array(PanelCharacterSchema),
   items: z.array(PanelItemSchema),
   /** Missing in a version recorded before panels had locations. */
-  location: PanelLocationSchema.nullable().default(null)
+  location: PanelLocationSchema.nullable().default(null),
+  /** Missing in a version recorded before panels had a camera. */
+  camera: z.string().default('')
 })
 
 export const PanelVersionSchema = z.object({
@@ -293,6 +297,8 @@ export const PanelVersionSchema = z.object({
   /** The visual fields of the panel when this attempt began; null for a version recorded before this was kept. */
   drawnFrom: VisualFieldsSchema.nullable().default(null),
   check: CheckResultSchema.nullable(),
+  /** The panel reviewer's verdict on this version, or null when none ran (see `PanelReviewer`). */
+  review: ReviewResultSchema.nullable().optional(),
   createdAt: IsoTimestamp
 })
 
@@ -310,6 +316,12 @@ export const PanelSchema = z.object({
    * from the one before it. A plain name (a build before locations were saved) reads as none.
    */
   location: z.preprocess((v) => (typeof v === 'string' ? null : v), PanelLocationSchema.nullable()).default(null),
+  /**
+   * Where the camera is and what that makes visible ("The camera lies on the floor at her boots, pointing up: ..."); '' for
+   * none. When set it leads the image prompt as its [CAMERA] line. Its own field, so the agent writes one for each panel
+   * and the camera can be read and changed apart from the action (see `CAMERA_NOTE` for what makes it land).
+   */
+  camera: z.string().default(''),
   shot: ShotTypeSchema,
   aspect: PanelAspectSchema,
   frame: PanelFrameSchema.default('bordered'),
@@ -353,6 +365,7 @@ export const PanelDraftSchema = z.object({
   setting: z.string(),
   /** Null clears it. */
   location: PanelLocationSchema.nullable().optional(),
+  camera: z.string().optional(),
   shot: ShotTypeSchema,
   aspect: PanelAspectSchema.optional(),
   frame: PanelFrameSchema.optional(),
@@ -445,6 +458,7 @@ export const RoleAssignmentsSchema = z.object({
   agent: Id.optional(),
   panelChat: Id.optional(),
   vision: Id.optional(),
+  review: Id.optional(),
   image: Id.optional(),
   imageEdit: Id.optional()
 })

@@ -100,7 +100,7 @@ export function layoutTag(p: Panel): string {
 }
 
 /**
- * One line: id, shot and layout, the location when it has one, cast, the first 160 characters of the description, the
+ * One line: id, shot and layout, the location when it has one, the first 120 characters of the camera when it has one, cast, the first 160 characters of the description, the
  * dialogue and, only when it has any, its items and the first 160 characters of its continuity notes (which carry a
  * scene's layout from panel to panel). `detail` is what follows a cast member's name.
  */
@@ -109,7 +109,8 @@ function panelSummary(p: Panel, names: Map<string, string>, items: Item[], locat
   const shown = p.items.map((entry) => itemNames(entry, items)).map((n) => `${n.name} (${n.usageName})`)
   const at = p.location === null ? '' : ` at ${locationLabel(p.location, locations)}`
   const notes = p.continuityNotes.trim() === '' ? '' : ` | notes: ${oneLine(p.continuityNotes).slice(0, 160)}`
-  return `${p.id} [${layoutTag(p)}]${at} cast: ${cast || 'none'} | ${oneLine(p.description).slice(0, 160)} | dialogue: ${dialogueLine(p, names) || 'none'}${shown.length > 0 ? ` | items: ${shown.join(', ')}` : ''}${notes}`
+  const camera = p.camera.trim() === '' ? '' : ` camera: ${oneLine(p.camera).slice(0, 120)} |`
+  return `${p.id} [${layoutTag(p)}]${at}${camera} cast: ${cast || 'none'} | ${oneLine(p.description).slice(0, 160)} | dialogue: ${dialogueLine(p, names) || 'none'}${shown.length > 0 ? ` | items: ${shown.join(', ')}` : ''}${notes}`
 }
 
 /** The dialogue on one line. With `withPlacement`, a placed line ends ` @x,y` (two decimals); neighbor summaries leave it off. */
@@ -169,6 +170,7 @@ export function buildPanelContext(panel: Panel, roster: Character[], itemRoster:
     ...(layoutParts(panel).length > 0 ? [`layout: ${layoutParts(panel).join(', ')}`] : []),
     `setting: ${oneLine(panel.setting)}`,
     ...(panel.location === null ? [] : [`location: ${locationLabel(panel.location, locations)}`]),
+    ...(panel.camera.trim() === '' ? [] : [`camera: ${oneLine(panel.camera)}`]),
     `description: ${oneLine(panel.description)}`,
     ...(custom.customPrompt === undefined ? [] : [`custom_prompt: ${oneLine(custom.customPrompt)}`]),
     ...(custom.styleOverride === undefined ? [] : [`style_override: ${oneLine(custom.styleOverride)}`]),

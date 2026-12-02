@@ -14,17 +14,18 @@ type Capability = ModelConfig['capabilities'][number]
 type EndpointKind = EndpointConfig['kind']
 
 /** Role declaration order; `clearedRoles` and the view follow it. */
-const ROLES: readonly Role[] = ['agent', 'panelChat', 'vision', 'image', 'imageEdit']
+const ROLES: readonly Role[] = ['agent', 'panelChat', 'vision', 'review', 'image', 'imageEdit']
 
 const REQUIRED_CAPABILITY: Record<Role, Capability> = {
   agent: 'text',
   panelChat: 'text',
   vision: 'vision',
+  review: 'vision',
   image: 'image-gen',
   imageEdit: 'image-edit'
 }
 
-const FALLBACK: Partial<Record<Role, Role>> = { panelChat: 'agent', imageEdit: 'image' }
+const FALLBACK: Partial<Record<Role, Role>> = { panelChat: 'agent', review: 'vision', imageEdit: 'image' }
 
 const KIND_CAPABILITIES: Record<EndpointKind, readonly Capability[]> = {
   anthropic: ['text', 'vision'],

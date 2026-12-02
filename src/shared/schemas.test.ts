@@ -263,7 +263,7 @@ describe('PanelVersion and CheckResult', () => {
     expect(PanelVersionSchema.parse(minimalVersion).drawnFrom).toBeNull()
     const drawnFrom = { description: 'd', setting: 's', shot: 'medium', aspect: '2:3', characters: [], items: [] }
     // One recorded before panels had locations was drawn in none.
-    expect(PanelVersionSchema.parse({ ...minimalVersion, drawnFrom }).drawnFrom).toEqual({ ...drawnFrom, location: null })
+    expect(PanelVersionSchema.parse({ ...minimalVersion, drawnFrom }).drawnFrom).toEqual({ ...drawnFrom, location: null, camera: '' })
   })
 
   it('requires the fields the spec gives no default', () => {

@@ -134,6 +134,27 @@ function endOf(result: Extract<ClaudeStreamEvent, { kind: 'result' }>): RunEnd {
  * through the MCP link (no built-in tools). Its tool calls are logged into the session by the link, so
  * this side only appends the user message, Claude's text replies and the outcome.
  */
+/**
+ * Experimental (WEBTOON_CLAUDE_REVIEWER=1): the run may start a `panel-reviewer` subagent, a fresh Claude that sees only
+ * the panel tools it needs and reviews a drawn panel against the project's panel review checklist. The run gets
+ * Claude Code's `Agent` tool and nothing else of the built-in set.
+ */
+function reviewerSubagent(): boolean {
+  return process.env.WEBTOON_CLAUDE_REVIEWER === '1'
+}
+
+const REVIEWER_AGENT = {
+  'panel-reviewer': {
+    description:
+      "Reviews one drawn webtoon panel as comics (camera, acting, composition, drawing faults, the beat) and says what's wrong, with a fix for each problem. Give it the panel id.",
+    prompt:
+      "You are the panel reviewer of a webtoon project. You never draw or change anything. You get a panel id. First read the checklist with read_workflow_doc {\"name\": \"reference/panel-review-checklist\"} and follow it exactly. " +
+      "Then call get_panel for the panel's fields (camera, description, cast acting, dialogue), list_panels for its neighbours, and view_panel_image for the panel and the one before it. " +
+      "Judge only the panel under review. Answer with only the checklist's JSON object.",
+    tools: ['mcp__webtoon__read_workflow_doc', 'mcp__webtoon__get_panel', 'mcp__webtoon__list_panels', 'mcp__webtoon__view_panel_image']
+  }
+}
+
 export class ClaudeCodeBackend implements AgentBackend {
   private readonly services: Services
   private readonly plugin: ClaudeCodeLink
@@ -264,10 +285,9 @@ export class ClaudeCodeBackend implements AgentBackend {
         // The project folder is the cwd: its `.claude/settings*.json` (hooks run shell commands) must not apply.
         '--setting-sources',
         'user',
-        '--tools',
-        '',
-        '--allowedTools',
-        'mcp__webtoon__*',
+        ...(reviewerSubagent()
+          ? ['--tools', 'Agent', '--allowedTools', 'mcp__webtoon__*', 'Agent', '--agents', JSON.stringify(REVIEWER_AGENT)]
+          : ['--tools', '', '--allowedTools', 'mcp__webtoon__*']),
         ...(resume ? ['--resume', resume] : [])
       ]
       return await this.runProcess(run, { exe, args, prompt, resumed: resume !== null }, ctx, input.sessionId, emit)

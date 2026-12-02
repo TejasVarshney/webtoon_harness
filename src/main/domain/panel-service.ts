@@ -23,6 +23,8 @@ import { continuityOf, panelFromDraft, previewPrompt, withId } from './panel-pre
 import { PanelUsageScanner } from './panel-usage'
 import { composeWithPacks, readSketchFile, storeCroppedImage, storeSketch, storeUploadedImage } from './panel-images'
 import { recordAttempt, recordCheck, type Attempt, type EmitPanelChanged } from './panel-recording'
+import type { PanelReviewer } from './panel-reviewer'
+import { autoReview, reviewPanelVersion } from './panel-reviewing'
 import { grandfatherUnchangedCast, grandfatherUnchangedItems, validatePanelDraft, validatePanelLocation } from './panel-validation'
 import { composePanelPrompt, editPanelPrompt, type PanelPromptReference } from './prompts'
 import { failureMessage, INTERRUPTED, now, type UploadExt } from './records'
@@ -52,6 +54,8 @@ export interface PanelServiceOptions {
   trash: (absPath: string) => Promise<void>
   /** The vision consistency check. Without one, `generate` never checks or retries. */
   checker?: Pick<ConsistencyChecker, 'check'>
+  /** The panel reviewer (`review`, and the project's experimental `autoReview`). Without one, nothing is reviewed. */
+  reviewer?: Pick<PanelReviewer, 'review'>
   /** Draws packed reference images. Without one, a generation drops the references over the image model's cap. */
   packComposer?: PackComposer
 }
@@ -174,6 +178,7 @@ export class PanelService extends PanelUsageScanner {
         description: patch.description ?? current.description,
         setting: patch.setting ?? current.setting,
         location: patch.location === undefined ? current.location : patch.location,
+        camera: patch.camera ?? current.camera,
         shot: patch.shot ?? current.shot,
         aspect: patch.aspect ?? current.aspect,
         frame: patch.frame ?? current.frame,
@@ -210,20 +215,38 @@ export class PanelService extends PanelUsageScanner {
   }
 
   /**
-   * Draws the panel, checks the image when a vision model is assigned, and redraws up to the project's
-   * `consistencyRetries` times while the check fails. Resolves to the version that
-   * became current: the last attempt that landed, which is the passing one when any passed. A first
-   * draw that fails is returned as it is (`failed`, never checked). When the user reverts or uploads
-   * while a check runs, nothing more is redrawn and the version they made current is returned.
-   *
-   * Each draw prepares first (an unknown cast, no image model, ... becomes a `failed`
-   * version and never a throw), appends the version under the panel lock, calls the model OUTSIDE it,
-   * then re-reads and records the outcome under the lock. A ready attempt becomes current when it
-   * lands, a failed one never moves `currentVersionId`. The vision call runs outside the
-   * lock too; its verdict is recorded on the version with the same re-read pattern. An abort of
-   * `opts.signal` stops further checks and redraws and keeps what is recorded. Only an unknown panel throws.
+   * Draws the panel, checks it when a vision model is assigned and redraws up to `consistencyRetries` times while the
+   * check fails, then, with the project's `autoReview`, reviews it and acts on its major issues: one redraw for what
+   * needs a new picture, bubbles moved off a covered face (`reviewAndRedrawOnce`). Resolves to the version that became current. A first draw that fails is returned as it is;
+   * a user's revert or upload during a check stands. Model calls run outside the panel lock and their outcomes are
+   * recorded under it with a re-read; an abort keeps what is recorded. Only an unknown panel throws.
    */
   async generate(ctx: ProjectContext, id: string, opts: { signal?: AbortSignal; extraInstruction?: string } = {}): Promise<PanelVersion> {
+    const landed = await this.drawAndCheck(ctx, id, opts)
+    const { reviewer, characters, episodes } = this.opts
+    if (!reviewer || landed.status !== 'ready' || opts.signal?.aborted || !(await this.opts.projects.getMeta(ctx)).autoReview) return landed
+    return autoReview({ reviewer, characters, episodes, emit: this.emit }, ctx, id, landed, {
+      redraw: (fix) => this.drawAndCheck(ctx, id, { signal: opts.signal, extraInstruction: [opts.extraInstruction, fix].filter(Boolean).join(' ') }),
+      signal: opts.signal
+    })
+  }
+
+  /** Reviews the current ready image and records the verdict on it (unreviewed without a reviewer); throws without a ready image. */
+  async review(ctx: ProjectContext, id: string, opts: { signal?: AbortSignal } = {}): Promise<PanelVersion> {
+    const panel = await this.get(ctx, id)
+    const current = panel.versions.find((v) => v.id === panel.currentVersionId)
+    if (!current || current.status !== 'ready' || current.imagePath === null) throw new Error(`Panel ${id} has no ready image to review`)
+    return (await this.reviewVersion(ctx, id, current, opts.signal)) ?? current
+  }
+
+  /** Reviews one ready version and records the verdict on it; null when the version, its panel or the reviewer is gone. */
+  private async reviewVersion(ctx: ProjectContext, id: string, version: PanelVersion, signal?: AbortSignal): Promise<PanelVersion | null> {
+    const { reviewer, characters, episodes } = this.opts
+    return reviewer ? reviewPanelVersion({ reviewer, characters, episodes, emit: this.emit }, ctx, await this.get(ctx, id), version, signal) : null
+  }
+
+  /** Draws, checks when a vision model is assigned, and redraws while the check fails: see `generate`. */
+  private async drawAndCheck(ctx: ProjectContext, id: string, opts: { signal?: AbortSignal; extraInstruction?: string } = {}): Promise<PanelVersion> {
     let draw = await this.draw(ctx, id, opts)
     const { checker } = this.opts
     if (!checker) return draw.version

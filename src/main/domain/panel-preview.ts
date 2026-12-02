@@ -26,6 +26,7 @@ export function panelFromDraft(draft: PanelDraft, own: { id: string; aspect: Pan
     description: draft.description,
     setting: draft.setting,
     location: draft.location ?? null,
+    camera: draft.camera ?? '',
     shot: draft.shot,
     aspect: own.aspect,
     frame: draft.frame,

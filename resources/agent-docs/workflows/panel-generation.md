@@ -4,6 +4,8 @@
 
 This doc tells you how to draw a new panel with `create_panel` so that the right characters appear, they look like themselves, and the panel continues from the one before it. Read it before your first `create_panel` in a session. For shot and aspect choices, also read `reference/webtoon-style-guide`.
 
+**Drawing a scene, not one panel?** Before the first panel of any scene of 3 or more panels, read `workflows/scene-direction` and `reference/camera-recipes` (once per session), and `reference/power-and-mindset` when the scene shows a power, a fight or a summoning. Plan the scene card and the shot list there first; this doc then draws each line of the list.
+
 What the app does for you when you call `create_panel`:
 
 1. It checks your input: every cast member is a roster character, not archived, with a variation that belongs to them and has a ready reference image; no one is cast twice; every speaker is a roster character; every roster name in the description is cast or declared off-panel.
@@ -23,7 +25,7 @@ Follow these 11 steps for every new panel.
 3. **Choose the cast.** Who is visible in this frame. At most 3 in the foreground. Named characters must be in the roster (R1); unnamed extras are described in words. If a roster item is used or shown, also decide its usage and holder (see Attaching Items).
 4. **Choose variations.** Keep each character's variation from the previous panel, unless the story changes their look.
 5. **Choose shot and aspect.** What the reader must see decides the shot; the pace decides the aspect.
-6. **Write the description and the acting.** The camera first, its height and angle changed from the panel before (`reference/webtoon-style-guide`, Camera Height and Angle), then action and composition placed by landmarks (see Screen Direction); never appearance (R2), never text (R6). Give each cast member a face and body language, not a label (`reference/webtoon-style-guide`, Acting).
+6. **Write the camera, the description and the acting.** The `camera` field first: where the camera is and what that makes visible, its height and angle changed from the panel before (`reference/camera-recipes`). Then the description: action and composition placed by landmarks (see Screen Direction); never appearance (R2), never text (R6). Give each cast member a face and body language, not a label (`reference/webtoon-style-guide`, Acting).
 7. **Write the location and continuity notes.** The panel's `location` (a saved location, its state and the camera), and in `continuityNotes` what else must match.
 8. **Write the dialogue.** Speech, thought, narration and sound effects, in reading order. A character explaining something needs several panels: plan them before you draw the first (see Dialogue and SFX).
 9. **Read the lines back.** Read every line as the reader will, after the panels before it. Could the other character have said it? Does it say what the picture already shows? Is it a stock line? Is there a shorter version? Rewrite before you draw.
@@ -69,6 +71,7 @@ Each panel continues from one earlier image of its episode, which the app sends 
 - **The same location as the panel right before:** that panel, when it is an `establishing`, `wide` or `medium` shot. When it is a tight shot (`close-up`, `extreme-close-up`, `over-the-shoulder`) or an odd angle (`birds-eye`, `worms-eye`), the app goes back to the last open shot of this location instead: a close-up shows too little of the place, and a low angle shows it from a view the image model would copy. The line then reads "Same place as an earlier panel (reference image N). Keep the layout of the place and its landmarks consistent with it."
 - **A different location from the panel right before:** the last panel of this location, so a return after a cutaway or a flashback keeps the place's layout. A location no earlier panel has gets no image: a new place never continues from the last one.
 - **Nothing to continue from** (the first panel of an episode, no ready image): no image, and the [CONTINUITY] line holds only your `continuityNotes`, or is left out when they are empty.
+- **A `birds-eye` panel** continues from nothing and gets no location picture: both are framed at eye level, and the image model copies that instead of drawing from overhead. Its `continuityNotes` and the [LOCATION] line carry the place on their own, so say in the notes what must match.
 
 Give every panel in a place the story returns to its location, and create the location before the first panel there. A new state or camera is still the same location; a new place is a new location. The time and light of this moment go in `setting` or the state, never in a new location. `list_panels` shows each panel's `location`, and `recent_panels` shows it after the shot as `at Night bus stop (Default, camera main)`. A place seen only once can go without a location: the panel then continues from the panel right before.
 
@@ -116,10 +119,11 @@ Pick the aspect by pace (default: the project's default aspect, usually 2:3, whe
 | Aspect | Use for |
 |---|---|
 | `2:3` | Standard panel, most beats. |
+| `9:16` | Tall: establishing shots, entrances, reveals, lunges and falls, powers, a held feeling. About one panel in three is tall. |
+| `1:2`, `1:3` | Very tall: descents, giants, reveals from above or below. |
 | `3:4` | Slightly wider standard panel, two people talking. |
-| `1:1` | Quick beats, reactions, inserts. |
-| `9:16` | Tall drama: a reveal, a fall, a tall place, a slow emotional moment. |
-| `4:3`, `16:9` | Wide places, groups, landscapes, panoramas. |
+| `1:1` | Inserts and reactions, usually beside another panel. |
+| `4:3`, `16:9` | Rare, at most one or two per scene: a panorama or a group that only works wide. |
 
 Do not repeat the same shot three times in a row. More in `reference/webtoon-style-guide`.
 
@@ -149,7 +153,7 @@ To change the usage or the holder of a drawn panel, send the whole `items` list 
 The description is the [ACTION] line of the prompt. Write 1 to 3 sentences, about 20 to 60 words:
 
 1. **Who does what:** "Mina pulls the cord to stop the bus."
-2. **Composition:** where the camera is (its height and angle: "low, three-quarter view", "high, from behind her"), and where things are in the frame, by landmarks: "Mina in the foreground on the left; through the window behind her, the full moon."
+2. **Composition:** where things are in the frame, by landmarks: "Mina in the foreground on the left; through the window behind her, the full moon." The camera itself (height, angle, what is near and far) goes in the `camera` field, not here, written as a recipe the image model follows (`reference/camera-recipes`). Leave `camera` empty only for a plain eye-level shot.
 3. **Key background:** only what matters: "empty seats, flickering ceiling light".
 4. **Mood and light:** "cold blue night light, quiet and tense".
 
@@ -324,7 +328,7 @@ create_panel {
   "setting": "Hillside town above a river, early dawn",
   "location": {"locationId": "loc_9c4a1e7d22", "stateId": "lst_5e2b8f0a16", "camera": "main"},
   "shot": "establishing",
-  "aspect": "16:9",
+  "aspect": "9:16",
   "characters": [],
   "dialogue": [{"speakerId": null, "kind": "narration", "text": "The next morning."}]
 }

@@ -11,7 +11,7 @@ import { PanelValidationError } from '../../domain/panel-service'
 import type { Services } from '../../services'
 import type { ProjectContext } from '../../storage/project-store'
 import { castNames, itemNames, speakerName, type PanelNeighbor } from '../system-prompt'
-import { layoutFields, locationField } from './panel-tools'
+import { cameraField, layoutFields, locationField } from './panel-tools'
 import { ToolError, ToolRegistry, defineTool, type ToolContext, type ToolDefinition, type ToolOutput } from './registry'
 
 /*
@@ -31,6 +31,7 @@ function fieldsView(panel: Panel, roster: Character[], itemRoster: Item[]) {
     gapAfter: panel.gapAfter,
     setting: panel.setting,
     location: panel.location,
+    camera: panel.camera,
     description: panel.description,
     ...customChoicesView(panel),
     continuityNotes: panel.continuityNotes,
@@ -208,6 +209,7 @@ const patchInput = PanelPatchSchema.omit(PanelDrawChoiceKeys).extend({
   description: PanelPatchSchema.shape.description.describe('What happens in the panel: action, composition, mood. No dialogue and no text in the picture.'),
   setting: PanelPatchSchema.shape.setting.describe('Where and when, e.g. "Apartment hallway, evening"'),
   location: locationField,
+  camera: cameraField,
   aspect: PanelPatchSchema.shape.aspect.describe('1:2 and 1:3 are very tall panels for descents, falls and reveals.'),
   ...layoutFields,
   characters: PanelPatchSchema.shape.characters.describe('Who is in the panel (characterId and variationId from the roster), replacing the whole cast. Empty for a scene without characters.'),

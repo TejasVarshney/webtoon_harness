@@ -7,6 +7,7 @@ import { PanelChatRunner } from './agent/panel-chat'
 import { WorkflowDocs } from './agent/workflow-docs'
 import { CharacterService, type PanelUsageLookup } from './domain/character-service'
 import { ConsistencyChecker } from './domain/consistency-checker'
+import { PanelReviewer } from './domain/panel-reviewer'
 import { EpisodeService } from './domain/episode-service'
 import type { ImageOps } from './domain/image-ops'
 import { ImageService } from './domain/image-service'
@@ -107,7 +108,8 @@ export async function createServices(opts: ServicesOptions): Promise<Services> {
   }
   const locations = new LocationService({ bus, images, projects, usage: locationUsage, trash: opts.trash, sheetChecker: checker })
   const episodes = new EpisodeService({ bus })
-  const panels = new PanelService({ bus, projects, episodes, characters, items, locations, images, checker, trash: opts.trash, packComposer: opts.packComposer })
+  const reviewer = new PanelReviewer({ registry, docs, imageOps: opts.imageOps })
+  const panels = new PanelService({ bus, projects, episodes, characters, items, locations, images, checker, reviewer, trash: opts.trash, packComposer: opts.packComposer })
   const story = new StoryService({ bus })
   const styleLibrary = new StyleLibrary(join(opts.userDataDir, 'styles.json'))
   await styleLibrary.load()

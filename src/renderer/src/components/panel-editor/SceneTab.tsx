@@ -16,6 +16,7 @@ export interface SceneFields {
   description: FieldAutosave<Panel['description']>
   setting: FieldAutosave<Panel['setting']>
   location: FieldAutosave<Panel['location']>
+  camera: FieldAutosave<Panel['camera']>
   shot: FieldAutosave<Panel['shot']>
   aspect: FieldAutosave<Panel['aspect']>
   frame: FieldAutosave<Panel['frame']>
@@ -133,7 +134,7 @@ export function SceneTab({ fields }: { fields: SceneFields }) {
   const tallNoteId = useId()
   // A tall panel fades at its edges instead of having a frame, whatever its frame says.
   const tall = isTallAspect(fields.aspect.value)
-  const { description, setting, location, shot, aspect, frame, promptOverride } = fields
+  const { description, setting, location, camera, shot, aspect, frame, promptOverride } = fields
   return (
     <div className="scene-tab">
       <Field label="Description">
@@ -155,6 +156,19 @@ export function SceneTab({ fields }: { fields: SceneFields }) {
       )}
       <Field label="Setting">{(id) => <input id={id} value={setting.value} placeholder="Where and when" onChange={(e) => setting.set(e.target.value)} onBlur={setting.flush} />}</Field>
       <LocationPicker field={location} />
+      <Field label="Camera direction">
+        {(id) => (
+          <textarea
+            id={id}
+            rows={2}
+            value={camera.value}
+            placeholder="Where the camera is and what it sees, e.g. on the floor at her boots, looking up at her face"
+            title="Leads the image prompt, so the picture is composed from this camera position."
+            onChange={(e) => camera.set(e.target.value)}
+            onBlur={camera.flush}
+          />
+        )}
+      </Field>
       <div className="field-row">
         <Field label="Shot">{(id) => <Choice id={id} field={shot} options={SHOTS} />}</Field>
         <Field label="Aspect">{(id) => <Choice id={id} field={aspect} options={ASPECTS} />}</Field>

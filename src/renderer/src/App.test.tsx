@@ -18,7 +18,7 @@ vi.mock('./components/panel-editor/PanelWorkspace', () => ({ PanelWorkspace: () 
 const NOW = '2026-10-21T10:00:00.000Z'
 const P = 'prj_aaaaaaaaaa'
 const S = 'ses_0000000001'
-const emptyView: ModelRegistryView = { endpoints: [], models: [], roles: {}, effectiveRoles: { agent: null, panelChat: null, vision: null, image: null, imageEdit: null } }
+const emptyView: ModelRegistryView = { endpoints: [], models: [], roles: {}, effectiveRoles: { agent: null, panelChat: null, vision: null, review: null, image: null, imageEdit: null } }
 
 beforeEach(() => {
   useAppStore.setState({ ...initialAppState })

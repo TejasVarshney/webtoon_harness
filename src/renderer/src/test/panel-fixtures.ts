@@ -43,6 +43,7 @@ export function panel(o: Partial<Panel> = {}): Panel {
     characters: [],
     items: [],
     dialogue: [],
+    camera: '',
     continuityNotes: '',
     offPanelMentions: [],
     referencePanelIds: [],

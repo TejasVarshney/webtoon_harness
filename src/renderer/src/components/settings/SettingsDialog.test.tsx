@@ -8,7 +8,7 @@ import { SettingsDialog } from './SettingsDialog'
 
 describe('SettingsDialog', () => {
   it('closes on Escape', async () => {
-    useModelsStore.setState({ view: { endpoints: [], models: [], roles: {}, effectiveRoles: { agent: null, panelChat: null, vision: null, image: null, imageEdit: null } } })
+    useModelsStore.setState({ view: { endpoints: [], models: [], roles: {}, effectiveRoles: { agent: null, panelChat: null, vision: null, review: null, image: null, imageEdit: null } } })
     installFakeApi({})
     const onClose = vi.fn()
     render(<SettingsDialog onClose={onClose} />)
@@ -18,7 +18,7 @@ describe('SettingsDialog', () => {
   })
 
   it('opens on Models and switches to the Workflow docs tab', async () => {
-    useModelsStore.setState({ view: { endpoints: [], models: [], roles: {}, effectiveRoles: { agent: null, panelChat: null, vision: null, image: null, imageEdit: null } } })
+    useModelsStore.setState({ view: { endpoints: [], models: [], roles: {}, effectiveRoles: { agent: null, panelChat: null, vision: null, review: null, image: null, imageEdit: null } } })
     useAppStore.setState({ ...initialAppState, projectId: 'prj_0000000001' })
     installFakeApi({ 'docs:list': () => [{ name: 'AGENTS', title: 'Webtoon Agent' }] })
     render(<SettingsDialog onClose={() => undefined} />)
@@ -31,7 +31,7 @@ describe('SettingsDialog', () => {
   })
 
   it('has a Plugins tab', async () => {
-    useModelsStore.setState({ view: { endpoints: [], models: [], roles: {}, effectiveRoles: { agent: null, panelChat: null, vision: null, image: null, imageEdit: null } } })
+    useModelsStore.setState({ view: { endpoints: [], models: [], roles: {}, effectiveRoles: { agent: null, panelChat: null, vision: null, review: null, image: null, imageEdit: null } } })
     installFakeApi({ 'plugins:list': () => [], 'plugins:loadError': () => null })
     render(<SettingsDialog onClose={() => undefined} />)
     await userEvent.click(screen.getByRole('tab', { name: 'Plugins' }))

@@ -50,13 +50,13 @@ function drawn(over: Partial<Panel> = {}): Panel {
 }
 
 describe('visualFields', () => {
-  it('lists the seven fields the picture shows, in order', () => {
-    expect(VISUAL_FIELDS).toEqual(['description', 'setting', 'location', 'shot', 'aspect', 'characters', 'items'])
+  it('lists the eight fields the picture shows, in order', () => {
+    expect(VISUAL_FIELDS).toEqual(['description', 'setting', 'location', 'camera', 'shot', 'aspect', 'characters', 'items'])
   })
 
   it('copies exactly those fields from a panel', () => {
     const p = makePanel({ characters: [CAST], items: [ITEM], location: PLACE })
-    expect(visualFields(p)).toEqual({ description: p.description, setting: p.setting, location: PLACE, shot: p.shot, aspect: p.aspect, characters: [CAST], items: [ITEM] })
+    expect(visualFields(p)).toEqual({ description: p.description, setting: p.setting, location: PLACE, camera: p.camera, shot: p.shot, aspect: p.aspect, characters: [CAST], items: [ITEM] })
   })
 })
 
