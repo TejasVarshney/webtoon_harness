@@ -14,6 +14,7 @@
  * - WEBTOON_LIVE_MANHWA_MESSAGE_MINUTES: how long one message may run (default 60); a long episode needs more.
  * - WEBTOON_LIVE_MANHWA_FROM_EPISODE=<n> starts at episode n, for a run that stopped (the image site's limit): point the
  *   seed at the kept project (it holds the episodes drawn so far), and episode n's message is sent as a resume.
+ *   WEBTOON_LIVE_MANHWA_RESUME=1 sends the first episode's message as a resume too, for a run that stopped inside it.
  * - BRIDGE_IMAGE_MODEL picks the bridge's image model (e.g. gemini-image); WEBTOON_LIVE_MANHWA_VISION=<model> turns the
  *   consistency check on with that bridge model (e.g. gemini); without it nothing is checked.
  * - WEBTOON_LIVE_MANHWA_REVIEW=<model> assigns that bridge model (e.g. gemini) to the panel review role, for `review_panel`
@@ -139,7 +140,7 @@ test('the agent makes a multi-episode manhwa on live models, and the run is kept
   const saveSeed = process.env.WEBTOON_LIVE_MANHWA_SAVE_SEED ? resolve(process.env.WEBTOON_LIVE_MANHWA_SAVE_SEED) : null
   const episodeCount = Math.min(story.episodes.length, Number(process.env.WEBTOON_LIVE_MANHWA_EPISODES ?? story.episodes.length))
   const fromEpisode = Math.max(1, Number(process.env.WEBTOON_LIVE_MANHWA_FROM_EPISODE ?? 1))
-  const resuming = process.env.WEBTOON_LIVE_MANHWA_FROM_EPISODE !== undefined
+  const resuming = fromEpisode > 1 || process.env.WEBTOON_LIVE_MANHWA_RESUME === '1'
   const outDir = resolve('live-runs', label)
   await mkdir(join(outDir, 'panels'), { recursive: true })
 
