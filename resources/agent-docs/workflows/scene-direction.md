@@ -73,7 +73,6 @@ Read the list top to bottom and fix it until all of these hold:
 - **At least one in three panels is not at eye level.** Low, high, overhead, tilted or from behind. Eye level is the rest, not the default.
 - **Every scene opens with where we are** (an establishing, a wide, or an overhead that maps the room) and **re-establishes** after 6 to 8 close panels.
 - **The turn is the biggest panel**: tall (`9:16`, `1:2`) or borderless, alone in its row, after a build-up panel.
-- **Tall, not wide.** About one panel in three is tall (`9:16`, `1:2`, `1:3`) and most of the rest `2:3`; at most one or two wide (`4:3`, `16:9`) per scene. An establishing shot or an action move is tall by default (`reference/webtoon-style-guide`, Panel Aspects).
 - **Every big moment gets a reaction panel** right after it: a face, a body, a witness.
 - **Rhythm:** after 2 or 3 talking panels, a panel without words (an insert, the place, a reaction).
 - **Inserts:** at least one hand, object or detail panel per scene. They say what a line would have said.
