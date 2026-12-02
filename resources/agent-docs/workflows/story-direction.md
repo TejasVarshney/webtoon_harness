@@ -158,8 +158,8 @@ The result's `episode.id` is the id for `add_beats`, `list_panels` and `create_p
 
 A webtoon is read by scrolling down. Time on screen is space on the page:
 
-- **Fast** (action, panic, comedy beats): several small or square panels (1:1, 3:4), medium and close-up shots, little dialogue. Fast means short panels, not fewer of them: a fight is fast and still shows every exchange that matters.
-- **Slow** (awe, sadness, a quiet moment): one tall panel (9:16) or a wide establishing panel, few or no words.
+- **Fast** (action, panic, comedy beats): panels side by side (`beside`), tall slanted panels for moves, medium and close-up shots, little dialogue. Fast means short panels, not fewer of them: a fight is fast and still shows every exchange that matters.
+- **Slow** (awe, sadness, a quiet moment): one tall panel (9:16, 1:2) or a tall establishing panel, few or no words.
 - **Reveal**: put the reveal in its own panel after a build-up panel. The reader scrolls into it.
 - **Silence**: a panel with no dialogue is a pause. Use one after a big line.
 - **Rhythm**: a common pattern is wide (where) → medium (who and what) → close-up (how they feel). Do not use the same shot three times in a row.

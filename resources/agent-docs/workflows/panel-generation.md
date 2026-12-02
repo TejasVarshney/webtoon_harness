@@ -119,10 +119,11 @@ Pick the aspect by pace (default: the project's default aspect, usually 2:3, whe
 | Aspect | Use for |
 |---|---|
 | `2:3` | Standard panel, most beats. |
+| `9:16` | Tall: establishing shots, entrances, reveals, lunges and falls, powers, a held feeling. About one panel in three is tall. |
+| `1:2`, `1:3` | Very tall: descents, giants, reveals from above or below. |
 | `3:4` | Slightly wider standard panel, two people talking. |
-| `1:1` | Quick beats, reactions, inserts. |
-| `9:16` | Tall drama: a reveal, a fall, a tall place, a slow emotional moment. |
-| `4:3`, `16:9` | Wide places, groups, landscapes, panoramas. |
+| `1:1` | Inserts and reactions, usually beside another panel. |
+| `4:3`, `16:9` | Rare, at most one or two per scene: a panorama or a group that only works wide. |
 
 Do not repeat the same shot three times in a row. More in `reference/webtoon-style-guide`.
 
@@ -327,7 +328,7 @@ create_panel {
   "setting": "Hillside town above a river, early dawn",
   "location": {"locationId": "loc_9c4a1e7d22", "stateId": "lst_5e2b8f0a16", "camera": "main"},
   "shot": "establishing",
-  "aspect": "16:9",
+  "aspect": "9:16",
   "characters": [],
   "dialogue": [{"speakerId": null, "kind": "narration", "text": "The next morning."}]
 }

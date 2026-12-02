@@ -14,22 +14,25 @@ This is a reference for the visual choices of a panel: format, aspect, shot, pac
 
 `aspect` is the panel's width:height. Leave it out to use the project default (usually 2:3).
 
+A webtoon is one column read on a phone: the width is fixed and the height is free. Tall panels are what the format does best, so most panels are upright and many are tall. A wide panel is a thin strip in that column, and a square one reads as a slide.
+
 | Aspect | Shape | Use it for | Avoid it for |
 |---|---|---|---|
 | `2:3` | Upright | The standard panel. Most beats: one or two characters doing something. | Wide groups, landscapes. |
+| `9:16` | Tall | Anything with height or weight: an establishing shot (sky above, the place below, people small), an entrance, a reveal at the bottom, a lunge or a fall, a figure under a huge sky or a giant, a power, a close-up that holds a feeling, a slow pause. | A quick back-and-forth (use `2:3` beside each other). |
+| `1:2`, `1:3` | Very tall | Descents, falls, tall structures, a giant over a small figure, reveals from above or below. The image is drawn at 9:16 and its top and bottom fade out, so keep them plain. | Anything that needs a frame or a face-to-face scene. |
 | `3:4` | Slightly upright | Two people talking face to face; a small group in a room. | Tall reveals. |
-| `1:1` | Square | Quick beats: a reaction, an insert of an object, a fast exchange. Several in a row feel fast. | Establishing a place. |
-| `9:16` | Tall | Drama in height: a reveal at the bottom, a fall, a tall building, a figure under a huge sky, a slow emotional pause. | Conversations (too much empty space). |
-| `4:3` | Wide | A room with several people, a street, a car interior. | Single faces. |
-| `16:9` | Very wide | Landscapes, panoramas, a big crowd, an establishing shot of a town. | Close-ups. |
-| `1:2`, `1:3` | Very tall | Descents, falls, tall structures, reveals from above or below. The image is drawn at 9:16 and its top and bottom fade out, so keep them plain. | Anything that needs a frame or a face-to-face scene. |
+| `1:1` | Square | An insert (a hand, an object) or a reaction, usually beside another panel. | Establishing a place; action. |
+| `4:3` | Wide | Rare: a group that must be seen side by side, a room's layout when an overhead won't do. | Single faces; establishing shots (draw them tall). |
+| `16:9` | Very wide | Rarest: a panorama that only works wide, such as a horizon or a battle line. | Close-ups; most establishing shots. |
 
 Rules of thumb:
 
-- Most panels in an episode are `2:3` or `3:4`. Use the others on purpose.
-- A `9:16` panel slows the reader down: save it for 1 or 2 key moments per episode.
-- A run of `1:1` panels speeds the reader up: use it for action, comedy and panic.
-- Wide panels (`4:3`, `16:9`) are rare in a vertical strip; use them for places and groups.
+- **About one panel in three is tall** (`9:16`, `1:2` or `1:3`), and most of the rest are `2:3`. Count the shapes in your shot list.
+- **At most one or two wide panels** (`4:3`, `16:9`) per scene.
+- **Establishing shots are tall by default:** sky or ceiling above, the place in the middle, the characters small near the bottom.
+- **Action is tall:** a lunge from top to bottom, a fall, a blow that crosses the panel (`frame: slanted`). A run of square panels reads as a slideshow.
+- **Speed comes from short lines, close shots and panels side by side** (`beside`), not from square or wide shapes.
 
 ## Panel Layout
 
@@ -64,7 +67,7 @@ Good sequences:
 - **Scene opening:** `establishing` → `wide` → `medium`.
 - **Conversation:** `medium` (both) → `over-the-shoulder` (A seen past B) → `over-the-shoulder` (B seen past A) → `close-up` (the key line).
 - **Reveal:** `close-up` (a reaction) → `extreme-close-up` (eyes) → `wide` or a tall `9:16` panel (what they see).
-- **Action:** `wide` (the move) → `1:1` `close-up` (the impact or the face) → `wide` (the result).
+- **Action:** a tall slanted panel (the move) → `close-up` (the impact or the face) → a tall `wide` (the result).
 
 Avoid the same shot three panels in a row; vary the distance to keep the strip alive.
 
@@ -109,8 +112,8 @@ Faces and bodies carry the story; the words only add to them. A label ("sad", "a
 The space between panels (the gutter) is set per panel with `gapAfter` (see Panel Layout). Control pacing with that and with what each panel shows:
 
 - **One beat per panel** (R5). The reader gets one new thing per scroll.
-- **To slow down:** a silent panel (`"dialogue": []`), a tall `9:16` panel, a wide establishing panel, or a close-up of a face holding a feeling.
-- **To speed up:** several square `1:1` panels in a row, short lines, close and medium shots, sound effects.
+- **To slow down:** a silent panel (`"dialogue": []`), a tall `9:16` or `1:2` panel, a tall establishing panel, or a close-up of a face holding a feeling.
+- **To speed up:** panels side by side (`beside`), short lines, close and medium shots, sound effects.
 - **To show time passing:** `gapAfter: long` before the change, an establishing shot of the place at a new time of day, or a narration line ("Three days later.").
 - **For a reveal:** build up in one panel (a reaction, a hand on a door handle), then put the reveal alone in the next panel, often tall.
 - **For a cliffhanger:** end the episode on a face, a figure, or a line that raises a question. Do not explain it in the same panel.
@@ -201,9 +204,9 @@ The style preset fixes the drawing style; you keep color and light consistent th
 Use the bible's Tone section to decide the genre; these notes give typical choices.
 
 - **Romance:** many `medium` and `close-up` shots; eyes and hands in `extreme-close-up`; soft warm light; silent beats after confessions; tall panels for the big moment.
-- **Action:** `wide` shots for moves, `1:1` close-ups for impacts, `worms-eye` for a powerful opponent; motion and debris described in the description; short lines; sound effects.
+- **Action:** tall slanted panels for moves, close-ups for impacts, `worms-eye` for a powerful opponent; motion and debris described in the description; short lines; sound effects.
 - **Horror and thriller:** dark settings with one light source; `extreme-close-up` on eyes and details; slow build-ups of silent panels; the scare alone in a tall panel; cold or sickly colors.
-- **Comedy:** fast `1:1` panels; exaggerated expressions in the cast `expression` field; a silent "reaction" panel after the punchline; bright even light.
+- **Comedy:** quick panels side by side; exaggerated expressions in the cast `expression` field; a silent "reaction" panel after the punchline; bright even light.
 - **Slice of life:** `establishing` shots of everyday places; `medium` shots of small actions; warm natural light; quiet panels.
-- **Fantasy:** `establishing` and `16:9` panels to show the world; `worms-eye` for magic and monsters; the rules of magic kept as in the bible's World section; transformations as `form` variations.
+- **Fantasy:** tall `establishing` panels (`9:16`, `1:2`) to show the world; `worms-eye` for magic and monsters; the rules of magic kept as in the bible's World section; transformations as `form` variations.
 - **Mystery:** clues shown in `extreme-close-up` inserts; the same object shown again later; narration for the detective's thoughts; cliffhangers on a discovered clue.
