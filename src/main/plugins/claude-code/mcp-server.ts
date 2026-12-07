@@ -11,7 +11,7 @@ import {
   type ServerNotification,
   type ServerRequest
 } from '@modelcontextprotocol/sdk/types.js'
-import { NO_PROJECT, type McpTarget, type McpToolAdapter } from './mcp-tools'
+import { CONNECTION_INSTRUCTIONS, NO_PROJECT, type McpTarget, type McpToolAdapter } from './mcp-tools'
 import type { DriverSessionLog } from './session-log'
 
 const HOST = '127.0.0.1'
@@ -224,18 +224,19 @@ export class McpLinkServer {
   }
 
   /**
-   * The adapter's instructions for the project the initialize request acts on. When the project prompt cannot be
-   * built (the named project does not open, AGENTS.md missing, a read error) the connection paragraph alone is sent,
-   * so the link still connects. A backend run (it names its project) gets the paragraph alone too: the backend passes
-   * the whole prompt as a system prompt file, and Claude Code would cut a copy here to its first 4,096 characters.
+   * The instructions for the initialize request. Claude Code cuts instructions to their first 4,096 characters, so a
+   * client that names no project (the user's own) gets the adapter's digest of the window project's AGENTS.md, which
+   * fits and points to the whole guide. When it cannot be built (AGENTS.md missing, a read error) the connection
+   * paragraph alone is sent, so the link still connects. A backend run (it names its project) gets the paragraph alone
+   * too: the backend passes the whole prompt as a system prompt file.
    */
   private async instructions(headers: Headers): Promise<string> {
-    if (namedTarget(headers).projectId !== null) return this.adapter.instructions(null)
+    if (namedTarget(headers).projectId !== null) return CONNECTION_INSTRUCTIONS
     try {
       return await this.adapter.instructions((await this.adapter.target(namedTarget(headers)))?.ctx ?? null)
     } catch (error) {
       console.error('MCP link: the project instructions could not be built', error)
-      return this.adapter.instructions(null)
+      return CONNECTION_INSTRUCTIONS
     }
   }
 

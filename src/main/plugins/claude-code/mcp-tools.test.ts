@@ -1,15 +1,16 @@
 import fs from 'node:fs'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import { loadImageForTextModel } from '../../domain/image-ops'
 import { buildAgentTools } from '../../agent/tools'
 import { defineTool, ToolRegistry } from '../../agent/tools/registry'
 import { encodeSolidPng } from '../../models/providers/png'
 import { testServices, type TestServices } from '../../test/test-services'
-import { McpToolAdapter, NO_PROJECT } from './mcp-tools'
+import { CONNECTION_INSTRUCTIONS, McpToolAdapter, NO_PROJECT } from './mcp-tools'
 
 let s: TestServices | undefined
 afterEach(async () => {
+  vi.restoreAllMocks()
   await s?.cleanup()
   s = undefined
 })
@@ -207,18 +208,68 @@ describe('McpToolAdapter', () => {
     const paragraph =
       'You are connected to the Webtoon AI Harness through MCP. Call `get_project_state` before you plan or draw, and again after the user may have changed things. Read workflow docs with `read_workflow_doc`.'
 
-    it('is the connection paragraph alone without a project', async () => {
-      const { adapter } = await setup()
-      const text = await adapter.instructions(null)
-      expect(text).toBe(paragraph)
-      expect(text).toContain('get_project_state')
+    const pointer =
+      'The agent guide is too long to send as MCP instructions: read it whole before your first task with `read_workflow_doc` {"name": "AGENTS"}. It has the operating loop, the tool catalog, failure handling and the Workflow Docs Index, which says which doc to read with `read_workflow_doc` before which task. Your messages carry no `<project_state>` block: where the guide relies on one, call `get_project_state`.'
+    const head = `${paragraph}\n\n${pointer}`
+    const cutNote = '[The digest is cut here to fit. The full guide has the rest.]'
+
+    it('exports the connection paragraph, which backend runs get', () => {
+      expect(CONNECTION_INSTRUCTIONS).toBe(paragraph)
     })
 
-    it('puts the project prompt before the connection paragraph', async () => {
-      const { adapter, ctx } = await setup()
+    it('is the paragraph and the pointer to the guide without a project', async () => {
+      const { adapter } = await setup()
+      expect(await adapter.instructions(null)).toBe(head)
+    })
+
+    it("is a digest of the project's guide within 4,096 characters, pointing to the whole guide", async () => {
+      const { adapter, ctx, s } = await setup()
       const text = await adapter.instructions(ctx)
-      expect(text.endsWith(`\n\n${paragraph}`)).toBe(true)
-      expect(text.length).toBeGreaterThan(paragraph.length + 100)
+      // Claude Code keeps only the first 4,096 characters of a server's instructions.
+      expect(text.length).toBeLessThanOrEqual(4096)
+      expect(text.startsWith(`${head}\n\n## Mission\n\nYou co-create one vertical-scroll webtoon`)).toBe(true)
+      // The Mission up to its first subsection, then each rule's headline without its details.
+      expect(text).toContain('The user works in the same project at the same time')
+      expect(text).not.toContain('How to read the examples')
+      const agentsMd = await s.docs.agentsMd(ctx)
+      const headlines = agentsMd.split(/\r?\n/).filter((line) => /^\*\*R\d+\b/.test(line))
+      expect(headlines).toHaveLength(12)
+      for (const line of headlines) expect(text).toContain(line)
+      expect(text).toContain('## Hard Rules\n\nThese rules hold in every chat')
+      expect(text).not.toContain('Unnamed extras')
+      expect(text).not.toContain('## Tool Catalog')
+      // The shipped guide fits whole: a Mission that grows past the room left would cut the last rules.
+      expect(text).not.toContain(cutNote)
+    })
+
+    it('reads a guide with Windows line endings the same way', async () => {
+      const { adapter, ctx, s } = await setup()
+      const expected = await adapter.instructions(ctx)
+      const agentsMd = await s.docs.agentsMd(ctx)
+      vi.spyOn(s.docs, 'agentsMd').mockResolvedValue(agentsMd.replace(/\r?\n/g, '\r\n'))
+      expect(await adapter.instructions(ctx)).toBe(expected)
+    })
+
+    it('cuts a guide too long to fit at a line, and never the head', async () => {
+      const { adapter, ctx, s } = await setup()
+      vi.spyOn(s.docs, 'agentsMd').mockResolvedValue(`# Webtoon Agent\n\n## Mission\n\n${'Draw one beat per panel.\n'.repeat(400)}\n## Hard Rules\n\n**R1 Roster first** — create them first.\n`)
+      const text = await adapter.instructions(ctx)
+      expect(text.length).toBeLessThanOrEqual(4096)
+      expect(text.startsWith(`${head}\n\n## Mission\n\nDraw one beat per panel.\n`)).toBe(true)
+      expect(text.endsWith(`Draw one beat per panel.\n\n${cutNote}`)).toBe(true)
+      expect(text).not.toContain('R1 Roster first')
+    })
+
+    it('leaves out a heading whose first line does not fit', async () => {
+      const { adapter, ctx, s } = await setup()
+      vi.spyOn(s.docs, 'agentsMd').mockResolvedValue(`# Webtoon Agent\n\n## Mission\n\n${'x'.repeat(5000)}\n`)
+      expect(await adapter.instructions(ctx)).toBe(`${head}\n\n${cutNote}`)
+    })
+
+    it('is the head alone for a guide with neither a Mission nor Hard Rules', async () => {
+      const { adapter, ctx, s } = await setup()
+      vi.spyOn(s.docs, 'agentsMd').mockResolvedValue('# My guide\n\nDraw nicely.\n')
+      expect(await adapter.instructions(ctx)).toBe(head)
     })
   })
 
