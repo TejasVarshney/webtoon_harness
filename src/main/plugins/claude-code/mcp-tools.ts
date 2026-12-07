@@ -22,11 +22,15 @@ const PROJECT_STATE_SPEC: ToolSpec = {
   inputSchema: { type: 'object', properties: {} }
 }
 
-const CONNECTION_INSTRUCTIONS =
+/** The instructions of a backend run, whose whole prompt comes as a system prompt file, and of any client when the project's guide cannot be read. */
+export const CONNECTION_INSTRUCTIONS =
   'You are connected to the Webtoon AI Harness through MCP. Call `get_project_state` before you plan or draw, and again after the user may have changed things. Read workflow docs with `read_workflow_doc`.'
 
 const GUIDE_POINTER =
-  'These instructions are a digest of the agent guide, which is too long to send as MCP instructions. Read the whole guide before your first task: `read_workflow_doc` {"name": "AGENTS"}. It has the operating loop, the tool catalog, failure handling and the Workflow Docs Index, which says which doc to read with `read_workflow_doc` before which task. Your messages carry no `<project_state>` block: where the guide relies on one, call `get_project_state`.'
+  'The agent guide is too long to send as MCP instructions: read it whole before your first task with `read_workflow_doc` {"name": "AGENTS"}. It has the operating loop, the tool catalog, failure handling and the Workflow Docs Index, which says which doc to read with `read_workflow_doc` before which task. Your messages carry no `<project_state>` block: where the guide relies on one, call `get_project_state`.'
+
+/** What a client that names no project gets before any of the guide: the connection paragraph and where the guide is. */
+const HEAD = `${CONNECTION_INSTRUCTIONS}\n\n${GUIDE_POINTER}`
 
 const CUT_NOTE = '[The digest is cut here to fit. The full guide has the rest.]'
 
@@ -34,13 +38,11 @@ const CUT_NOTE = '[The digest is cut here to fit. The full guide has the rest.]'
 const INSTRUCTIONS_LIMIT = 4096
 
 /**
- * The instructions of a client that names no project, such as the user's own Claude Code: the connection paragraph and
- * a pointer to the whole guide, then the Mission of the project's AGENTS.md up to its first subsection and its Hard
- * Rules without their details (each rule's headline). A guide that would not fit in INSTRUCTIONS_LIMIT is cut after a
- * whole line, and the connection paragraph and pointer never are.
+ * The HEAD, then the Mission of the project's AGENTS.md up to its first subsection and its Hard Rules without their
+ * details (each rule's headline). A guide that would not fit in INSTRUCTIONS_LIMIT is cut after a whole line; the
+ * HEAD never is.
  */
 function instructionsDigest(agentsMd: string): string {
-  const head = `${CONNECTION_INSTRUCTIONS}\n\n${GUIDE_POINTER}`
   const mission = extractSection(agentsMd, 'Mission').split('\n')
   const subsection = mission.findIndex((line) => line.startsWith('### '))
   const rules = extractSection(agentsMd, 'Hard Rules')
@@ -55,10 +57,10 @@ function instructionsDigest(agentsMd: string): string {
     .filter(([, text]) => text !== '')
     .map(([heading, text]) => `## ${heading}\n\n${text}`)
     .join('\n\n')
-  const whole = body === '' ? head : `${head}\n\n${body}`
+  const whole = body === '' ? HEAD : `${HEAD}\n\n${body}`
   if (whole.length <= INSTRUCTIONS_LIMIT) return whole
   // Counts a newline after every kept line, one more than the join adds, so the result stays within the limit.
-  let size = head.length + CUT_NOTE.length + '\n\n'.length * 2
+  let size = HEAD.length + CUT_NOTE.length + '\n\n'.length * 2
   const kept: string[] = []
   for (const line of body.split('\n')) {
     if (size + line.length + 1 > INSTRUCTIONS_LIMIT) break
@@ -67,7 +69,7 @@ function instructionsDigest(agentsMd: string): string {
   }
   // A heading or a blank line has nothing after it once the cut falls there.
   while (kept.length > 0 && (kept[kept.length - 1].trim() === '' || kept[kept.length - 1].startsWith('## '))) kept.pop()
-  return [head, kept.join('\n'), CUT_NOTE].filter((part) => part !== '').join('\n\n')
+  return [HEAD, kept.join('\n'), CUT_NOTE].filter((part) => part !== '').join('\n\n')
 }
 
 export type McpContent = { type: 'text'; text: string } | { type: 'image'; data: string; mimeType: string }
@@ -152,11 +154,13 @@ export class McpToolAdapter {
   }
 
   /**
-   * For a project, a digest of its AGENTS.md within 4,096 characters that points to the whole guide, which the client
-   * reads with `read_workflow_doc`; the connection paragraph alone with no project. Throws when AGENTS.md cannot be read.
+   * The instructions of a client that names no project, such as the user's own Claude Code: a digest of the project's
+   * AGENTS.md within 4,096 characters that points to the whole guide, which the client reads with `read_workflow_doc`.
+   * With no project open, the paragraph and pointer alone: instructions are fixed when the client connects, and the
+   * guide reads once a project is open. Throws when AGENTS.md cannot be read.
    */
   async instructions(ctx: ProjectContext | null): Promise<string> {
-    if (!ctx) return CONNECTION_INSTRUCTIONS
+    if (!ctx) return HEAD
     return instructionsDigest(await this.services.docs.agentsMd(ctx))
   }
 

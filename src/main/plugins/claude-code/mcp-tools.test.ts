@@ -6,7 +6,7 @@ import { buildAgentTools } from '../../agent/tools'
 import { defineTool, ToolRegistry } from '../../agent/tools/registry'
 import { encodeSolidPng } from '../../models/providers/png'
 import { testServices, type TestServices } from '../../test/test-services'
-import { McpToolAdapter, NO_PROJECT } from './mcp-tools'
+import { CONNECTION_INSTRUCTIONS, McpToolAdapter, NO_PROJECT } from './mcp-tools'
 
 let s: TestServices | undefined
 afterEach(async () => {
@@ -208,17 +208,19 @@ describe('McpToolAdapter', () => {
     const paragraph =
       'You are connected to the Webtoon AI Harness through MCP. Call `get_project_state` before you plan or draw, and again after the user may have changed things. Read workflow docs with `read_workflow_doc`.'
 
-    it('is the connection paragraph alone without a project', async () => {
-      const { adapter } = await setup()
-      const text = await adapter.instructions(null)
-      expect(text).toBe(paragraph)
-      expect(text).toContain('get_project_state')
-    })
-
     const pointer =
-      'These instructions are a digest of the agent guide, which is too long to send as MCP instructions. Read the whole guide before your first task: `read_workflow_doc` {"name": "AGENTS"}. It has the operating loop, the tool catalog, failure handling and the Workflow Docs Index, which says which doc to read with `read_workflow_doc` before which task. Your messages carry no `<project_state>` block: where the guide relies on one, call `get_project_state`.'
+      'The agent guide is too long to send as MCP instructions: read it whole before your first task with `read_workflow_doc` {"name": "AGENTS"}. It has the operating loop, the tool catalog, failure handling and the Workflow Docs Index, which says which doc to read with `read_workflow_doc` before which task. Your messages carry no `<project_state>` block: where the guide relies on one, call `get_project_state`.'
     const head = `${paragraph}\n\n${pointer}`
     const cutNote = '[The digest is cut here to fit. The full guide has the rest.]'
+
+    it('exports the connection paragraph, which backend runs get', () => {
+      expect(CONNECTION_INSTRUCTIONS).toBe(paragraph)
+    })
+
+    it('is the paragraph and the pointer to the guide without a project', async () => {
+      const { adapter } = await setup()
+      expect(await adapter.instructions(null)).toBe(head)
+    })
 
     it("is a digest of the project's guide within 4,096 characters, pointing to the whole guide", async () => {
       const { adapter, ctx, s } = await setup()

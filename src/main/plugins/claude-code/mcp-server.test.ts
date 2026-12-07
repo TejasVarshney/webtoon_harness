@@ -9,10 +9,12 @@ import type { ProjectContext } from '../../storage/project-store'
 import { listenOnFetchablePort } from '../../test/free-port'
 import { testServices, type TestServices } from '../../test/test-services'
 import { McpLinkServer, PortInUseError } from './mcp-server'
-import { McpToolAdapter, NO_PROJECT } from './mcp-tools'
+import { CONNECTION_INSTRUCTIONS, McpToolAdapter, NO_PROJECT } from './mcp-tools'
 import { DriverSessionLog } from './session-log'
 
 const TOKEN = 'test-token-0123456789abcdefghijklmnopqrstu'
+const POINTER =
+  'The agent guide is too long to send as MCP instructions: read it whole before your first task with `read_workflow_doc` {"name": "AGENTS"}. It has the operating loop, the tool catalog, failure handling and the Workflow Docs Index, which says which doc to read with `read_workflow_doc` before which task. Your messages carry no `<project_state>` block: where the guide relies on one, call `get_project_state`.'
 const INITIALIZE = {
   jsonrpc: '2.0',
   id: 1,
@@ -229,34 +231,44 @@ describe('McpLinkServer', () => {
       const client = await connect(port)
       const instructions = client.getInstructions() ?? ''
       expect(instructions.length).toBeLessThanOrEqual(4096)
-      expect(instructions).toContain('Read the whole guide before your first task: `read_workflow_doc` {"name": "AGENTS"}.')
+      expect(instructions).toContain(POINTER)
       const result = await client.callTool({ name: 'read_workflow_doc', arguments: { name: 'AGENTS' } })
       expect(result.isError).toBeFalsy()
       expect(textOf(result)).toBe(await s.docs.agentsMd(ctx))
     })
 
-    it('sends a backend run, which names its project, the connection paragraph alone', async () => {
-      const { port, adapter, ctx } = await setup()
-      const client = await connect(port, { 'X-Webtoon-Project': ctx.id, 'X-Webtoon-Session': 'ses_0000000000' })
+    it('points a client that connects before a project is open to the guide too', async () => {
+      const { port, adapter } = await setup({ noProject: true })
+      const client = await connect(port)
       expect(client.getInstructions()).toBe(await adapter.instructions(null))
+      expect(client.getInstructions()).toBe(`${CONNECTION_INSTRUCTIONS}\n\n${POINTER}`)
+    })
+
+    it('sends a backend run, which names its project, the connection paragraph alone', async () => {
+      const { port, ctx } = await setup()
+      const client = await connect(port, { 'X-Webtoon-Project': ctx.id, 'X-Webtoon-Session': 'ses_0000000000' })
+      expect(client.getInstructions()).toBe(CONNECTION_INSTRUCTIONS)
     })
 
     it('connects with the connection paragraph alone when AGENTS.md cannot be read', async () => {
-      const { port, adapter, s } = await setup()
+      const { port, s } = await setup()
       // Opening a project reinstalls missing docs, so the read itself is made to fail as a missing file does.
       const missing = new EntityNotFoundError('doc', 'AGENTS')
       vi.spyOn(s.docs, 'agentsMd').mockRejectedValue(missing)
       const logged = vi.spyOn(console, 'error').mockImplementation(() => {})
       const client = await connect(port)
-      expect(client.getInstructions()).toBe(await adapter.instructions(null))
+      expect(client.getInstructions()).toBe(CONNECTION_INSTRUCTIONS)
       expect(logged).toHaveBeenCalledWith('MCP link: the project instructions could not be built', missing)
       expect((await client.listTools()).tools.length).toBeGreaterThan(0)
     })
 
     it('logs a request that fails and answers 500', async () => {
-      const { port, adapter } = await setup()
       const failure = new Error('boom')
-      vi.spyOn(adapter, 'instructions').mockRejectedValue(failure)
+      const { port } = await setup({
+        token: () => {
+          throw failure
+        }
+      })
       const logged = vi.spyOn(console, 'error').mockImplementation(() => {})
       expect(await raw(port)).toEqual({ status: 500, body: '' })
       expect(logged).toHaveBeenCalledWith('MCP link: request failed', failure)
