@@ -4,7 +4,7 @@
 
 This doc tells you how to draw a new panel with `create_panel` so that the right characters appear, they look like themselves, and the panel continues from the one before it. Read it before your first `create_panel` in a session. For shot and aspect choices, also read `reference/webtoon-style-guide`.
 
-**Drawing a scene, not one panel?** Before the first panel of any scene of 3 or more panels, read `workflows/scene-direction` and `reference/camera-recipes` (once per session), and `reference/power-and-mindset` when the scene shows a power, a fight or a summoning. Plan the scene card and the shot list there first; this doc then draws each line of the list.
+**Drawing a scene, not one panel?** Before the first panel of any scene of 3 or more panels, read `workflows/scene-direction` and `reference/camera-recipes` (once per session), and `reference/power-and-mindset` when the scene shows a power, a fight or a summoning. Before the first panels of a story or an episode, read `workflows/story-direction` and `reference/suspense-and-character` (once per session): the episode's question, a threat felt before it is seen, a hard choice held open. Plan the scene card and the shot list there first; this doc then draws each line of the list.
 
 What the app does for you when you call `create_panel`:
 

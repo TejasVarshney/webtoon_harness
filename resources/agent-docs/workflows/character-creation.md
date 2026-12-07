@@ -6,6 +6,8 @@ This doc tells you how to create and change characters so they look the same in 
 
 Read it before you call `create_character`, `update_character`, `create_variation` or `regenerate_variation`.
 
+**Building the cast of a new story?** Plan the story first: `workflows/story-direction` (Starting a Story) and `reference/suspense-and-character`. Then write each lead's want, fear and what they could lose in `characterization.motivation` ("Wants to know why the moon chose her; fears she is imagining it; could lose Grandma"). The reader cares about a character through those three, not through their looks.
+
 How consistency works in this app:
 
 1. Each character has an **appearance lock**: one paragraph of visual description.

@@ -205,8 +205,8 @@ Use the bible's Tone section to decide the genre; these notes give typical choic
 
 - **Romance:** many `medium` and `close-up` shots; eyes and hands in `extreme-close-up`; soft warm light; silent beats after confessions; tall panels for the big moment.
 - **Action:** tall slanted panels for moves, close-ups for impacts, `worms-eye` for a powerful opponent; motion and debris described in the description; short lines; sound effects.
-- **Horror and thriller:** dark settings with one light source; `extreme-close-up` on eyes and details; slow build-ups of silent panels; the scare alone in a tall panel; cold or sickly colors.
+- **Horror and thriller:** dark settings with one light source; `extreme-close-up` on eyes and details; slow build-ups of silent panels; the scare alone in a tall panel; cold or sickly colors. The pictures are half of it: the threat is felt before it is seen (signs, sounds, parts, someone's fear), the reader knows something the characters don't, and every scroll ends on a question (`reference/suspense-and-character`).
 - **Comedy:** quick panels side by side; exaggerated expressions in the cast `expression` field; a silent "reaction" panel after the punchline; bright even light.
 - **Slice of life:** `establishing` shots of everyday places; `medium` shots of small actions; warm natural light; quiet panels.
 - **Fantasy:** tall `establishing` panels (`9:16`, `1:2`) to show the world; `worms-eye` for magic and monsters; the rules of magic kept as in the bible's World section; transformations as `form` variations.
-- **Mystery:** clues shown in `extreme-close-up` inserts; the same object shown again later; narration for the detective's thoughts; cliffhangers on a discovered clue.
+- **Mystery:** clues shown in `extreme-close-up` inserts; the same object shown again later; narration for the detective's thoughts; cliffhangers on a discovered clue. Plant every clue in Open Threads and pay it off; answer one question only by opening the next (`reference/suspense-and-character`).

@@ -37,6 +37,7 @@ describe('docs IPC handlers', () => {
       'reference/power-and-mindset',
       'reference/prompt-templates',
       'reference/sheet-checklist',
+      'reference/suspense-and-character',
       'reference/webtoon-style-guide',
       'workflows/character-creation',
       'workflows/item-creation',
