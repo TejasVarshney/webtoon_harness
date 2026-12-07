@@ -224,6 +224,17 @@ describe('McpLinkServer', () => {
       expect(client.getInstructions()).toBe(await adapter.instructions(ctx))
     })
 
+    it('sends a client that names no project instructions within 4,096 characters, and the guide they point to reads through the link', async () => {
+      const { port, s, ctx } = await setup()
+      const client = await connect(port)
+      const instructions = client.getInstructions() ?? ''
+      expect(instructions.length).toBeLessThanOrEqual(4096)
+      expect(instructions).toContain('Read the whole guide before your first task: `read_workflow_doc` {"name": "AGENTS"}.')
+      const result = await client.callTool({ name: 'read_workflow_doc', arguments: { name: 'AGENTS' } })
+      expect(result.isError).toBeFalsy()
+      expect(textOf(result)).toBe(await s.docs.agentsMd(ctx))
+    })
+
     it('sends a backend run, which names its project, the connection paragraph alone', async () => {
       const { port, adapter, ctx } = await setup()
       const client = await connect(port, { 'X-Webtoon-Project': ctx.id, 'X-Webtoon-Session': 'ses_0000000000' })

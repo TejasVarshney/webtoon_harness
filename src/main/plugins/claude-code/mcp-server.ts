@@ -224,10 +224,11 @@ export class McpLinkServer {
   }
 
   /**
-   * The adapter's instructions for the project the initialize request acts on. When the project prompt cannot be
-   * built (the named project does not open, AGENTS.md missing, a read error) the connection paragraph alone is sent,
-   * so the link still connects. A backend run (it names its project) gets the paragraph alone too: the backend passes
-   * the whole prompt as a system prompt file, and Claude Code would cut a copy here to its first 4,096 characters.
+   * The adapter's instructions for the project the initialize request acts on. Claude Code cuts instructions to their
+   * first 4,096 characters, so a client that names no project (the user's own) gets a digest of the window project's
+   * AGENTS.md that fits and points to the whole guide. When it cannot be built (AGENTS.md missing, a read error) the
+   * connection paragraph alone is sent, so the link still connects. A backend run (it names its project) gets the
+   * paragraph alone too: the backend passes the whole prompt as a system prompt file.
    */
   private async instructions(headers: Headers): Promise<string> {
     if (namedTarget(headers).projectId !== null) return this.adapter.instructions(null)
