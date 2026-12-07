@@ -18,7 +18,7 @@ const read = (name: string): string => fs.readFileSync(path.join(DOCS_DIR, ...`$
 
 const REQUIRED: Record<string, string[]> = {
   AGENTS: ['Mission', 'Operating Loop', 'Story Direction', 'Hard Rules', 'Tool Catalog', 'Workflow Docs Index', 'Communication Style', 'Failure Handling'],
-  'workflows/story-direction': ['Purpose', 'Directing the Story', 'Story Bible', 'Beats and Outline', 'Episode Structure', 'Vertical Pacing', 'Continuity Across Sessions', 'Conflicts and Retcons', 'Examples'],
+  'workflows/story-direction': ['Purpose', 'Starting a Story', 'Directing the Story', 'Story Bible', 'Beats and Outline', 'Episode Structure', 'Vertical Pacing', 'Continuity Across Sessions', 'Conflicts and Retcons', 'Examples'],
   'workflows/character-creation': ['Purpose', 'Character Sheet', 'Writing the Appearance Lock', 'Base Reference Image', 'Variations', 'Variation Naming', 'When Not to Create a Variation', 'Automating Creation from Chat', 'Updating Characters', 'Examples'],
   'workflows/item-creation': ['Purpose', 'Item Sheet', 'Writing the Item Lock', 'Base Reference Image', 'Usages', 'Reusing Usages', 'When to Create an Item', 'Using Items in Panels', 'Examples'],
   'workflows/location-creation': ['Purpose', 'Location Sheet', 'Writing the Layout', 'Base Picture', 'States', 'Cameras', 'When to Create a Location', 'Using Locations in Panels', 'Examples'],
@@ -26,6 +26,7 @@ const REQUIRED: Record<string, string[]> = {
   'workflows/scene-direction': ['Purpose', 'The Scene Card', 'The Panel Budget', 'The Shot List', 'Drawing the List', 'Examples'],
   'reference/camera-recipes': ['Why a Recipe', 'Recipes', 'What Lands and What Doesn\'t'],
   'reference/power-and-mindset': ['Write the Power System Down First', 'Mindset: How Power Changes a Character', 'Staging a Power: the Reveal Ladder', 'Drawing Effects', 'Fights', 'Spirits, Gods and Voices'],
+  'reference/suspense-and-character': ['The Reader\'s Question', 'Make Them Care First', 'Dread Before the Reveal', 'The Reader Knows More', 'Hold the Hard Choice Open', 'Stakes and Escalation', 'Plant and Pay Off', 'Checks for a Beat Plan', 'Examples'],
   'workflows/style-setup': ['Purpose', 'Choosing a Style', 'Writing a Style', 'When the Style Is Locked', 'Examples'],
   'workflows/panel-editing': ['Purpose', 'Scope', 'Edit vs Regenerate', 'Preserving Identity', 'Versions and Revert', 'Dialogue-Only Changes', 'Reporting Changes', 'Examples'],
   'reference/webtoon-style-guide': ['Format', 'Panel Aspects', 'Panel Layout', 'Shot Vocabulary', 'Pacing and Gutters', 'Dialogue Conventions', 'Color and Lighting Continuity', 'Genre Notes'],

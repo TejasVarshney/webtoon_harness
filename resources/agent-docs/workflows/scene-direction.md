@@ -10,11 +10,11 @@ Read it before you:
 - draw a fight, a power, a summoning, a reveal, or a long conversation,
 - answer a request for "better camera angles", "more dynamic", "more cinematic", "like a manhwa".
 
-It works with `workflows/story-direction` (what happens), `workflows/panel-generation` (how one panel is made), `reference/camera-recipes` (how to write a camera the image model follows) and `reference/power-and-mindset` (powers, fights and how characters carry themselves).
+It works with `workflows/story-direction` (what happens), `workflows/panel-generation` (how one panel is made), `reference/camera-recipes` (how to write a camera the image model follows), `reference/power-and-mindset` (powers, fights and how characters carry themselves) and `reference/suspense-and-character` (what the reader waits for, fears and cares about).
 
 ## The Scene Card
 
-Before any panel, answer six questions in a few words each. Keep the answers in your reply to the user when you plan an episode, so they can steer:
+Before any panel, answer seven questions in a few words each. Keep the answers in your reply to the user when you plan an episode, so they can steer:
 
 1. **What must the reader feel at the end?** One word or phrase: dread, awe, relief, a laugh, "he's terrifying".
 2. **Whose scene is it?** The point-of-view character. The camera stays near them; the reader learns what they learn.
@@ -22,6 +22,7 @@ Before any panel, answer six questions in a few words each. Keep the answers in 
 4. **The turn.** The one panel the scene builds to: the reveal, the decision, the hit. It gets the biggest panel.
 5. **Mindset.** For each character: in control, testing, outmatched, haunted or resolved (`reference/power-and-mindset`).
 6. **Look.** The scene's light and palette, and the signature of any power in it (colour, shape, sound).
+7. **What is the reader waiting for, and what do they know that the characters don't?** The scene's question, and the secret or the threat the reader has seen and the characters haven't (`reference/suspense-and-character`). Hold the answer back until the turn.
 
 ## The Panel Budget
 
@@ -31,8 +32,10 @@ A shot list that is too short reads as a summary, not a scene: a monster sees th
 |---|---|---|
 | The opening of a story or chapter | 15 to 25 | the world before anything happens (2 or 3 wide and establishing panels), the cast one by one, the event, its cost. Don't rush it: the reader has to arrive before things break. |
 | Arriving somewhere | 2 or 3 | the place, the character entering, what they see |
-| Introducing a character | 2 or 3 | them doing something (wide or medium), a close-up with the name card, a detail or someone's reaction |
-| A threat appears | 3 or 4 | the threat's point of view, the threat close, the hero's reaction |
+| Introducing a character | 2 or 3 | them making a choice that shows who they are (wide or medium), a close-up with the name card, a detail or someone's reaction |
+| Making the reader care, before danger | 2 to 4 | a lead doing something that shows what they want or fear, a bond in a quiet moment (a joke, a habit, a kindness), what could be lost |
+| A threat appears | 3 to 5 | the threat ladder before it is seen whole (`reference/suspense-and-character`, Dread Before the Reveal): a sign, a sound or a part of it, someone's fear, then the threat close; or the threat's point of view on a hero who doesn't know yet |
+| A hard choice | 3 to 5 | the choice put to them, the pull each way, the cost of waiting, the decision (by the one who chooses), a silent panel |
 | A fight | 8 to 15 | positions, the first attack, the answer (dodge, block, counter), the power's tell, the hit, the result, the reaction. Each exchange is three panels: the move, the impact, the result. |
 | A power or a summoning | 6 to 12 | the reveal ladder in `reference/power-and-mindset` |
 | A conversation | 1 per line, plus a reaction or insert every 2 or 3 | shot / reverse-shot pairs |
@@ -69,6 +72,8 @@ Read the list top to bottom and fix it until all of these hold:
 
 - **The list is as long as its budget.** A list shorter than The Panel Budget gives its moments skips something: find the moment and give it its panels.
 - **Cause before effect.** No change of state between two panels without the panel that causes it.
+- **The threat is felt before it is seen.** At least 3 panels of signs, sounds, parts and fear come before its first full view. After the reveal, the fight is on screen: withholding is for the reveal, not the fight.
+- **No loss before the reader knows why it matters.** Whoever dies, leaves or is taken had a moment earlier that showed why they matter to someone.
 - **No two neighbours share distance, height and angle.** Change at least one every panel; change two at a scene's turn.
 - **At least one in three panels is not at eye level.** Low, high, overhead, tilted or from behind. Eye level is the rest, not the default.
 - **Every scene opens with where we are** (an establishing, a wide, or an overhead that maps the room) and **re-establishes** after 6 to 8 close panels.
@@ -86,7 +91,7 @@ Use these as starting shapes; each step is one panel.
 
 | Scene | Panels |
 |---|---|
-| **Arrival in danger** | establishing (the place, the hero tiny) → threat's point of view (over the threat's shoulders, hero small and far) → hero's calm (worm's-eye or close-up, bored) → threat close (teeth, eyes) → the attack (the threat lunges, tilted, foreshortened) → the answer (the hero steps aside or blocks, low) → tell (glowing eye in silhouette) → the hit (tight, slanted, the effect crossing the frame) → the result (wide: the threat thrown, falling) → reaction (the threat's eyes, or a witness) → aftermath (the hero walks on past it) |
+| **Arrival in danger** | establishing (the place, the hero tiny) → sign (the place goes quiet, birds lift, a light flickers) → threat's point of view (over the threat's shoulders, only its silhouette, hero small and far) → hero's calm (worm's-eye or close-up, bored) → threat close (teeth, eyes) → the attack (the threat lunges, tilted, foreshortened) → the answer (the hero steps aside or blocks, low) → tell (glowing eye in silhouette) → the hit (tight, slanted, the effect crossing the frame) → the result (wide: the threat thrown, falling) → reaction (the threat's eyes, or a witness) → aftermath (the hero walks on past it) |
 | **Summoning or power reveal** | need → tell (extreme close-up) → anticipation 1-3 (closer each time, a countdown) → interruption (the effect arrives mid-word) → reveal (tall, scale contrast, from behind the summoner) → the being's face (close-up, filling the frame) → witness/cost |
 | **Interrogation or explanation** | asker close (why it matters) → the thing explained as a flashback (own palette, narration) → listener's reaction → flashback 2 → listener's push-back → answer close → silent beat → decision |
 | **Negotiation at a table** | establishing of the room → overhead of the table (who sits where) → shot / reverse-shot pairs in three-quarter (`beside`) → an insert of hands or an object at each turn → the elder's reaction → the deal line in a close-up → a laugh or a reaction wide |
@@ -127,15 +132,16 @@ Scene card, in the reply:
 Feel: she's terrifying. POV: the beasts, then Hana. Power: the beasts think they have it; Hana has it all along.
 Turn: the hit: one wave throws both beasts into the pines. Mindset: Hana in control (bored), beasts outmatched without knowing it.
 Look: cold blue moonlight, black forest; Hana's power is sea-green.
+Waiting for: when the beasts strike. The reader knows what the beasts don't: she is the dangerous one.
 ```
 
 Shot list as beats:
 
 ```
-add_beats {"episodeId": "epi_5d0c3b9a12", "beats": ["The forest path at night, a lone figure far down it. [establishing, high above the treetops, figure tiny]", "Two beasts watch Hana walk toward them. [over the beasts' shoulders, their silhouettes framing her, small and lit]", "Hana doesn't slow down, hands in her pockets. [worm's-eye from the path, boots huge, face small and bored]", "The bigger beast's jaws open wide. [extreme close-up, teeth filling the frame, drool]", "The bigger beast lunges at Hana. [low on the path ahead of her, its claws foreshortened toward the camera, frame tilted]", "Hana leans aside, hands still in her pockets; the claws pass her cheek. [close-up, profile, the claws a blur across the frame]", "Hana's eye glows sea-green in the dark. [extreme close-up, half her face in shadow]", "A sea-green wave bursts from the ground and slams into both beasts. [tall, low behind Hana, the wave crossing the frame from bottom left to top right]", "Both beasts are thrown into the pines, trunks cracking. [wide, high above the path, the beasts small against the trees]", "The smaller beast, on its side, stares after her, eyes wide. [close-up from the ground, its eye huge in the foreground, Hana small behind]", "Hana walks on past the fallen beasts. [wide, low, from behind the fallen beasts, Hana small and walking away]"]}
+add_beats {"episodeId": "epi_5d0c3b9a12", "beats": ["The forest path at night, a lone figure far down it. [establishing, high above the treetops, figure tiny]", "The forest goes silent; a crow lifts off a pine branch. [insert, high in the branches looking down at the path, the crow's wings filling the top of the frame]", "Two beasts watch Hana walk toward them. [over the beasts' shoulders, their silhouettes framing her, small and lit]", "Hana doesn't slow down, hands in her pockets. [worm's-eye from the path, boots huge, face small and bored]", "The bigger beast's jaws open wide. [extreme close-up, teeth filling the frame, drool]", "The bigger beast lunges at Hana. [low on the path ahead of her, its claws foreshortened toward the camera, frame tilted]", "Hana leans aside, hands still in her pockets; the claws pass her cheek. [close-up, profile, the claws a blur across the frame]", "Hana's eye glows sea-green in the dark. [extreme close-up, half her face in shadow]", "A sea-green wave bursts from the ground and slams into both beasts. [tall, low behind Hana, the wave crossing the frame from bottom left to top right]", "Both beasts are thrown into the pines, trunks cracking. [wide, high above the path, the beasts small against the trees]", "The smaller beast, on its side, stares after her, eyes wide. [close-up from the ground, its eye huge in the foreground, Hana small behind]", "Hana walks on past the fallen beasts. [wide, low, from behind the fallen beasts, Hana small and walking away]"]}
 ```
 
-The checks: eleven panels (a threat, 3 or 4, and a one-sided fight); the distance changes every panel, seven of eleven are not at eye level, the turn (the hit) is the biggest, and the beasts are never standing in one panel and down in the next without the blow between.
+The checks: twelve panels (a threat, 3 to 5, and a one-sided fight); the threat is felt (the silence, the watching silhouettes) before its jaws fill a panel; the distance changes every panel, eight of twelve are not at eye level, the turn (the hit) is the biggest, and the beasts are never standing in one panel and down in the next without the blow between.
 
 ### Example 2: a camera that missed
 

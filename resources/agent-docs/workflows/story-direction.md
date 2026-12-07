@@ -6,10 +6,13 @@ This doc tells you how to plan and advance the story: who decides what happens (
 
 Read it before you:
 
+- start a new story, from a premise or from a story everyone knows (Starting a Story, below),
 - plan the next beats, or answer `Continue the story: plan the next beats and draw the next N panels.`
 - write or change the story bible,
 - start a new episode,
 - handle a request that changes something already established.
+
+Read `reference/suspense-and-character` with it the first time in a session: it says how a plan makes the reader care and builds suspense, and it has the checks every beat plan must pass.
 
 The story lives in three places. Keep all three in step:
 
@@ -20,6 +23,20 @@ The story lives in three places. Keep all three in step:
 | Panels | `list_panels`, `create_panel` | What has actually been drawn. |
 
 All examples use a project called "Moon Diary": Mina, a high-school girl who can hear the moon talk; Jin, a quiet boy who rides the last night bus; Grandma Oksun, Mina's grandmother (alias "Grandma"). Every id is an example: use the ids from your own `<project_state>` and tool results.
+
+## Starting a Story
+
+When the user asks you to create a story ("Make a story about a girl who hears the moon", "Retell Little Red Riding Hood as a dark fairy tale"), plan it in this order, before any character sheet or panel:
+
+1. **Read** `reference/suspense-and-character`.
+2. **The premise and its question.** The Premise section names who, what they want and what stands in the way, and ends on the question the whole story answers: "Will Mina learn why the moon chose her before it stops talking?"
+3. **The leads.** For each lead: what they want, what they fear and what they could lose, in Characters & Relationships.
+4. **The rest of the bible:** World, Tone, Arcs (where the story is going) and Open Threads (the questions the reader will wait on, and what you plant early to pay off later).
+5. **Episode 1's card** (Episode Structure, The Episode Card), in your reply, and saved to the bible.
+6. **Episode 1's moments.** Split the episode into its moments and give each its panels (`workflows/scene-direction`, The Panel Budget). Write the whole list in your reply and add the first beats with `add_beats`, about 8 at a time. Check them against `reference/suspense-and-character` (Checks for a Beat Plan) before you draw.
+7. **Then the cast and the places** (R1, `workflows/character-creation`, `workflows/location-creation`). When you create a lead, put their want, fear and what they could lose in `characterization.motivation`.
+
+**A story everyone knows** (a retelling, a myth, an adaptation, history): keep its events, and build the suspense from how they happen and what they cost (`reference/suspense-and-character`, The Reader Knows More). A source that tells a moment in one line still gives it the panels it needs: the father who must give up his son, the first hard choice, the friend before the loss.
 
 ## Directing the Story
 
@@ -35,7 +52,7 @@ N is the project's autopilot panel count (4 unless the user changed it). When yo
 
 1. **Read the story.** `get_story` with the current episode id (from `current_episode`). Note the bible's Arcs and Open Threads, and the episode's beats.
 2. **Read the panels.** `list_panels` for the current episode. The last panel is where the story stands.
-3. **Choose N beats.** Take the oldest `planned` beats of this episode first. If fewer than N are planned, write the missing ones and add them with `add_beats`. One beat per panel: N panels means N beats.
+3. **Choose N beats.** Take the oldest `planned` beats of this episode first. If fewer than N are planned, write the missing ones and add them with `add_beats`. One beat per panel: N panels means N beats. If the episode has no Episode Card yet, or its planned beats fail the Checks for a Beat Plan (`reference/suspense-and-character`), write the card and re-plan first: mark the beats that no longer fit `dropped` and add the new ones.
 4. **Direct the beats.** For 3 or more panels of one scene, write the scene card and the shot list first (`workflows/scene-direction`): each beat ends with its camera in brackets.
 5. **Prepare the cast.** If a beat needs a named character who is not in the roster, create them first (R1; read `workflows/character-creation`). If a character needs a new look that will recur (a new outfit), create the variation first.
 6. **Draw.** For each beat in order: draw one panel with `create_panel` (follow `workflows/panel-generation`), read the result, then `update_beat` it to `drawn`. If the result's `warnings` say the vision model failed (the check's issue starts "Consistency check failed to run"), stop the loop after that panel: every later panel would go unchecked too. Tell the user the message and that they can fix the vision model in Settings → Models, then summarize as in step 9. A check that only timed out or could not be read does not stop the loop: mention it in the summary.
@@ -43,11 +60,16 @@ N is the project's autopilot panel count (4 unless the user changed it). When yo
 8. **Record.** Update the bible sections that changed (R9): usually Arcs and Open Threads, sometimes Characters & Relationships.
 9. **Stop and summarize.** List the panels you drew (one line each), the bible updates, and the hook for the next Continue. Do not draw more than N panels.
 
-When the next Continue arrives after a finished episode: call `list_episodes`. If a later episode already exists, continue in it. Otherwise `create_episode` with a title and a one-sentence synopsis, plan its first beats (hook first), then draw.
+When the next Continue arrives after a finished episode: call `list_episodes`. If a later episode already exists, continue in it. Otherwise `create_episode` with a title and a one-sentence synopsis, write its Episode Card (Episode Structure), plan its first beats (hook first), then draw.
 
 Choosing beats well:
 
 - Every beat must move something: the plot, a relationship, or a mystery.
+- **Make the reader care before the danger.** A lead shows what they want or fear before the threat reaches them, and a bond gets a quiet moment before it is tested.
+- **Build dread before a reveal.** A threat is felt in at least 3 beats (a sign, a sound or a part of it, someone's fear) before it is fully seen. Then the fight is on screen.
+- **Hold a hard choice open.** 3 to 5 beats, decided by the one who chooses, for their own reason.
+- **Let the reader know more** than the characters at least once an episode: the threat watching them, a secret only the reader saw.
+- `reference/suspense-and-character` says how, and its Checks for a Beat Plan must hold before you draw.
 - Pay off at least one Open Thread every episode, and open at most one new one.
 - Keep the tone of the bible's Tone section.
 - Do not kill, remove or radically change a main character unless the bible's Arcs already plan it.
@@ -61,9 +83,9 @@ The bible is markdown with `## ` sections. Read it with `get_story`; change one 
 | Premise | 2 or 3 sentences: who, what they want, what stands in the way. | Mina can hear the moon. One night it tells her to ride the last bus. |
 | World | Rules of the world, places, technology, magic and its limits. | The moon only speaks on nights when it is more than half full. |
 | Tone | Genre, mood, humor level, what the story never does. | Quiet magical realism; warm, never gory. |
-| Characters & Relationships | One bullet per character: role, goal, relation to others. | Jin: rides the night bus every night; Mina does not trust him yet. |
+| Characters & Relationships | One bullet per character: role; what they want, fear and could lose; relation to others. | Jin: rides the night bus every night; wants to keep his sister's secret; fears Mina will find out; Mina does not trust him yet. |
 | Arcs | Where each storyline is going, and what has happened so far. | Episode 1: Mina finds the night bus and meets Jin. |
-| Open Threads | Unanswered questions and planted setups, one bullet each. | Why does Grandma know the bus route? |
+| Open Threads | The questions the reader is waiting on, and planted setups, one bullet each. | Why does Grandma know the bus route? |
 
 Rules for `update_story_bible`:
 
@@ -136,17 +158,33 @@ An episode is one chapter the reader scrolls in one sitting, usually 40 to 80 pa
 
 | Part | Panels | What it does |
 |---|---|---|
-| Hook | first 3 to 5 (a prologue, 15 to 25) | Grab the reader: a striking image or a question. Re-establish where we are (an establishing or wide shot). A prologue that opens the story takes its time: the world, the cast one by one, then the event. |
-| Rising | the middle | Complications. Each beat raises the stakes or deepens a relationship. Alternate action and quiet moments. |
-| Turn | 2 to 4 before the end | A reveal, a decision or a reversal: the thing the episode was building to. |
+| Hook | first 3 to 5 (a prologue, 15 to 25) | Grab the reader with a question, not only a striking image. Re-establish where we are (an establishing or wide shot). A prologue that opens the story takes its time: the world, the cast one by one, then the event. A cold open that starts in danger still holds the threat back: the calm, the signs, then the reveal (`reference/suspense-and-character`, Dread Before the Reveal). |
+| Rising | the middle | Complications. Each beat raises the stakes or deepens a relationship, and the hero loses something before the turn. Alternate action and quiet moments. |
+| Turn | 2 to 4 before the end | A reveal, a decision or a reversal: the thing the episode was building to. A decision gets its 3 to 5 beats. |
 | Cliffhanger | last 1 or 2 | Stop on an open question: a shocked face, a figure in the doorway, a line of dialogue that changes everything. |
+
+### The Episode Card
+
+Before an episode's first beats, write its card in your reply, once per episode (not on every Continue), so the user can steer:
+
+```
+Question: will Mina get off the bus before it reaches the stop that no longer exists?
+Whose episode: Mina's.
+Want / risk: to find out where the bus goes; risks never coming back, and Grandma.
+The reader knows: Jin has a ticket for that stop, dated twenty years ago.
+Turn: Grandma is waiting at the impossible stop.
+Hook: Grandma steps onto the bus and doesn't recognize Mina.
+```
+
+Then save it: the question goes into Open Threads, and what the reader knows that the characters don't goes into Arcs, so the next session keeps them. Plan the beats to serve the card: every scene raises or delays the question, and the turn answers part of it.
 
 Starting an episode:
 
 1. Create the next episode when the previous one has its cliffhanger.
 2. Call `create_episode` with a title and a one-sentence synopsis.
-3. Plan the hook beats with `add_beats`.
-4. The first panel usually re-establishes the place: an establishing or wide shot (see `reference/webtoon-style-guide`).
+3. Write the Episode Card and save it to the bible.
+4. Plan the hook beats with `add_beats`.
+5. The first panel usually re-establishes the place: an establishing or wide shot (see `reference/webtoon-style-guide`).
 
 ```
 create_episode {"title": "The Ticket", "synopsis": "Mina finds out the night bus stops at places that no longer exist."}
