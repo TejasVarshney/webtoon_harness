@@ -7,6 +7,7 @@ import { newId } from '@shared/ids'
 import type { AgentEvent, AssistantMessage, LoopOutcome, UserMessage } from '@shared/types'
 import type { StartRunInput } from '../../agent/agent-runner'
 import { SessionBusyError } from '../../agent/run-host'
+import { buildAgentSystemPrompt } from '../../agent/system-prompt'
 import { stateWithTags, taggedRefs } from '../../agent/tagged-context'
 import type { Services } from '../../services'
 import type { ProjectContext } from '../../storage/project-store'
@@ -244,6 +245,26 @@ export class ClaudeCodeBackend implements AgentBackend {
     return { runId }
   }
 
+  /**
+   * Writes the agent's system prompt (the project's AGENTS.md and its docs index) into the run folder and returns its
+   * path, for `--append-system-prompt-file`. Claude Code cuts MCP server instructions to 4,096 characters, and
+   * AGENTS.md alone is about 35 KB, so the link's instructions can't carry it. The file holds only the project's docs,
+   * never the snapshot: Claude Code records a chat's system prompt on its first request and replays that record on
+   * every `--resume`, so a chat begun before the docs changed keeps the docs it began with. Null when the prompt
+   * can't be built: the run then goes ahead without it, as the link connects with its paragraph alone.
+   */
+  private async writeSystemPrompt(ctx: ProjectContext, dir: string): Promise<string | null> {
+    try {
+      const prompt = buildAgentSystemPrompt(await this.services.docs.agentsMd(ctx), await this.services.docs.list(ctx))
+      const file = path.join(dir, 'system-prompt.md')
+      await fs.promises.writeFile(file, prompt, 'utf8')
+      return file
+    } catch (error) {
+      console.error('Claude Code: the system prompt could not be built', error)
+      return null
+    }
+  }
+
   private async execute(run: ActiveRun, ctx: ProjectContext, input: StartRunInput, snapshot: string, emit: (event: AgentEvent) => void): Promise<RunEnd> {
     const url = this.plugin.linkUrl()
     if (url === null) {
@@ -267,11 +288,13 @@ export class ClaudeCodeBackend implements AgentBackend {
         'X-Webtoon-Episode': input.activeEpisodeId ?? ''
       }
       await fs.promises.writeFile(configFile, JSON.stringify({ mcpServers: { webtoon: { type: 'http', url, headers } } }), { mode: 0o600 })
+      const promptFile = await this.writeSystemPrompt(ctx, dir)
       if (run.cancelled) return { outcome: 'cancelled', error: null }
       // The prompt goes on stdin: as an argument, a message starting with `-` or naming a subcommand
       // ("update") would be read by the CLI, and Windows caps the command line at about 32K characters.
       // The snapshot leads it, as the model loop attaches it to the user turn: in a system prompt
       // Claude Code would record it with the session and replay it, frozen, on every --resume.
+      // The docs, which change rarely, go in the system prompt file (writeSystemPrompt).
       const prompt = `${snapshot}\n\n${input.text}`
       const args = [
         '-p',
@@ -285,6 +308,7 @@ export class ClaudeCodeBackend implements AgentBackend {
         // The project folder is the cwd: its `.claude/settings*.json` (hooks run shell commands) must not apply.
         '--setting-sources',
         'user',
+        ...(promptFile ? ['--append-system-prompt-file', promptFile] : []),
         ...(reviewerSubagent()
           ? ['--tools', 'Agent', '--allowedTools', 'mcp__webtoon__*', 'Agent', '--agents', JSON.stringify(REVIEWER_AGENT)]
           : ['--tools', '', '--allowedTools', 'mcp__webtoon__*']),

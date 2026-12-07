@@ -224,6 +224,12 @@ describe('McpLinkServer', () => {
       expect(client.getInstructions()).toBe(await adapter.instructions(ctx))
     })
 
+    it('sends a backend run, which names its project, the connection paragraph alone', async () => {
+      const { port, adapter, ctx } = await setup()
+      const client = await connect(port, { 'X-Webtoon-Project': ctx.id, 'X-Webtoon-Session': 'ses_0000000000' })
+      expect(client.getInstructions()).toBe(await adapter.instructions(null))
+    })
+
     it('connects with the connection paragraph alone when AGENTS.md cannot be read', async () => {
       const { port, adapter, s } = await setup()
       // Opening a project reinstalls missing docs, so the read itself is made to fail as a missing file does.

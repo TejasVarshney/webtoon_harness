@@ -5,6 +5,7 @@ import path from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AgentEvent, AppEvent, AssistantMessage, UserMessage } from '@shared/types'
 import { SessionBusyError } from '../../agent/run-host'
+import { buildAgentSystemPrompt } from '../../agent/system-prompt'
 import { listenOnFetchablePort } from '../../test/free-port'
 import { testServices, type TestServices } from '../../test/test-services'
 import type { PluginStatus } from '../types'
@@ -46,6 +47,8 @@ interface FakeRecord {
   config: { mcpServers: { webtoon: { type: string; url: string; headers: Record<string, string> } } }
   /** What the backend wrote to the fake's stdin: the snapshot, a blank line, the prompt. */
   stdin: string
+  /** The text of --append-system-prompt-file, or null without one. */
+  systemPrompt: string | null
   env: { MCP_TOOL_TIMEOUT: string | null }
   /** With FAKE_CLAUDE_MCP_CALLS: the initialize instructions and each tools/call result. */
   mcp: { instructions: string | null; results: { content: { type: string; text?: string }[]; isError?: boolean }[]; error?: string } | null
@@ -161,7 +164,12 @@ describe('ClaudeCodeBackend', () => {
     expect(rec.argv[rec.argv.indexOf('--tools') + 1]).toBe('')
     expect(rec.argv[rec.argv.indexOf('--allowedTools') + 1]).toBe('mcp__webtoon__*')
     expect(rec.argv[rec.argv.indexOf('--setting-sources') + 1]).toBe('user')
-    expect(rec.argv.filter((a) => a.startsWith('--append-system-prompt'))).toEqual([])
+    // The whole system prompt goes in a file in the run folder: Claude Code cuts MCP instructions to 4,096 characters.
+    expect(rec.argv.filter((a) => a.startsWith('--append-system-prompt'))).toEqual(['--append-system-prompt-file'])
+    expect(path.dirname(rec.argv[rec.argv.indexOf('--append-system-prompt-file') + 1])).toBe(tempDirOf(rec))
+    expect(rec.systemPrompt).toBe(buildAgentSystemPrompt(await s.docs.agentsMd(ctx), await s.docs.list(ctx)))
+    expect(rec.systemPrompt!.length).toBeGreaterThan(4096)
+    expect(rec.systemPrompt).not.toContain(user.stateSnapshot!)
     expect(rec.argv).not.toContain('--resume')
     expect(rec.env.MCP_TOOL_TIMEOUT).toBe('900000')
     expect(rec.argv.join(' ')).not.toContain(TOKEN)
@@ -191,7 +199,23 @@ describe('ClaudeCodeBackend', () => {
     const rec = record()
     expectPrompt(rec.stdin, 'Again')
     expect(rec.argv.slice(-2)).toEqual(['--resume', SESSION_ID])
+    expect(rec.argv).toContain('--append-system-prompt-file')
+    expect(rec.systemPrompt?.startsWith('# Webtoon Agent')).toBe(true)
     expect(fs.existsSync(tempDirOf(rec))).toBe(false)
+  })
+
+  it('runs without the system prompt file when AGENTS.md cannot be read, and says why', async () => {
+    const { s, backend, projectId, sessionId, events, record } = await setup({
+      env: { FAKE_CLAUDE_FIXTURE: fixture('hello.jsonl'), FAKE_CLAUDE_NO_SYSTEM_PROMPT: '1' }
+    })
+    const failure = new Error('disk gone')
+    vi.spyOn(s.docs, 'agentsMd').mockRejectedValue(failure)
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {})
+    await backend.start(input(projectId, sessionId))
+    await finished(events)
+    expect(events.at(-1)).toMatchObject({ kind: 'run-finished', outcome: 'end' })
+    expect(record().argv.filter((a) => a.startsWith('--append-system-prompt'))).toEqual([])
+    expect(logged).toHaveBeenCalledWith('Claude Code: the system prompt could not be built', failure)
   })
 
   it('sends a fresh snapshot with every message of a resumed chat', async () => {
@@ -453,8 +477,12 @@ describe('ClaudeCodeBackend with the real MCP link', () => {
     await finished(events)
     expect(events.at(-1)).toMatchObject({ kind: 'run-finished', outcome: 'end' })
 
-    const { mcp } = record()
+    const { mcp, systemPrompt } = record()
     expect(mcp?.error).toBeUndefined()
+    // The run's link session gets the connection paragraph alone: the prompt came in the file.
+    expect(mcp?.instructions).toContain('read_workflow_doc')
+    expect(mcp?.instructions).not.toContain('# Webtoon Agent')
+    expect(systemPrompt?.startsWith('# Webtoon Agent')).toBe(true)
     expect(mcp?.results.map((r) => r.isError ?? false)).toEqual([false, false])
     expect(mcp?.results[1].content[0].text).toContain('Moon Diary')
     expect((await s.characters.list(ctx)).map((c) => c.name)).toEqual(['Mina'])
