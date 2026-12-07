@@ -1,5 +1,6 @@
 // A stand-in for `claude` in claude-code-backend.test.ts. It checks the arguments the backend must pass, reads the
-// prompt from stdin, writes { argv, pid, cwd, config, stdin, env, mcp } to $FAKE_CLAUDE_ARGV, then replays
+// prompt from stdin and the --append-system-prompt-file, writes { argv, pid, cwd, config, stdin, systemPrompt, env, mcp }
+// to $FAKE_CLAUDE_ARGV, then replays
 // $FAKE_CLAUDE_FIXTURE to stdout line by line.
 // FAKE_CLAUDE_HANG=1 keeps it running until it is killed. FAKE_CLAUDE_EXIT=<n> exits with n after replaying.
 // FAKE_CLAUDE_MCP_CALLS=<JSON [{ name, arguments }]> first talks MCP to the server in --mcp-config, as Claude Code
@@ -26,11 +27,25 @@ function readOr(file, parse, fallback) {
   }
 }
 
-function check(config, stdin) {
+/**
+ * The whole AGENTS.md in --append-system-prompt-file, and never this run's snapshot (AGENTS.md has an example one).
+ * FAKE_CLAUDE_NO_SYSTEM_PROMPT=1 allows a run without the file.
+ */
+function checkSystemPrompt(systemPrompt, stdin) {
+  if (argv.some((a) => a.startsWith('--append-system-prompt') && a !== '--append-system-prompt-file')) return fail('the system prompt goes in a file, never inline')
+  if (systemPrompt === null) return process.env.FAKE_CLAUDE_NO_SYSTEM_PROMPT === '1' ? true : fail('cannot read --append-system-prompt-file')
+  if (!systemPrompt.startsWith('# Webtoon Agent')) return fail('the system prompt file does not start with AGENTS.md')
+  if (!systemPrompt.includes('## Workflow Docs Index')) return fail('the system prompt file is cut short')
+  const end = stdin.indexOf('</project_state>')
+  if (end !== -1 && systemPrompt.includes(stdin.slice(0, end))) return fail('the snapshot must go on stdin, not in the system prompt')
+  return true
+}
+
+function check(config, stdin, systemPrompt) {
   if (!argv.includes('-p')) return fail('missing -p')
   if (!argv.includes('--strict-mcp-config')) return fail('missing --strict-mcp-config')
   if (valueOf('--allowedTools') !== 'mcp__webtoon__*') return fail('missing --allowedTools mcp__webtoon__*')
-  if (argv.some((a) => a.startsWith('--append-system-prompt'))) return fail('the snapshot must go on stdin, not in the system prompt')
+  if (checkSystemPrompt(systemPrompt, stdin) !== true) return
   if (!valueOf('--mcp-config')) return fail('missing --mcp-config')
   if (config === null) return fail('cannot read --mcp-config')
   const headers = config?.mcpServers?.webtoon?.headers ?? {}
@@ -81,6 +96,8 @@ process.stdin.on('data', (chunk) => {
 })
 process.stdin.on('end', async () => {
   const config = readOr(valueOf('--mcp-config'), JSON.parse, null)
+  const promptFile = valueOf('--append-system-prompt-file')
+  const systemPrompt = promptFile ? readOr(promptFile, (text) => text, null) : null
   let mcp = null
   if (process.env.FAKE_CLAUDE_MCP_CALLS && config) {
     try {
@@ -91,9 +108,9 @@ process.stdin.on('end', async () => {
   }
   if (process.env.FAKE_CLAUDE_ARGV) {
     const env = { MCP_TOOL_TIMEOUT: process.env.MCP_TOOL_TIMEOUT ?? null }
-    fs.writeFileSync(process.env.FAKE_CLAUDE_ARGV, JSON.stringify({ argv, pid: process.pid, cwd: process.cwd(), config, stdin, env, mcp }))
+    fs.writeFileSync(process.env.FAKE_CLAUDE_ARGV, JSON.stringify({ argv, pid: process.pid, cwd: process.cwd(), config, stdin, systemPrompt, env, mcp }))
   }
-  if (check(config, stdin) !== true) return
+  if (check(config, stdin, systemPrompt) !== true) return
   if (process.env.FAKE_CLAUDE_STDERR) process.stderr.write(process.env.FAKE_CLAUDE_STDERR)
   if (process.env.FAKE_CLAUDE_FIXTURE) {
     for (const line of fs.readFileSync(process.env.FAKE_CLAUDE_FIXTURE, 'utf8').split('\n')) {
